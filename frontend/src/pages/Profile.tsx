@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import clsx from 'clsx';
 import { Button, Card, Form, Spinner, Tab, Tabs } from 'react-bootstrap';
-import { BsFillPersonFill } from 'react-icons/bs';
 import { useApolloClient } from '@apollo/client';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
+import YaleMojiLink from '../components/Navbar/YaleMojiLink';
+import { PeopleYaleMoji } from '../components/PeopleYaleMoji';
 import { Popout } from '../components/Search/Popout';
 import { PopoutSelect } from '../components/Search/PopoutSelect';
 import { LinkLikeText, TextComponent } from '../components/Typography';
+import { UserYaleMoji } from '../components/UserYaleMoji';
 import WishlistItems from '../components/Wishlist/WishlistItems';
 import AddFriendDropdown from '../components/Worksheet/AddFriendDropdown';
 import { resetCatalogCache } from '../ferry/ferryCatalogCache';
 import { useFerry, useWorksheetInfo } from '../hooks/useFerry';
 import { useWishlist } from '../hooks/useWishlist';
+import { useYaleMoji } from '../hooks/useYaleMoji';
 import {
   getMyProfile,
   revokeEvaluationsAccess,
@@ -26,14 +29,17 @@ import type { NetId } from '../queries/graphql-types';
 import type { Option } from '../search/searchTypes';
 import { useStore, type Store } from '../store';
 import { bumpCatalogCacheBustToken } from '../utilities/catalogCache';
-import { createCourseModalLink } from '../utilities/display';
+import { createCourseModalLink, suspended } from '../utilities/display';
 import { createCatalogLink } from '../utilities/navigation';
 import styles from './Profile.module.css';
+
+const MyNotes = suspended(() => import('../components/MyNotes/MyNotes'));
 
 const PROFILE_TAB_KEYS = [
   'overview',
   'settings',
   'wishlist',
+  'notes',
   'advanced',
 ] as const;
 type ProfileTabKey = (typeof PROFILE_TAB_KEYS)[number];
@@ -46,6 +52,7 @@ function tabParamToActiveKey(tabParam: string | null): ProfileTabKey {
   if (tabParam === 'overview') return 'overview';
   if (tabParam === 'settings') return 'settings';
   if (tabParam === 'wishlist') return 'wishlist';
+  if (tabParam === 'notes') return 'notes';
   if (tabParam === 'advanced') return 'advanced';
   return 'overview';
 }
@@ -54,6 +61,7 @@ function activeKeyToTabParam(key: ProfileTabKey): string | null {
   if (key === 'overview') return null;
   if (key === 'settings') return 'settings';
   if (key === 'wishlist') return 'wishlist';
+  if (key === 'notes') return 'notes';
   return 'advanced';
 }
 
@@ -114,6 +122,12 @@ const visibilityOptions: {
   { value: 'self', label: 'Only me' },
 ];
 
+type ProfileSettings = {
+  profilePageEnabled: boolean;
+  allowAnonymousProfileView: boolean;
+  privacy: ProfilePrivacy;
+};
+
 function Profile() {
   const navigate = useNavigate();
   const {
@@ -132,6 +146,7 @@ function Profile() {
     addFriend,
     viewedSeason,
   } = useStore(useShallow(selectProfileStore));
+  const { avatar } = useYaleMoji(currentUser?.netId);
   const { requestSeasons } = useFerry();
   const apolloClient = useApolloClient();
 
@@ -145,6 +160,8 @@ function Profile() {
   const [allowAnonymousProfileView, setAllowAnonymousProfileView] =
     useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const lastConfirmed = useRef<ProfileSettings | null>(null);
   const [revokingEvals, setRevokingEvals] = useState(false);
   const [revokeArmed, setRevokeArmed] = useState(false);
   const [revokeConfirmed, setRevokeConfirmed] = useState(false);
@@ -196,6 +213,7 @@ function Profile() {
       setPrivacyDraft(data.privacy);
       setProfilePageEnabled(data.profilePageEnabled);
       setAllowAnonymousProfileView(data.allowAnonymousProfileView);
+      lastConfirmed.current = data;
       const { first, last } = nameFieldPlaceholders(data, currentUser);
       setPlaceholderFirstName(first);
       setPlaceholderLastName(last);
@@ -318,7 +336,6 @@ function Profile() {
       ? `${currentUser.firstName} ${currentUser.lastName}`
       : null;
 
-  const hasName = Boolean(currentUser.firstName && currentUser.lastName);
   const friendsList = friends ? Object.entries(friends) : [];
   const friendRequestsList = friendRequests ?? [];
   const friendsLoading = !friends || !friendRequests;
@@ -337,6 +354,32 @@ function Profile() {
     }
   };
 
+  const applySettings = (settings: ProfileSettings) => {
+    setPrivacyDraft(settings.privacy);
+    setProfilePageEnabled(settings.profilePageEnabled);
+    setAllowAnonymousProfileView(settings.allowAnonymousProfileView);
+    lastConfirmed.current = settings;
+  };
+
+  const saveSetting = async (patch: {
+    profilePageEnabled?: boolean;
+    allowAnonymousProfileView?: boolean;
+    privacy?: Partial<ProfilePrivacy>;
+  }) => {
+    setSavingSettings(true);
+    try {
+      const updated = await updateMyProfile(patch);
+      if (updated) {
+        applySettings(updated);
+        return;
+      }
+      const stored = (await getMyProfile()) ?? lastConfirmed.current;
+      if (stored) applySettings(stored);
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const handleSaveProfileSettings = async () => {
     if (!privacyDraft) return;
     setSavingProfile(true);
@@ -350,21 +393,15 @@ function Profile() {
           preferredLastNameInput.trim().length > 0
             ? preferredLastNameInput.trim()
             : null,
-        profilePageEnabled,
-        allowAnonymousProfileView,
-        privacy: privacyDraft,
       });
       if (!updated) return;
       setPreferredFirstNameInput(updated.preferredFirstName ?? '');
       setPreferredLastNameInput(updated.preferredLastName ?? '');
-      setPrivacyDraft(updated.privacy);
-      setProfilePageEnabled(updated.profilePageEnabled);
-      setAllowAnonymousProfileView(updated.allowAnonymousProfileView);
       const { first, last } = nameFieldPlaceholders(updated, currentUser);
       setPlaceholderFirstName(first);
       setPlaceholderLastName(last);
       await Promise.all([userRefresh(), friendRefresh(), friendReqRefresh()]);
-      toast.success('Profile settings updated.');
+      toast.success('Preferred name updated.');
     } finally {
       setSavingProfile(false);
     }
@@ -397,31 +434,36 @@ function Profile() {
   return (
     <div className={clsx(styles.container, 'mx-auto')}>
       <div className={styles.headerContainer}>
-        <div
-          className={clsx(
-            hasName ? styles.profileAvatar : styles.profileAvatarAnon,
-          )}
-        >
-          {hasName ? (
-            <span title={fullName || undefined}>
-              {currentUser.firstName![0]!}
-              {currentUser.lastName![0]!}
-            </span>
-          ) : (
-            <BsFillPersonFill size={20} />
-          )}
-        </div>
+        <UserYaleMoji
+          netId={currentUser.netId}
+          name={[currentUser.firstName, currentUser.lastName]
+            .filter(Boolean)
+            .join(' ')}
+          className={styles.profileAvatar}
+        />
         <h1 className={styles.profileHeader}>Profile</h1>
-        {!currentUser.hasEvals && (
-          <Button
-            variant="primary"
-            size="sm"
-            className="ms-2"
-            onClick={() => navigate('/challenge')}
+        <div className={styles.profileActions}>
+          {!currentUser.hasEvals && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/challenge')}
+            >
+              Go to challenge
+            </Button>
+          )}
+          <YaleMojiLink
+            href={
+              avatar
+                ? 'https://yalemoji.com/editor?ref=coursetable'
+                : 'https://yalemoji.com/create?ref=coursetable'
+            }
+            className="btn btn-primary btn-sm"
+            target="_blank"
           >
-            Go to challenge
-          </Button>
-        )}
+            {avatar ? 'Edit your Yalemoji' : 'Make your Yalemoji'}
+          </YaleMojiLink>
+        </div>
       </div>
 
       <Tabs
@@ -526,6 +568,10 @@ function Profile() {
                               styles.friendRowLink,
                             )}
                           >
+                            <PeopleYaleMoji
+                              netId={request.netId}
+                              name={request.name}
+                            />
                             <TextComponent>
                               {request.name || request.netId}
                             </TextComponent>
@@ -573,15 +619,21 @@ function Profile() {
                               styles.friendRowLink,
                             )}
                           >
-                            <TextComponent className={styles.friendName}>
-                              {friendData.name || friendNetId}
-                            </TextComponent>
-                            <TextComponent
-                              type="secondary"
-                              className={styles.friendNetId}
-                            >
-                              {friendNetId}
-                            </TextComponent>
+                            <PeopleYaleMoji
+                              netId={friendNetId}
+                              name={friendData.name}
+                            />
+                            <span className={styles.friendIdentityText}>
+                              <TextComponent className={styles.friendName}>
+                                {friendData.name || friendNetId}
+                              </TextComponent>
+                              <TextComponent
+                                type="secondary"
+                                className={styles.friendNetId}
+                              >
+                                {friendNetId}
+                              </TextComponent>
+                            </span>
                           </Link>
                           <div className={styles.friendActions}>
                             <Button
@@ -663,7 +715,9 @@ function Profile() {
         <Tab eventKey="settings" title="Settings">
           <div className={styles.tabContent}>
             <Card className={clsx(styles.profileCard, 'mb-3')}>
-              <Card.Body className={styles.cardBody}>
+              <Card.Body
+                className={clsx(styles.cardBody, styles.settingsCardBody)}
+              >
                 {!privacyDraft ? (
                   <TextComponent type="secondary">
                     Loading profile settings...
@@ -710,6 +764,15 @@ function Profile() {
                         </Form.Group>
                       </div>
                     </section>
+                    <div className={styles.settingsActions}>
+                      <Button
+                        variant="primary"
+                        onClick={handleSaveProfileSettings}
+                        disabled={savingProfile}
+                      >
+                        {savingProfile ? 'Saving...' : 'Save preferred name'}
+                      </Button>
+                    </div>
                     <section className={styles.settingsSection}>
                       <TextComponent className={styles.settingsSectionTitle}>
                         Profile page
@@ -718,13 +781,19 @@ function Profile() {
                         type="secondary"
                         className={styles.visibilityDisclaimer}
                       >
-                        Shareable URL:{' '}
-                        <Link to={`/u/${currentUser.netId}`}>
-                          /u/{currentUser.netId}
-                        </Link>
-                        . Turning the profile page off makes that URL show “page
-                        not found” for everyone. Field visibility below still
-                        applies for signed-in viewers when the page is on.
+                        {profilePageEnabled ? (
+                          <>
+                            Your shareable URL is{' '}
+                            <Link to={`/u/${currentUser.netId}`}>
+                              /u/{currentUser.netId}
+                            </Link>
+                            {allowAnonymousProfileView
+                              ? '. Anyone can view it.'
+                              : '. Only signed-in CourseTable users can view it.'}
+                          </>
+                        ) : (
+                          'Your profile page is private.'
+                        )}
                       </TextComponent>
                       <Form.Check
                         type="switch"
@@ -732,10 +801,12 @@ function Profile() {
                         className="mb-2"
                         label="Show my profile page"
                         checked={profilePageEnabled}
+                        disabled={savingSettings}
                         onChange={(event) => {
                           const on = event.target.checked;
                           setProfilePageEnabled(on);
                           if (!on) setAllowAnonymousProfileView(false);
+                          void saveSetting({ profilePageEnabled: on });
                         }}
                       />
                       <Form.Check
@@ -744,10 +815,12 @@ function Profile() {
                         className="mb-2"
                         label="Allow logged-out visitors to view my profile page"
                         checked={allowAnonymousProfileView}
-                        disabled={!profilePageEnabled}
-                        onChange={(event) =>
-                          setAllowAnonymousProfileView(event.target.checked)
-                        }
+                        disabled={!profilePageEnabled || savingSettings}
+                        onChange={(event) => {
+                          const on = event.target.checked;
+                          setAllowAnonymousProfileView(on);
+                          void saveSetting({ allowAnonymousProfileView: on });
+                        }}
                       />
                     </section>
                     <section className={styles.settingsSection}>
@@ -792,10 +865,14 @@ function Profile() {
                                     checked={
                                       privacyDraft[value] === option.value
                                     }
+                                    disabled={savingSettings}
                                     onChange={() => {
                                       setPrivacyDraft({
                                         ...privacyDraft,
                                         [value]: option.value,
+                                      });
+                                      void saveSetting({
+                                        privacy: { [value]: option.value },
                                       });
                                     }}
                                   />
@@ -806,15 +883,6 @@ function Profile() {
                         ))}
                       </div>
                     </section>
-                    <div className={styles.settingsActions}>
-                      <Button
-                        variant="primary"
-                        onClick={handleSaveProfileSettings}
-                        disabled={savingProfile}
-                      >
-                        {savingProfile ? 'Saving...' : 'Save profile settings'}
-                      </Button>
-                    </div>
                   </>
                 )}
               </Card.Body>
@@ -847,6 +915,16 @@ function Profile() {
                     courseLinkClassName={styles.friendLink}
                   />
                 )}
+              </Card.Body>
+            </Card>
+          </div>
+        </Tab>
+        <Tab eventKey="notes" title="My Notes">
+          <div className={styles.tabContent}>
+            <Card className={styles.profileCard}>
+              <Card.Body className={styles.cardBody}>
+                <h3 className={styles.sectionTitle}>My Notes</h3>
+                {activeTabKey === 'notes' && <MyNotes />}
               </Card.Body>
             </Card>
           </div>
