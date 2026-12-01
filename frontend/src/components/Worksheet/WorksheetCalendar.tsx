@@ -182,16 +182,22 @@ function WorksheetCalendar({
     viewedSeason,
     setOpenColorPickerEvent,
     setOpenWorksheetMoveEvent,
+    setCalendarHoverCourse,
     isCalendarViewLocked,
     calendarLockStart,
     calendarLockEnd,
     personalBlocks,
+    hoverCourse,
+    isMobile,
   } = useStore(
     useShallow((state) => ({
       courses: state.courses,
+      hoverCourse: state.hoverCourse,
+      isMobile: state.isMobile,
       viewedSeason: state.viewedSeason,
       setOpenColorPickerEvent: state.setOpenColorPickerEvent,
       setOpenWorksheetMoveEvent: state.setOpenWorksheetMoveEvent,
+      setCalendarHoverCourse: state.setCalendarHoverCourse,
       isCalendarViewLocked: state.isCalendarViewLocked,
       calendarLockStart: state.calendarLockStart,
       calendarLockEnd: state.calendarLockEnd,
@@ -204,13 +210,21 @@ function WorksheetCalendar({
     })),
   );
   const eventStyleGetter = useEventStyle();
-  const allEvents = useMemo(
-    (): WorksheetRBCEvent[] => [
-      ...getCalendarEvents('rbc', courses, viewedSeason),
+  const allEvents = useMemo((): WorksheetRBCEvent[] => {
+    // Hovering a hidden course in the list previews it on the calendar
+    const previewCrn = isMobile ? null : hoverCourse;
+    const calendarCourses = previewCrn
+      ? courses.map((course) =>
+          course.hidden && course.crn === previewCrn
+            ? { ...course, hidden: false }
+            : course,
+        )
+      : courses;
+    return [
+      ...getCalendarEvents('rbc', calendarCourses, viewedSeason),
       ...getPersonalBlockEvents(personalBlocks ?? []),
-    ],
-    [courses, viewedSeason, personalBlocks],
-  );
+    ];
+  }, [courses, viewedSeason, personalBlocks, hoverCourse, isMobile]);
   const { earliest, latest, parsedEvents } = useMemo(() => {
     if (isCalendarViewLocked) {
       const filteredEvents = allEvents.filter((event) => {
@@ -322,6 +336,17 @@ function WorksheetCalendar({
             flexDirection: 'column',
             height: '100%',
           }}
+          // Highlight the matching worksheet list item
+          onMouseEnter={
+            event.kind === 'course' && !isMobile
+              ? () => setCalendarHoverCourse(event.listing.crn)
+              : undefined
+          }
+          onMouseLeave={
+            event.kind === 'course' && !isMobile
+              ? () => setCalendarHoverCourse(null)
+              : undefined
+          }
         >
           {event.kind === 'personal' ? (
             <CalendarEventLines
@@ -349,7 +374,12 @@ function WorksheetCalendar({
         </div>
       ),
     }),
-    [suppressCalendarEventSelection, personalBlocks],
+    [
+      suppressCalendarEventSelection,
+      personalBlocks,
+      isMobile,
+      setCalendarHoverCourse,
+    ],
   );
   useEffect(() => {
     if (!selectedEvent) return;
