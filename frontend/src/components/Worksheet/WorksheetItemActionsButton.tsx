@@ -904,7 +904,9 @@ function ThemeEditor({
               type="button"
               className={styles.textButton}
               disabled={busy || !canCopy}
-              onClick={() => onCopy(name.trim() || draft.name, colors)}
+              onClick={() =>
+                onCopy(name.trim() || draft.name, normalizedColors())
+              }
             >
               Copy
             </button>
