@@ -534,7 +534,7 @@ export const updateWorksheetMetadata = async (
         eq(colorThemes.id, colorThemeId),
         eq(colorThemes.netId, netId),
       ),
-      columns: { id: true },
+      columns: { colors: true },
     });
     if (!theme) {
       res.status(400).json({ error: 'THEME_NOT_FOUND' });
@@ -554,11 +554,30 @@ export const updateWorksheetMetadata = async (
             eq(worksheets.worksheetNumber, worksheetNumber),
           ),
         )
-        .returning({ id: worksheets.id });
+        .returning({
+          id: worksheets.id,
+          lockCustomColors: worksheets.lockCustomColors,
+        });
       if (!worksheet) return false;
+      // Courses added since the client loaded (e.g. in another tab) weren't
+      // sent, so recolor them the way the frontend's applyTheme does
+      const sentCrns = new Set(courses.map((c) => c.crn));
+      const current = await tx
+        .select({
+          crn: worksheetCourses.crn,
+          colorIndex: worksheetCourses.colorIndex,
+        })
+        .from(worksheetCourses)
+        .where(eq(worksheetCourses.worksheetId, worksheet.id));
+      const unsent = current.flatMap(({ crn, colorIndex }) => {
+        if (sentCrns.has(crn)) return [];
+        if (worksheet.lockCustomColors && colorIndex === null) return [];
+        const slot = colorIndex ?? crn % theme.colors.length;
+        return { crn, color: theme.colors[slot]!, colorIndex: slot };
+      });
       // A course that's no longer in the worksheet just matches nothing
       await Promise.all(
-        courses.map(({ crn, color, colorIndex }) =>
+        [...courses, ...unsent].map(({ crn, color, colorIndex }) =>
           tx
             .update(worksheetCourses)
             .set({ color, colorIndex })

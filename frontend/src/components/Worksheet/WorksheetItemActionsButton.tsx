@@ -216,7 +216,13 @@ export function ColorPickerModal({
             action: 'setColorTheme',
             ...worksheet,
             colorThemeId: theme.id,
-            courses: changed,
+            // Every course we know of, so the API can tell which ones were
+            // added elsewhere and still need recoloring
+            courses: preview.toSave.map((c) => ({
+              crn: c.crn,
+              color: c.color,
+              colorIndex: c.colorIndex,
+            })),
           })
         : changed.length === 0 ||
           (await updateWorksheetCourses(
