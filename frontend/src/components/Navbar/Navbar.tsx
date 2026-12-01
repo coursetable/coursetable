@@ -95,11 +95,14 @@ export default function CourseTableNavbar() {
         />
         {/* Logo in top left and random underneath */}
         <div className={styles.navLogoWrapper}>
-          <Nav className={clsx(styles.navLogo, 'navbar-brand')}>
-            <NavLink to="/">
-              <Logo icon={false} />
-            </NavLink>
-          </Nav>
+          <div className={styles.navLogoRow}>
+            <Nav className={clsx(styles.navLogo, 'navbar-brand')}>
+              <NavLink to="/">
+                <Logo icon={false} />
+              </NavLink>
+            </Nav>
+            {isMobile && <DarkModeButton className={styles.navLogoDarkMode} />}
+          </div>
           {showCatalogSearch && <RandomButton />}
         </div>
         {showCatalogSearch && <NavbarCatalogSearch />}
@@ -162,6 +165,9 @@ export default function CourseTableNavbar() {
                     Feedback
                   </a>
                   <NavbarLink to="/releases">Release notes</NavbarLink>
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/games">Games</NavbarLink>
+                  )}
                   {isIOSNotInstalled && (
                     <button
                       type="button"
