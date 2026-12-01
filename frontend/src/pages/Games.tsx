@@ -5,9 +5,7 @@ import { TextComponent } from '../components/Typography';
 import { suspended } from '../utilities/display';
 import styles from './Games.module.css';
 
-const CourseTableGame = suspended(
-  () => import('../components/Navbar/CourseTableGame'),
-);
+const ThisOrThat = suspended(() => import('../components/Games/ThisOrThat'));
 
 type GameCard = {
   readonly id: string;
@@ -82,7 +80,7 @@ export default function Games() {
       </Row>
 
       {showThisOrThat && (
-        <CourseTableGame onClose={() => setShowThisOrThat(false)} />
+        <ThisOrThat onClose={() => setShowThisOrThat(false)} />
       )}
     </div>
   );

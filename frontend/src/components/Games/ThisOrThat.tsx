@@ -11,7 +11,7 @@ import { workloadColormap } from '../../utilities/constants';
 import { getWorkloadRatings } from '../../utilities/course';
 import SkillBadge from '../SkillBadge';
 import { RatingBubble, TextComponent } from '../Typography';
-import styles from './CourseTableGame.module.css';
+import styles from './ThisOrThat.module.css';
 
 const NUM_ROUNDS = 10;
 const ROUND_TIME_MS = 10_000;
@@ -233,7 +233,7 @@ function CourseCard({
   );
 }
 
-export default function CourseTableGame({
+export default function ThisOrThat({
   onClose,
 }: {
   readonly onClose: () => void;
