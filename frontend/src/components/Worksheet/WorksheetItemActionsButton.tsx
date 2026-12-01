@@ -250,8 +250,14 @@ export function ColorPickerModal({
           themePanelOpen={themePanelOpen}
           onRandomize={() =>
             updateColorPickerDraft({
+              // Locked custom colors keep their color, so they don't take a
+              // slot from the deck
               randomized: randomSlots(
-                courses.map((c) => c.crn),
+                courses
+                  .filter(
+                    (c) => !(preview.lockCustomColors && c.colorIndex === null),
+                  )
+                  .map((c) => c.crn),
                 theme.colors.length,
               ),
               // The open course is randomized too
