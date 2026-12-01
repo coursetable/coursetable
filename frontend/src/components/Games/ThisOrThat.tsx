@@ -448,7 +448,7 @@ export default function ThisOrThat({
           .map((c) => (c ? '\u{1F7E9}' : '\u{1F7E5}'))
           .join('');
         await navigator.clipboard.writeText(
-          `I scored ${score}/${NUM_ROUNDS} on This-or-That, a CourseTable game.\n${grid}\nhttps://coursetable.com`,
+          `I scored ${score}/${NUM_ROUNDS} on This-or-That, a CourseTable game.\n${grid}\nhttps://coursetable.com/games`,
         );
         toast.success('Copied!');
       } catch (err) {
