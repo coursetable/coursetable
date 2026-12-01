@@ -159,3 +159,23 @@ export async function ensureColorThemesSeeded(netId: string): Promise<void> {
       );
   });
 }
+
+/**
+ * The colors of a worksheet's theme: `colorThemeId`, or the user's default
+ * theme when it's null. Undefined if the theme can't be found.
+ */
+export async function getWorksheetThemeColors(
+  netId: string,
+  colorThemeId: number | null,
+): Promise<string[] | undefined> {
+  const theme = await db.query.colorThemes.findFirst({
+    where: and(
+      eq(colorThemes.netId, netId),
+      colorThemeId === null
+        ? eq(colorThemes.isDefault, true)
+        : eq(colorThemes.id, colorThemeId),
+    ),
+    columns: { colors: true },
+  });
+  return theme?.colors;
+}

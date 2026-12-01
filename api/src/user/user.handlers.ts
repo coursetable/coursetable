@@ -18,7 +18,10 @@ import {
   worksheets,
   wishlistCourses,
 } from '../../drizzle/schema.js';
-import { ensureColorThemesSeeded } from '../colorThemes/colorThemes.utils.js';
+import {
+  ensureColorThemesSeeded,
+  getWorksheetThemeColors,
+} from '../colorThemes/colorThemes.utils.js';
 import { db, graphqlClient } from '../config.js';
 
 // Position in the worksheet's theme; null for a custom color
@@ -82,7 +85,7 @@ async function updateWorksheetCourse(
       eq(worksheets.season, season),
       eq(worksheets.worksheetNumber, worksheetNumber),
     ),
-    columns: { id: true },
+    columns: { id: true, colorThemeId: true },
   });
   // Only the main worksheet can be implicitly created
   if (!existingMeta && action === 'add' && worksheetNumber === 0) {
@@ -102,7 +105,7 @@ async function updateWorksheetCourse(
         ],
         set: { worksheetNumber },
       })
-      .returning({ id: worksheets.id });
+      .returning({ id: worksheets.id, colorThemeId: worksheets.colorThemeId });
   }
   if (!existingMeta) return 'WORKSHEET_NOT_FOUND';
   const existing = await db.query.worksheetCourses.findFirst({
@@ -114,6 +117,16 @@ async function updateWorksheetCourse(
 
   if (action === 'add') {
     if (existing) return 'ALREADY_BOOKMARKED';
+    // A theme color takes this worksheet's color for its slot, e.g. when a
+    // course moves in from a worksheet with a different theme
+    let addedColor = color;
+    if (colorIndex !== null && colorIndex !== undefined) {
+      const themeColors = await getWorksheetThemeColors(
+        netId,
+        existingMeta.colorThemeId,
+      );
+      addedColor = themeColors?.[colorIndex] ?? color;
+    }
     // Concurrent double-adds can both pass the existence check above; treat
     // unique conflicts as the same already-bookmarked outcome.
     const [created] = await db
@@ -121,7 +134,7 @@ async function updateWorksheetCourse(
       .values({
         worksheetId: existingMeta.id,
         crn,
-        color,
+        color: addedColor,
         colorIndex,
         hidden,
       })
