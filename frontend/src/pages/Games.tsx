@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Card, Row } from 'react-bootstrap';
-import type { IconType } from 'react-icons';
-import { GiScales, GiHourglass } from 'react-icons/gi';
 import { TextComponent } from '../components/Typography';
 import { suspended } from '../utilities/display';
 import styles from './Games.module.css';
@@ -14,8 +12,8 @@ const CourseTableGame = suspended(
 type GameCard = {
   readonly id: string;
   readonly title: string;
+  readonly subtitle: string;
   readonly description: string;
-  readonly icon: IconType;
   readonly cta: string;
 } & (
   | { readonly status: 'available'; readonly play: () => void }
@@ -29,9 +27,9 @@ export default function Games() {
     {
       id: 'this-or-that',
       title: 'This-or-That',
+      subtitle: 'pick the one with a higher workload',
       description:
-        'Can you figure out which of two Yale courses has the heavier workload?',
-      icon: GiScales,
+        'Think fast: you only have ten seconds! There are 10 rounds, and later ones get harder.',
       status: 'available',
       cta: 'Play',
       play: () => setShowThisOrThat(true),
@@ -39,16 +37,8 @@ export default function Games() {
     {
       id: 'placeholder-1',
       title: 'More games',
+      subtitle: 'stay tuned',
       description: 'Come back soon for more games!',
-      icon: GiHourglass,
-      status: 'comingSoon',
-      cta: 'Coming soon',
-    },
-    {
-      id: 'placeholder-2',
-      title: 'More games',
-      description: 'Come back soon for more games!',
-      icon: GiHourglass,
       status: 'comingSoon',
       cta: 'Coming soon',
     },
@@ -64,32 +54,21 @@ export default function Games() {
         </p>
       </TextComponent>
 
-      <Row className="mx-auto">
+      <Row className="mx-auto justify-content-center">
         {games.map((game) => {
-          const Icon = game.icon;
           const comingSoon = game.status === 'comingSoon';
           return (
-            <div key={game.id} className="col-md-4 col-sm-6 col-12 p-2">
+            <div key={game.id} className="col-md-6 col-12 p-2">
               <Card
                 className={clsx(styles.card, comingSoon && styles.cardDisabled)}
               >
-                <Card.Body className={clsx(styles.cardBody, 'p-3')}>
-                  <div className={styles.cardIcon} aria-hidden="true">
-                    <Icon size={28} />
-                  </div>
-                  <Card.Title className="mb-1">
-                    <TextComponent type={comingSoon ? 'tertiary' : 'primary'}>
-                      {game.title}
-                    </TextComponent>
-                  </Card.Title>
-                  <Card.Text className="mb-3">
-                    <TextComponent type="secondary">
-                      {game.description}
-                    </TextComponent>
-                  </Card.Text>
+                <Card.Body className={styles.cardBody}>
+                  <h2 className={styles.gameTitle}>{game.title}</h2>
+                  <div className={styles.gameSubtitle}>{game.subtitle}</div>
+                  <p className={styles.gameDescription}>{game.description}</p>
                   <button
                     type="button"
-                    className={clsx(styles.cta, 'btn')}
+                    className={styles.playBtn}
                     onClick={game.play}
                     disabled={comingSoon}
                   >

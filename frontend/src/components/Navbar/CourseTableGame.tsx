@@ -16,13 +16,14 @@ import styles from './CourseTableGame.module.css';
 const NUM_ROUNDS = 10;
 const ROUND_TIME_MS = 10_000;
 const TIMER_TICK_MS = 100;
+const TIMER_RING_RADIUS = 17;
+const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * TIMER_RING_RADIUS;
 
 const timerColormap = chroma.scale(['#f8696b', '#ffeb84']).domain([0, 0.4]);
 
 type GamePair = [CatalogListing, CatalogListing];
 
 type Phase =
-  | { kind: 'intro' }
   | { kind: 'guessing'; roundIndex: number; score: number }
   | {
       kind: 'revealed';
@@ -239,12 +240,23 @@ export default function CourseTableGame({
 }) {
   const searchData = useStore((state) => state.searchData);
   const hasEvals = useStore((state) => Boolean(state.user?.hasEvals));
-  const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
-  const [pairs, setPairs] = useState<GamePair[]>([]);
+  const eligible = searchData ? getEligibleListings(searchData) : [];
+  const canPlay = hasEvals && hasEnoughPairs(eligible);
+
+  // Start the first round as soon as the game opens; there's no intro screen
+  const [phase, setPhase] = useState<Phase>({
+    kind: 'guessing',
+    roundIndex: 0,
+    score: 0,
+  });
+  const [pairs, setPairs] = useState<GamePair[]>(() =>
+    canPlay ? selectPairs(eligible) : [],
+  );
   const [results, setResults] = useState<boolean[]>([]);
   const [timer, setTimer] = useState({ round: -1, leftMs: ROUND_TIME_MS });
 
-  const guessingRound = phase.kind === 'guessing' ? phase.roundIndex : null;
+  const guessingRound =
+    canPlay && phase.kind === 'guessing' ? phase.roundIndex : null;
 
   useEffect(() => {
     if (guessingRound === null) return undefined;
@@ -268,9 +280,6 @@ export default function CourseTableGame({
     }, TIMER_TICK_MS);
     return () => clearInterval(interval);
   }, [guessingRound]);
-
-  const eligible = searchData ? getEligibleListings(searchData) : [];
-  const hasEnoughData = hasEnoughPairs(eligible);
 
   const startGame = () => {
     const newPairs = selectPairs(eligible);
@@ -319,29 +328,13 @@ export default function CourseTableGame({
         </div>
       );
     }
-    if (!hasEnoughData) {
+    if (!canPlay) {
       return (
         <div className={styles.fallbackMsg}>
           <p>Browse the catalog first to load course data.</p>
           <Link to="/catalog" onClick={onClose}>
             Go to catalog →
           </Link>
-        </div>
-      );
-    }
-    if (phase.kind === 'intro') {
-      return (
-        <div className={styles.centerScreen}>
-          <div className={styles.gameTitle}>This-or-That</div>
-          <div className={styles.gameSubtitleSmall}>a CourseTable game</div>
-          <div className={styles.gameSubtitle}>
-            Pick the course with the higher workload rating. Think fast; you
-            only have ten seconds! There are 10 rounds, and later ones get
-            harder.
-          </div>
-          <button type="button" className={styles.playBtn} onClick={startGame}>
-            Play
-          </button>
         </div>
       );
     }
@@ -363,9 +356,8 @@ export default function CourseTableGame({
 
         return idx === higherIdx ? 'correct' : 'other';
       };
-      const timerLeft =
-        (timer.round === roundIndex ? timer.leftMs : ROUND_TIME_MS) /
-        ROUND_TIME_MS;
+      const leftMs = timer.round === roundIndex ? timer.leftMs : ROUND_TIME_MS;
+      const timerLeft = leftMs / ROUND_TIME_MS;
 
       return (
         <>
@@ -380,20 +372,38 @@ export default function CourseTableGame({
               }}
             />
           </div>
-          <div className={styles.timerBar}>
-            <div
-              className={styles.timerFill}
-              style={{
-                width: `${timerLeft * 100}%`,
-                backgroundColor:
-                  timerLeft > 0.4
-                    ? 'var(--color-primary)'
-                    : timerColormap(timerLeft).css(),
-              }}
-            />
-          </div>
           <div className={styles.promptRow}>
-            <div />
+            <div
+              className={styles.timerRing}
+              role="timer"
+              aria-label={`${Math.ceil(leftMs / 1000)} seconds left`}
+            >
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle
+                  className={styles.timerTrack}
+                  cx="20"
+                  cy="20"
+                  r={TIMER_RING_RADIUS}
+                />
+                <circle
+                  className={styles.timerArc}
+                  cx="20"
+                  cy="20"
+                  r={TIMER_RING_RADIUS}
+                  strokeDasharray={TIMER_RING_CIRCUMFERENCE}
+                  strokeDashoffset={TIMER_RING_CIRCUMFERENCE * (1 - timerLeft)}
+                  style={{
+                    stroke:
+                      timerLeft > 0.4
+                        ? 'var(--color-primary)'
+                        : timerColormap(timerLeft).css(),
+                  }}
+                />
+              </svg>
+              <span className={styles.timerCount}>
+                {Math.ceil(leftMs / 1000)}
+              </span>
+            </div>
             <span className={styles.prompt}>
               {revealed && phase.picked === null
                 ? "Time's up!"
@@ -470,11 +480,7 @@ export default function CourseTableGame({
     );
   };
 
-  const compact =
-    !hasEvals ||
-    !hasEnoughData ||
-    phase.kind === 'intro' ||
-    phase.kind === 'finished';
+  const compact = !canPlay || phase.kind === 'finished';
 
   return (
     <Modal
