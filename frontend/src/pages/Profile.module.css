@@ -388,18 +388,6 @@
   font-size: 13px;
 }
 
-@media (max-width: calc(576px - 0.5px)) {
-  .friendItem {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .friendItem .friendActions {
-    align-self: flex-end;
-  }
-}
-
 .friendIdentityText {
   display: flex;
   flex-direction: column;
