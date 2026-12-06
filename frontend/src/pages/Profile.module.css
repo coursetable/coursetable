@@ -199,6 +199,7 @@
   border-radius: 8px;
   color: unset;
   cursor: pointer;
+  overflow-wrap: anywhere;
   transition:
     background-color var(--trans-dur),
     color var(--trans-dur);
