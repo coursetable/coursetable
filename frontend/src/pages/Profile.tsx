@@ -85,6 +85,7 @@ const selectProfileStore = (state: Store) => ({
   worksheetsRefresh: state.worksheetsRefresh,
   friends: state.friends,
   friendRequests: state.friendRequests,
+  outgoingFriendRequests: state.outgoingFriendRequests,
   friendRefresh: state.friendRefresh,
   friendReqRefresh: state.friendReqRefresh,
   removeFriend: state.removeFriend,
@@ -133,6 +134,7 @@ function Profile() {
     worksheetsRefresh,
     friends,
     friendRequests,
+    outgoingFriendRequests,
     friendRefresh,
     friendReqRefresh,
     removeFriend,
@@ -158,6 +160,7 @@ function Profile() {
   const [revokingEvals, setRevokingEvals] = useState(false);
   const [revokeArmed, setRevokeArmed] = useState(false);
   const [revokeConfirmed, setRevokeConfirmed] = useState(false);
+  const [showSentRequests, setShowSentRequests] = useState(false);
 
   const [profileWorksheetNumber, setProfileWorksheetNumber] = useState(
     () => useStore.getState().viewedWorksheetNumber,
@@ -331,6 +334,7 @@ function Profile() {
 
   const friendsList = friends ? Object.entries(friends) : [];
   const friendRequestsList = friendRequests ?? [];
+  const sentRequestsList = outgoingFriendRequests ?? [];
   const friendsLoading = !friends || !friendRequests;
   const worksheetsLoading = !worksheets || profileWorksheetCatalogLoading;
 
@@ -547,7 +551,7 @@ function Profile() {
                   {!friendsLoading && friendRequestsList.length > 0 && (
                     <div className={styles.friendRequests}>
                       <TextComponent type="secondary">
-                        Pending requests
+                        Incoming requests
                       </TextComponent>
                       {friendRequestsList.map((request) => (
                         <div
@@ -594,6 +598,45 @@ function Profile() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {!friendsLoading && sentRequestsList.length > 0 && (
+                    <div className={styles.friendRequests}>
+                      <LinkLikeText
+                        className="align-self-start"
+                        aria-expanded={showSentRequests}
+                        onClick={() => setShowSentRequests((show) => !show)}
+                      >
+                        {showSentRequests ? 'Hide' : 'Show'} sent requests (
+                        {sentRequestsList.length})
+                      </LinkLikeText>
+                      {showSentRequests &&
+                        sentRequestsList.map((request) => (
+                          <div
+                            key={request.netId}
+                            className={styles.friendRequestItem}
+                          >
+                            <Link
+                              to={`/u/${request.netId}`}
+                              className={clsx(
+                                styles.friendProfileLink,
+                                styles.friendRowLink,
+                              )}
+                            >
+                              <PeopleYaleMoji
+                                netId={request.netId}
+                                name={request.name}
+                              />
+                              <TextComponent>
+                                {request.name || request.netId}
+                              </TextComponent>
+                            </Link>
+                            <TextComponent type="secondary">
+                              Pending
+                            </TextComponent>
+                          </div>
+                        ))}
                     </div>
                   )}
 
