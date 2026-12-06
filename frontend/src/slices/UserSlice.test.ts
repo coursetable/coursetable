@@ -4,6 +4,8 @@ import { createUserSlice } from './UserSlice';
 import {
   fetchFriendReqs,
   fetchOutgoingFriendReqs,
+  fetchFriendWorksheets,
+  removeFriend,
   requestAddFriend,
 } from '../queries/api';
 import type { NetId } from '../queries/graphql-types';
@@ -13,6 +15,8 @@ vi.mock('sonner', () => ({ toast: { info: vi.fn(), error: vi.fn() } }));
 vi.mock('../queries/api', () => ({
   fetchFriendReqs: vi.fn(),
   fetchOutgoingFriendReqs: vi.fn(),
+  fetchFriendWorksheets: vi.fn(),
+  removeFriend: vi.fn(),
   requestAddFriend: vi.fn(),
 }));
 
@@ -78,5 +82,19 @@ describe('requestAddFriend', () => {
     await state().requestAddFriend(bob.netId);
     expect(requestAddFriend).not.toHaveBeenCalled();
     expect(fetchOutgoingFriendReqs).not.toHaveBeenCalled();
+  });
+});
+
+describe('cancelFriendRequest', () => {
+  it('removes the request and refreshes friends and requests', async () => {
+    vi.mocked(removeFriend).mockResolvedValue(true);
+    vi.mocked(fetchFriendWorksheets).mockResolvedValue({ friends: {} });
+    vi.mocked(fetchFriendReqs).mockResolvedValue({ requests: [] });
+    vi.mocked(fetchOutgoingFriendReqs).mockResolvedValue({ requests: [] });
+    const state = harness({ outgoingFriendRequests: [bob] });
+    await state().cancelFriendRequest(bob.netId);
+    expect(removeFriend).toHaveBeenCalledWith(bob.netId);
+    expect(fetchFriendWorksheets).toHaveBeenCalled();
+    expect(state().outgoingFriendRequests).toEqual([]);
   });
 });

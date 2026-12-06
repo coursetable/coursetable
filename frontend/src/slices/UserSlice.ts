@@ -38,6 +38,7 @@ interface UserActions {
   addFriend: (friendNetId: NetId) => Promise<void>;
   removeFriend: (friendNetId: NetId, isRequest: boolean) => Promise<void>;
   requestAddFriend: (friendNetId: NetId) => Promise<void>;
+  cancelFriendRequest: (friendNetId: NetId) => Promise<void>;
 }
 
 export interface UserSlice extends UserState, UserActions {}
@@ -111,5 +112,10 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
       toast.info(`Sent friend request: ${friendNetId}`);
       await get().friendReqRefresh();
     }
+  },
+  async cancelFriendRequest(friendNetId: NetId) {
+    if (await baseRemoveFriend(friendNetId))
+      toast.info(`Cancelled friend request to ${friendNetId}`);
+    await Promise.all([get().friendRefresh(), get().friendReqRefresh()]);
   },
 });

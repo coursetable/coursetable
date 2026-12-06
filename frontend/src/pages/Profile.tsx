@@ -90,6 +90,7 @@ const selectProfileStore = (state: Store) => ({
   friendReqRefresh: state.friendReqRefresh,
   removeFriend: state.removeFriend,
   addFriend: state.addFriend,
+  cancelFriendRequest: state.cancelFriendRequest,
   viewedSeason: state.viewedSeason,
 });
 
@@ -139,6 +140,7 @@ function Profile() {
     friendReqRefresh,
     removeFriend,
     addFriend,
+    cancelFriendRequest,
     viewedSeason,
   } = useStore(useShallow(selectProfileStore));
   const { avatar } = useYaleMoji(currentUser?.netId);
@@ -632,9 +634,17 @@ function Profile() {
                                 {request.name || request.netId}
                               </TextComponent>
                             </Link>
-                            <TextComponent type="secondary">
-                              Pending
-                            </TextComponent>
+                            <div className={styles.friendActions}>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => {
+                                  void cancelFriendRequest(request.netId);
+                                }}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
                           </div>
                         ))}
                     </div>
