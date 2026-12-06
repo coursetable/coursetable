@@ -171,6 +171,9 @@ export default function CourseTableNavbar() {
                       Install as app
                     </button>
                   )}
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/profile">Profile</NavbarLink>
+                  )}
                   <button
                     type="button"
                     className={styles.navLink}
