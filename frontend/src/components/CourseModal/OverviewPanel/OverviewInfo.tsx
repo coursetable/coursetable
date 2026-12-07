@@ -416,6 +416,20 @@ function LocationText({
 
   useEffect(() => cancelHide, []);
 
+  useEffect(() => {
+    if (!showMap) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      cancelHide();
+      isOverMap.current = false;
+      setShowMap(false);
+      // Capture phase, so this runs before the course modal closes itself
+      e.stopPropagation();
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [showMap]);
+
   const content = url ? (
     <a target="_blank" rel="noopener noreferrer" href={url}>
       {children}
@@ -428,65 +442,50 @@ function LocationText({
   );
   if (!coords) return content;
   return (
-    // Only closes the popover; the child is the real interactive element
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <span
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape' || !showMap) return;
-        cancelHide();
-        isOverMap.current = false;
-        setShowMap(false);
-        // Otherwise the course modal closes too
-        e.stopPropagation();
+    <OverlayTrigger
+      placement="top"
+      // The map is tall, so open below when there's no room above
+      flip
+      trigger={['hover', 'focus']}
+      delay={{ show: showMap ? 0 : 250, hide: 0 }}
+      show={showMap}
+      onToggle={(nextShow) => {
+        if (nextShow) {
+          cancelHide();
+          setShowMap(true);
+        } else {
+          scheduleHide();
+        }
       }}
-    >
-      <OverlayTrigger
-        placement="top"
-        // The map is tall, so open below when there's no room above
-        flip
-        trigger={['hover', 'focus']}
-        delay={{ show: showMap ? 0 : 250, hide: 0 }}
-        show={showMap}
-        onToggle={(nextShow) => {
-          if (nextShow) {
+      overlay={(props) => (
+        <Popover
+          id={`overview-location-map-${buildingCode}`}
+          {...props}
+          className={styles.mapPopover}
+          onMouseEnter={() => {
+            isOverMap.current = true;
             cancelHide();
-            setShowMap(true);
-          } else {
+          }}
+          onMouseLeave={() => {
+            isOverMap.current = false;
             scheduleHide();
-          }
-        }}
-        overlay={(props) => (
-          <Popover
-            id={`overview-location-map-${buildingCode}`}
-            {...props}
-            className={styles.mapPopover}
-            onMouseEnter={() => {
-              isOverMap.current = true;
-              cancelHide();
-            }}
-            onMouseLeave={() => {
-              isOverMap.current = false;
-              scheduleHide();
-            }}
-          >
-            <Popover.Body className="p-1">
-              {/* Fixed size so the popover is positioned correctly while the
-                  map is still loading */}
-              <div className={styles.mapContainer}>
-                <BuildingMapPreview
-                  buildingCode={buildingCode}
-                  lat={coords.lat}
-                  lng={coords.lng}
-                  seasonCode={seasonCode}
-                />
-              </div>
-            </Popover.Body>
-          </Popover>
-        )}
-      >
-        {content}
-      </OverlayTrigger>
-    </span>
+          }}
+        >
+          <Popover.Body className="p-1">
+            {/* Fixed size so the popover is positioned correctly while the
+                map is still loading */}
+            <div className={styles.mapContainer}>
+              <BuildingMapPreview
+                buildingCode={buildingCode}
+                seasonCode={seasonCode}
+              />
+            </div>
+          </Popover.Body>
+        </Popover>
+      )}
+    >
+      {content}
+    </OverlayTrigger>
   );
 }
 

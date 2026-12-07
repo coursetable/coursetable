@@ -31,16 +31,6 @@ const MAX_FIT_ZOOM = 17;
 // Leaves room for the marker height and the zoom control
 const FIT_PADDING: [number, number] = [40, 48];
 
-// The popover animates in, so the map may mount with a stale size
-function InvalidateSizeOnMount() {
-  const map = useMap();
-  useEffect(() => {
-    const timeout = window.setTimeout(() => map.invalidateSize(), 200);
-    return () => window.clearTimeout(timeout);
-  }, [map]);
-  return null;
-}
-
 // Worksheet courses can arrive after mount, once the season's catalog loads
 function FitBounds({ bounds }: { readonly bounds: L.LatLngBounds }) {
   const map = useMap();
@@ -56,19 +46,18 @@ function FitBounds({ bounds }: { readonly bounds: L.LatLngBounds }) {
 
 function BuildingMapPreview({
   buildingCode,
-  lat,
-  lng,
   seasonCode,
 }: {
   readonly buildingCode: string;
-  readonly lat: number;
-  readonly lng: number;
   readonly seasonCode: Season;
 }) {
+  const building = buildingCoordinates[buildingCode]!;
   const navigate = useNavigate();
   const { closeModal } = useModalHistory();
   const {
     worksheets,
+    exoticWorksheet,
+    exitExoticWorksheet,
     viewedPerson,
     viewedSeason,
     changeViewedPerson,
@@ -77,6 +66,8 @@ function BuildingMapPreview({
   } = useStore(
     useShallow((state) => ({
       worksheets: state.worksheets,
+      exoticWorksheet: state.exoticWorksheet,
+      exitExoticWorksheet: state.exitExoticWorksheet,
       viewedPerson: state.viewedPerson,
       viewedSeason: state.viewedSeason,
       changeViewedPerson: state.changeViewedPerson,
@@ -99,15 +90,15 @@ function BuildingMapPreview({
     return [
       {
         code: buildingCode,
-        name: buildingCoordinates[buildingCode]?.name ?? buildingCode,
-        lat,
-        lng,
+        name: building.name ?? buildingCode,
+        lat: building.lat,
+        lng: building.lng,
         rooms: [],
         courses: [],
       },
       ...markers,
     ];
-  }, [courses, buildingCode, lat, lng]);
+  }, [courses, buildingCode, building]);
 
   const bounds = useMemo(
     () => L.latLngBounds(groups.map((group) => [group.lat, group.lng])),
@@ -118,7 +109,7 @@ function BuildingMapPreview({
     <div className={styles.preview}>
       <MapContainer
         className={styles.map}
-        center={[lat, lng]}
+        center={[building.lat, building.lng]}
         zoom={MAX_FIT_ZOOM}
         attributionControl={false}
         keyboard={false}
@@ -153,7 +144,6 @@ function BuildingMapPreview({
         })}
         <AttributionControl position="bottomright" prefix={false} />
         <FitBounds bounds={bounds} />
-        <InvalidateSizeOnMount />
       </MapContainer>
       <Button
         className={styles.openButton}
@@ -161,6 +151,7 @@ function BuildingMapPreview({
         variant="primary"
         onClick={() => {
           // Match what the pins show: the user's worksheet for this season
+          if (exoticWorksheet) exitExoticWorksheet();
           if (viewedPerson !== 'me') changeViewedPerson('me');
           if (viewedSeason !== seasonCode) changeViewedSeason(seasonCode);
           changeWorksheetView('map');
