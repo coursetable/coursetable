@@ -38,6 +38,7 @@ type BaseFetchOptions = {
     category: string;
   };
   cacheBust?: boolean;
+  sensitiveBody?: boolean;
   /**
    * Receives the parsed error code. If it returns true, the error is considered
    * handled and no further reporting is done. Only HTTP errors can be handled.
@@ -137,6 +138,7 @@ async function fetchAPI(
     handleErrorCode,
     mapHttpError,
     cacheBust,
+    sensitiveBody,
   } = options;
   const payload = JSON.stringify(body);
   const isCatalogRequest = isCatalogEndpoint(endpointSuffix);
@@ -210,7 +212,10 @@ async function fetchAPI(
     Sentry.addBreadcrumb({
       level: 'info',
       ...breadcrumb,
-      message: body ? `${breadcrumb.message} ${payload}` : breadcrumb.message,
+      message:
+        body && !sensitiveBody
+          ? `${breadcrumb.message} ${payload}`
+          : breadcrumb.message,
     });
     Sentry.captureException(err);
     toast.error(
@@ -609,6 +614,55 @@ const userInfoSchema = z.object({
 
 export type UserInfo = z.infer<typeof userInfoSchema>;
 
+export const yaleMojiAvatarSchema = z.object({
+  version: z.number().int().positive().safe(),
+  png_url: z.string().url().startsWith('https://'),
+  svg_url: z.string().url().startsWith('https://'),
+  background_url: z.string().url().startsWith('https://'),
+});
+
+export type YaleMojiAvatar = z.infer<typeof yaleMojiAvatarSchema>;
+
+export async function getYaleMojiAvatars(netids: string[]) {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji/lookup`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ netids }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ users: z.record(yaleMojiAvatarSchema.nullable()) })
+      .safeParse(await response.json());
+    return result.success ? result.data.users : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getYaleMojiAvatar(
+  netId: NetId,
+): Promise<YaleMojiAvatar | null | undefined> {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji`, {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ netId: netIdSchema, avatar: yaleMojiAvatarSchema.nullable() })
+      .safeParse(await response.json());
+    return result.success && result.data.netId === netId
+      ? result.data.avatar
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getUserInfo() {
   const res = await fetchAPI('/user/info', {
     schema: userInfoSchema,
@@ -702,6 +756,7 @@ export function revokeEvaluationsAccess() {
 
 const sharedProfileSchema = z.object({
   netId: netIdSchema,
+  yalemoji: yaleMojiAvatarSchema.nullable().optional(),
   relation: z.union([
     z.literal('self'),
     z.literal('friend'),
@@ -1125,5 +1180,56 @@ export async function deleteSavedSearch(id: number) {
           return false;
       }
     },
+  });
+}
+
+const courseNoteSchema = z.object({ content: z.string() });
+
+export async function fetchCourseNote(sameCourseId: number) {
+  return await fetchAPI('/notes/lookup', {
+    body: { sameCourseId },
+    schema: courseNoteSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course note',
+    },
+  });
+}
+
+const courseNotesSchema = z.object({
+  notes: z.array(
+    z.object({
+      sameCourseId: z.number(),
+      content: z.string(),
+      updatedAt: z.number(),
+    }),
+  ),
+});
+
+export type CourseNote = z.infer<typeof courseNotesSchema>['notes'][number];
+
+export async function fetchCourseNotes() {
+  const res = await fetchAPI('/notes/list', {
+    schema: courseNotesSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course notes',
+    },
+  });
+  return res?.notes;
+}
+
+export async function saveCourseNote(
+  sameCourseId: number,
+  content: string,
+): Promise<boolean> {
+  return await fetchAPI('/notes/save', {
+    body: { sameCourseId, content },
+    sensitiveBody: true,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Saving course note',
+    },
+    handleErrorCode: () => true,
   });
 }
