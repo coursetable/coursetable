@@ -162,6 +162,9 @@ export default function CourseTableNavbar() {
                     Feedback
                   </a>
                   <NavbarLink to="/releases">Release notes</NavbarLink>
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/games">Games</NavbarLink>
+                  )}
                   {isIOSNotInstalled && (
                     <button
                       type="button"
