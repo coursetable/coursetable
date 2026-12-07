@@ -38,19 +38,10 @@
   }
 }
 
-.navLogoRow {
-  display: flex;
-  align-items: center;
-}
-
-.navLogoRow .navLogo {
-  margin-right: 0.6rem;
-}
-
-.navLogoDarkMode {
-  display: flex;
-  padding: 0 !important;
+.navbarDarkModeBtn {
+  padding-right: 1rem !important;
   transition: 0.1s;
+  display: flex;
 }
 
 .navbarLinks {
@@ -67,16 +58,21 @@
   display: contents;
 }
 
+.mobileDarkModeBtn {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
 @media (max-width: calc(768px - 0.5px)) {
   .navbar {
     align-items: center !important;
     column-gap: 0.65rem;
   }
 
-  .mobileAccountControls {
-    display: flex;
-    align-items: center;
-    column-gap: 0.65rem;
+  .mobileDarkModeBtn {
     margin-left: auto;
   }
 

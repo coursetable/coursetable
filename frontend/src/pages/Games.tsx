@@ -25,9 +25,9 @@ export default function Games() {
     {
       id: 'this-or-that',
       title: 'This-or-That',
-      subtitle: 'Pick the course with the higher workload rating.',
+      subtitle: 'pick the one with a higher workload',
       description:
-        'Play 10 comparisons, each lasting 10 seconds. Later rounds get harder.',
+        'Think fast: you only have ten seconds! There are 10 rounds, and later ones get harder.',
       status: 'available',
       cta: 'Play',
       play: () => setShowThisOrThat(true),
