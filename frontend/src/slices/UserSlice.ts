@@ -9,7 +9,6 @@ import {
   addFriend as baseAddFriend,
   requestAddFriend as baseRequestAddFriend,
   removeFriend as baseRemoveFriend,
-  cancelFriendRequest as baseCancelFriendRequest,
   type UserInfo,
   type WishlistItem,
   type UserWorksheets,
@@ -115,7 +114,7 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
     }
   },
   async cancelFriendRequest(friendNetId: NetId) {
-    if (await baseCancelFriendRequest(friendNetId))
+    if (await baseRemoveFriend(friendNetId))
       toast.info(`Cancelled friend request to ${friendNetId}`);
     await Promise.all([get().friendRefresh(), get().friendReqRefresh()]);
   },

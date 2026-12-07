@@ -5,7 +5,6 @@ import {
   fetchFriendReqs,
   fetchOutgoingFriendReqs,
   fetchFriendWorksheets,
-  cancelFriendRequest,
   removeFriend,
   requestAddFriend,
 } from '../queries/api';
@@ -17,7 +16,6 @@ vi.mock('../queries/api', () => ({
   fetchFriendReqs: vi.fn(),
   fetchOutgoingFriendReqs: vi.fn(),
   fetchFriendWorksheets: vi.fn(),
-  cancelFriendRequest: vi.fn(),
   removeFriend: vi.fn(),
   requestAddFriend: vi.fn(),
 }));
@@ -89,28 +87,14 @@ describe('requestAddFriend', () => {
 
 describe('cancelFriendRequest', () => {
   it('removes the request and refreshes friends and requests', async () => {
-    vi.mocked(cancelFriendRequest).mockResolvedValue(true);
+    vi.mocked(removeFriend).mockResolvedValue(true);
     vi.mocked(fetchFriendWorksheets).mockResolvedValue({ friends: {} });
     vi.mocked(fetchFriendReqs).mockResolvedValue({ requests: [] });
     vi.mocked(fetchOutgoingFriendReqs).mockResolvedValue({ requests: [] });
     const state = harness({ outgoingFriendRequests: [bob] });
     await state().cancelFriendRequest(bob.netId);
-    expect(cancelFriendRequest).toHaveBeenCalledWith(bob.netId);
-    expect(removeFriend).not.toHaveBeenCalled();
+    expect(removeFriend).toHaveBeenCalledWith(bob.netId);
     expect(fetchFriendWorksheets).toHaveBeenCalled();
-    expect(state().outgoingFriendRequests).toEqual([]);
-  });
-
-  it('refreshes an accepted request without removing the friendship', async () => {
-    vi.mocked(cancelFriendRequest).mockResolvedValue(false);
-    const friends = { [bob.netId]: { name: bob.name, worksheets: new Map() } };
-    vi.mocked(fetchFriendWorksheets).mockResolvedValue({ friends });
-    vi.mocked(fetchFriendReqs).mockResolvedValue({ requests: [] });
-    vi.mocked(fetchOutgoingFriendReqs).mockResolvedValue({ requests: [] });
-    const state = harness({ outgoingFriendRequests: [bob] });
-    await state().cancelFriendRequest(bob.netId);
-    expect(removeFriend).not.toHaveBeenCalled();
-    expect(state().friends).toEqual(friends);
     expect(state().outgoingFriendRequests).toEqual([]);
   });
 });

@@ -1090,21 +1090,6 @@ export async function fetchWorksheetDemand(crn: number, season: string) {
   });
 }
 
-export function cancelFriendRequest(friendNetId: NetId) {
-  return fetchAPI('/friends/cancelRequest', {
-    body: { friendNetId },
-    breadcrumb: {
-      category: 'friends',
-      message: 'Cancelling friend request',
-    },
-    handleErrorCode(err) {
-      if (err !== 'NO_FRIEND_REQUEST') return false;
-      toast.info('This friend request is no longer pending.');
-      return true;
-    },
-  });
-}
-
 export function removeFriend(friendNetId: string) {
   return fetchAPI('/friends/remove', {
     body: { friendNetId },
