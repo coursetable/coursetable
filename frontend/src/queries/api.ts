@@ -1005,6 +1005,18 @@ export function fetchFriendReqs() {
   });
 }
 
+export function fetchOutgoingFriendReqs() {
+  return fetchAPI('/friends/getOutgoingRequests', {
+    schema: z.object({
+      requests: friendRequestsSchema,
+    }),
+    breadcrumb: {
+      category: 'friends',
+      message: 'Fetching sent friend requests',
+    },
+  });
+}
+
 const userNamesSchema = z.array(
   z.object({
     netId: netIdSchema,
