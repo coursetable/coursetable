@@ -398,6 +398,9 @@ function LocationText({
 }) {
   const coords = buildingCoordinates[buildingCode];
   const [showMap, setShowMap] = useState(false);
+  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(
+    null,
+  );
   const isOverMap = useRef(false);
   const hideTimeout = useRef<number | null>(null);
 
@@ -409,8 +412,12 @@ function LocationText({
   const scheduleHide = () => {
     cancelHide();
     hideTimeout.current = window.setTimeout(() => {
-      // Clicking the map blurs the text, which shouldn't close the map
-      if (!isOverMap.current) setShowMap(false);
+      // Keep the preview open while focus is on the location or map controls.
+      if (
+        !isOverMap.current &&
+        !triggerElement?.parentElement?.contains(document.activeElement)
+      )
+        setShowMap(false);
     }, MAP_HIDE_DELAY_MS);
   };
 
@@ -431,18 +438,29 @@ function LocationText({
   }, [showMap]);
 
   const content = url ? (
-    <a target="_blank" rel="noopener noreferrer" href={url}>
+    <a
+      ref={setTriggerElement}
+      target="_blank"
+      rel="noopener noreferrer"
+      href={url}
+    >
       {children}
       <HiExternalLink size={18} className="ms-1 my-auto" />
     </a>
   ) : (
     // Focusable so keyboard users can open the map popover
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <span tabIndex={coords ? 0 : undefined}>{children}</span>
+    <span ref={setTriggerElement} tabIndex={coords ? 0 : undefined}>
+      {children}
+    </span>
   );
   if (!coords) return content;
   return (
     <OverlayTrigger
+      // Keep controls inside the modal and next to the location in tab order.
+      container={triggerElement?.parentElement}
+      // Escape clipping by the scrollable modal body.
+      popperConfig={{ strategy: 'fixed' }}
       placement="top"
       // The map is tall, so open below when there's no room above
       flip
@@ -462,6 +480,8 @@ function LocationText({
           id={`overview-location-map-${buildingCode}`}
           {...props}
           className={styles.mapPopover}
+          onFocus={cancelHide}
+          onBlur={scheduleHide}
           onMouseEnter={() => {
             isOverMap.current = true;
             cancelHide();
