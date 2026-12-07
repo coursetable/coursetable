@@ -3,6 +3,7 @@ import asyncHandler from 'express-async-handler';
 
 import {
   addFriend,
+  cancelFriendRequest,
   removeFriend,
   getFriendsWorksheets,
   requestAddFriend,
@@ -17,6 +18,7 @@ export default (app: express.Express): void => {
   app.post('/api/friends/add', asyncHandler(addFriend));
   app.post('/api/friends/remove', asyncHandler(removeFriend));
   app.post('/api/friends/request', asyncHandler(requestAddFriend));
+  app.post('/api/friends/cancelRequest', asyncHandler(cancelFriendRequest));
   app.get('/api/friends/getRequests', asyncHandler(getRequestsForFriend));
   app.get(
     '/api/friends/getOutgoingRequests',

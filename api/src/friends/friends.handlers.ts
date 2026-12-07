@@ -69,6 +69,32 @@ export const addFriend = async (
   });
 };
 
+export const cancelFriendRequest = async (
+  req: express.Request,
+  res: express.Response,
+): Promise<void> => {
+  const bodyParseRes = FriendsOpRequestSchema.safeParse(req.body);
+  if (!bodyParseRes.success) {
+    res.status(400).json({ error: 'INVALID_REQUEST' });
+    return;
+  }
+
+  const [request] = await db
+    .delete(studentFriendRequests)
+    .where(
+      and(
+        eq(studentFriendRequests.netId, req.user!.netId),
+        eq(studentFriendRequests.friendNetId, bodyParseRes.data.friendNetId),
+      ),
+    )
+    .returning({ netId: studentFriendRequests.netId });
+  if (!request) {
+    res.status(400).json({ error: 'NO_FRIEND_REQUEST' });
+    return;
+  }
+  res.sendStatus(200);
+};
+
 export const removeFriend = async (
   req: express.Request,
   res: express.Response,
