@@ -53,12 +53,6 @@
   transition: 0.1s;
 }
 
-.navbarDarkModeBtn {
-  padding-right: 1rem !important;
-  transition: 0.1s;
-  display: flex;
-}
-
 .navbarLinks {
   position: relative;
 }
@@ -73,21 +67,16 @@
   display: contents;
 }
 
-.mobileDarkModeBtn {
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-}
-
 @media (max-width: calc(768px - 0.5px)) {
   .navbar {
     align-items: center !important;
     column-gap: 0.65rem;
   }
 
-  .mobileDarkModeBtn {
+  .mobileAccountControls {
+    display: flex;
+    align-items: center;
+    column-gap: 0.65rem;
     margin-left: auto;
   }
 

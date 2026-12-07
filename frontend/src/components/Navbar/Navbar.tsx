@@ -101,7 +101,7 @@ export default function CourseTableNavbar() {
                 <Logo icon={false} />
               </NavLink>
             </Nav>
-            {isMobile && <DarkModeButton className={styles.navLogoDarkMode} />}
+            <DarkModeButton className={styles.navLogoDarkMode} />
           </div>
           {showCatalogSearch && <RandomButton />}
         </div>
@@ -110,12 +110,7 @@ export default function CourseTableNavbar() {
 
         {/* Mobile nav toggle */}
         <div className={styles.mobileAccountControls}>
-          {isMobile && (
-            <>
-              <DarkModeButton className={styles.mobileDarkModeBtn} />
-              <AppsDropdown />
-            </>
-          )}
+          {isMobile && <AppsDropdown />}
           <Navbar.Toggle
             className={styles.navToggle}
             aria-controls="basic-navbar-nav"
@@ -135,9 +130,6 @@ export default function CourseTableNavbar() {
               onClick={() => setNavExpanded(false)}
               className={styles.navbarLinks}
             >
-              {!isMobile && (
-                <DarkModeButton className={styles.navbarDarkModeBtn} />
-              )}
               <NavbarLink to={createCatalogLink()}>Catalog</NavbarLink>
               <NavbarLink to="/worksheet">
                 <span data-tutorial="worksheet-1">Worksheet</span>
