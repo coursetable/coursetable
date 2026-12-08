@@ -12,6 +12,7 @@
 .modalBody {
   max-height: 90vh;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 2rem;
   position: relative;
 }
@@ -239,6 +240,7 @@
 .cardBody {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   max-height: 280px;
 }
 
