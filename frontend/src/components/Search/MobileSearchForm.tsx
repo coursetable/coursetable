@@ -6,6 +6,7 @@ import { scroller } from 'react-scroll';
 
 import CustomSelect from './CustomSelect';
 import ResultsColumnSort from './ResultsColumnSort';
+import { formatSeasonOption } from './ResultsItemCommon';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
 import Toggle from './Toggle';
 import { useSearch } from '../../hooks/useSearch';
@@ -36,6 +37,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
     typeof CustomSelect<FilterHandle<K>['value'][number], true>
   >,
   | 'options'
+  | 'formatOptionLabel'
   | 'placeholder'
   | 'isIntersection'
   | 'setIsIntersection'
@@ -219,6 +221,7 @@ export default function MobileSearchForm() {
         <hr />
         <Select
           options={seasonsOptions}
+          formatOptionLabel={formatSeasonOption}
           handle="selectSeasons"
           placeholder="Last 5 Years"
         />

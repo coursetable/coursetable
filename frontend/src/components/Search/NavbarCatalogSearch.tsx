@@ -9,6 +9,7 @@ import { GlobalHotKeys } from 'react-hotkeys';
 import AdvancedPanel from './AdvancedPanel';
 import { Popout } from './Popout';
 import { PopoutSelect } from './PopoutSelect';
+import { formatSeasonOption } from './ResultsItemCommon';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
 import { useSearch } from '../../hooks/useSearch';
 import {
@@ -42,6 +43,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
       typeof PopoutSelect<FilterHandle<K>['value'][number], true>
     >,
     | 'options'
+    | 'formatOptionLabel'
     | 'placeholder'
     | 'colors'
     | 'hideSelectedOptions'
@@ -292,6 +294,7 @@ export function NavbarCatalogSearch() {
           {!isTablet && (
             <Select
               options={seasonsOptions}
+              formatOptionLabel={formatSeasonOption}
               handle="selectSeasons"
               placeholder="Last 5 Years"
               displayOptionLabel

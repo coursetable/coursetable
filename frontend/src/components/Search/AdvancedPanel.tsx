@@ -6,6 +6,7 @@ import BooleanAttributeSelect from './BooleanAttributeSelect';
 import CustomSelect from './CustomSelect';
 import { Popout } from './Popout';
 import ResultsColumnSort from './ResultsColumnSort';
+import { formatSeasonOption } from './ResultsItemCommon';
 import Toggle from './Toggle';
 import { useSearch } from '../../hooks/useSearch';
 import {
@@ -50,6 +51,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
     typeof CustomSelect<FilterHandle<K>['value'][number], true>
   >,
   | 'options'
+  | 'formatOptionLabel'
   | 'placeholder'
   | 'colors'
   | 'isIntersection'
@@ -274,6 +276,7 @@ function AdvancedPanel() {
             <Select
               id={`${formLabelId}-season`}
               options={seasonsOptions}
+              formatOptionLabel={formatSeasonOption}
               handle="selectSeasons"
               placeholder="Last 5 Years"
             />

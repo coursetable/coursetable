@@ -21,6 +21,24 @@
   background-color: rgb(141 64 33 / 40.4%) !important;
 }
 
+.seasonIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.seasonOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  vertical-align: middle;
+}
+
 .cancelledText {
   color: rgb(255 98 98);
 }
