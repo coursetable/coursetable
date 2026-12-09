@@ -18,7 +18,10 @@
 
 .fall {
   color: rgb(172 47 9) !important;
-  background-color: rgb(141 64 33 / 40.4%) !important;
+  background-color: var(
+    --season-fall-background,
+    rgb(141 64 33 / 40.4%)
+  ) !important;
 }
 
 .seasonIcon {
