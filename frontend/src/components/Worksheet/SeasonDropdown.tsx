@@ -8,6 +8,7 @@ import { useStore } from '../../store';
 import { toSeasonString } from '../../utilities/course';
 import { Popout } from '../Search/Popout';
 import { PopoutSelect } from '../Search/PopoutSelect';
+import { formatSeasonOption } from '../Search/ResultsItemCommon';
 
 function SeasonDropdownDesktop() {
   const { seasonCodes, viewedSeason, changeViewedSeason } = useStore(
@@ -38,6 +39,7 @@ function SeasonDropdownDesktop() {
     >
       <PopoutSelect<Option<Season>, false>
         value={selectedSeason}
+        formatOptionLabel={formatSeasonOption}
         options={seasonCodes.map((seasonCode) => ({
           value: seasonCode,
           label: toSeasonString(seasonCode),
@@ -78,7 +80,12 @@ function SeasonDropdownMobile() {
               season === viewedSeason ? 'var(--color-primary)' : '',
           }}
         >
-          <div className="mx-auto">{toSeasonString(season)}</div>
+          <div className="mx-auto">
+            {formatSeasonOption(
+              { value: season, label: toSeasonString(season) },
+              { context: 'menu' },
+            )}
+          </div>
         </Dropdown.Item>
       ))}
     </DropdownButton>
