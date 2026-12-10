@@ -9,7 +9,7 @@ import { useStore } from '../../store';
 import { toSeasonString } from '../../utilities/course';
 import { Popout } from '../Search/Popout';
 import { PopoutSelect } from '../Search/PopoutSelect';
-import { formatSeasonOption } from '../Search/ResultsItemCommon';
+import { formatSeasonOption } from '../Search/SeasonOption';
 import styles from './SeasonDropdown.module.css';
 
 function SeasonDropdownDesktop() {

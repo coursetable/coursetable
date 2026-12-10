@@ -6,7 +6,7 @@ import BooleanAttributeSelect from './BooleanAttributeSelect';
 import CustomSelect from './CustomSelect';
 import { Popout } from './Popout';
 import ResultsColumnSort from './ResultsColumnSort';
-import { formatSeasonOption } from './ResultsItemCommon';
+import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
 import { useSearch } from '../../hooks/useSearch';
 import {

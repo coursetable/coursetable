@@ -6,8 +6,8 @@ import { scroller } from 'react-scroll';
 
 import CustomSelect from './CustomSelect';
 import ResultsColumnSort from './ResultsColumnSort';
-import { formatSeasonOption } from './ResultsItemCommon';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
+import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
 import { useSearch } from '../../hooks/useSearch';
 import {

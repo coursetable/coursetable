@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { formatSeasonOption } from './ResultsItemCommon';
+import { formatSeasonOption } from './SeasonOption';
 import type { Season } from '../../queries/graphql-types';
 
 describe('formatSeasonOption', () => {

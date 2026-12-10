@@ -4,13 +4,10 @@ import { OverlayTrigger, Tooltip, Popover } from 'react-bootstrap';
 import type { IconType } from 'react-icons';
 import { AiOutlineStar } from 'react-icons/ai';
 import { BiBookOpen } from 'react-icons/bi';
-import { FaCanadianMapleLeaf } from 'react-icons/fa';
-import { FcCloseUpMode } from 'react-icons/fc';
-import { IoMdSunny } from 'react-icons/io';
 import { IoPersonOutline } from 'react-icons/io5';
+import { getSeasonTagParts } from './SeasonOption';
 import type { CatalogListing } from '../../queries/api';
 import type { Season } from '../../queries/graphql-types';
-import type { Option } from '../../search/searchTypes';
 import {
   subjects,
   ratingColormap,
@@ -32,71 +29,26 @@ import styles from './ResultsItemCommon.module.css';
 export function SeasonTag({
   season,
   className,
-  iconOnly = false,
 }: {
   readonly season: Season;
   readonly className?: string;
-  readonly iconOnly?: boolean;
 }) {
-  const seasonNum = Number(season[5]);
   const year = season.substring(2, 4);
-  const iconSize = iconOnly ? 14 : 12;
-  const icon =
-    seasonNum === 1 ? (
-      <FcCloseUpMode className="my-auto" size={iconSize} />
-    ) : seasonNum === 2 ? (
-      <IoMdSunny color="#ffaa00" className="my-auto" size={iconSize} />
-    ) : (
-      <FaCanadianMapleLeaf className="my-auto" size={iconSize} />
-    );
-  const tagClassName = clsx(
-    styles.seasonTag,
-    {
-      [styles.spring!]: seasonNum === 1,
-      [styles.summer!]: seasonNum === 2,
-      [styles.fall!]: seasonNum === 3,
-    },
-    className,
-  );
-
-  if (iconOnly) {
-    return (
-      <span
-        className={clsx(tagClassName, styles.seasonIcon)}
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-    );
-  }
+  const { icon, tagClassName } = getSeasonTagParts(season, 12);
 
   return (
     <OverlayTrigger
       placement="top"
       overlay={(props) => (
-        <Tooltip id={`season-tag-${season}-tooltip`} {...props}>
+        <Tooltip id="season-tooltip" {...props}>
           <small>{toSeasonString(season)}</small>
         </Tooltip>
       )}
     >
-      <div className={tagClassName}>
+      <div className={clsx(tagClassName, className)}>
         {icon}&nbsp;'{year}
       </div>
     </OverlayTrigger>
-  );
-}
-
-export function formatSeasonOption(
-  { value, label }: Option<Season>,
-  { context }: { context: 'menu' | 'value' },
-) {
-  if (context === 'value') return label;
-
-  return (
-    <span className={styles.seasonOption}>
-      <SeasonTag season={value} iconOnly />
-      {label}
-    </span>
   );
 }
 

@@ -9,8 +9,8 @@ import { GlobalHotKeys } from 'react-hotkeys';
 import AdvancedPanel from './AdvancedPanel';
 import { Popout } from './Popout';
 import { PopoutSelect } from './PopoutSelect';
-import { formatSeasonOption } from './ResultsItemCommon';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
+import { formatSeasonOption } from './SeasonOption';
 import { useSearch } from '../../hooks/useSearch';
 import {
   defaultFilters,
