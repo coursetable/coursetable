@@ -1,5 +1,6 @@
 import { relations, sql } from 'drizzle-orm';
 import {
+  jsonb,
   pgTable,
   pgEnum,
   boolean,
@@ -10,7 +11,9 @@ import {
   bigserial,
   serial,
   integer,
+  text,
 } from 'drizzle-orm/pg-core';
+import type { PersonalBlock } from '../src/user/personalBlock.js';
 
 /** Shared by name / email / year / school / major visibility columns. */
 export const profileVisibilityEnum = pgEnum('profile_visibility', [
@@ -127,6 +130,10 @@ export const worksheets = pgTable(
     netId: varchar('netId', { length: 8 }).notNull(),
     season: integer('season').notNull(),
     worksheetNumber: integer('worksheetNumber').notNull(),
+    personalBlocks: jsonb('personalBlocks')
+      .$type<PersonalBlock[]>()
+      .notNull()
+      .default([]),
     name: varchar('name', { length: 64 }).notNull(),
     private: boolean('private').notNull().default(false),
   },
@@ -190,5 +197,22 @@ export const savedSearches = pgTable(
     savedSearchesNameUniqueIdx: uniqueIndex(
       'saved_searches_name_unique_idx',
     ).on(table.netId, table.name),
+  }),
+);
+
+export const courseNotes = pgTable(
+  'courseNotes',
+  {
+    id: serial('id').primaryKey().notNull(),
+    netId: varchar('netId', { length: 8 }).notNull(),
+    sameCourseId: integer('sameCourseId').notNull(),
+    content: text('content').notNull(),
+    updatedAt: bigint('updatedAt', { mode: 'number' }).notNull(),
+  },
+  (table) => ({
+    courseNotesUniqueIdx: uniqueIndex('course_notes_unique_idx').on(
+      table.netId,
+      table.sameCourseId,
+    ),
   }),
 );

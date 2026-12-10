@@ -5,6 +5,7 @@ import {
   fetchUserWorksheets,
   fetchFriendWorksheets,
   fetchFriendReqs,
+  fetchOutgoingFriendReqs,
   addFriend as baseAddFriend,
   requestAddFriend as baseRequestAddFriend,
   removeFriend as baseRemoveFriend,
@@ -23,6 +24,7 @@ interface UserState {
   worksheets?: UserWorksheets;
   wishlist?: WishlistItem[];
   friendRequests?: FriendRequests;
+  outgoingFriendRequests?: FriendRequests;
   friends?: FriendRecord;
   sameCourseIdToCrns?: { [key: string]: number[] };
 }
@@ -36,6 +38,7 @@ interface UserActions {
   addFriend: (friendNetId: NetId) => Promise<void>;
   removeFriend: (friendNetId: NetId, isRequest: boolean) => Promise<void>;
   requestAddFriend: (friendNetId: NetId) => Promise<void>;
+  cancelFriendRequest: (friendNetId: NetId) => Promise<void>;
 }
 
 export interface UserSlice extends UserState, UserActions {}
@@ -48,6 +51,7 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
   worksheets: undefined,
   wishlist: undefined,
   friendRequests: undefined,
+  outgoingFriendRequests: undefined,
   friends: undefined,
   sameCourseIdToCrns: undefined,
   async userRefresh() {
@@ -70,8 +74,14 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
     });
   },
   async friendReqRefresh() {
-    const data = await fetchFriendReqs();
-    set({ friendRequests: data?.requests });
+    const [incoming, outgoing] = await Promise.all([
+      fetchFriendReqs(),
+      fetchOutgoingFriendReqs(),
+    ]);
+    set({
+      friendRequests: incoming?.requests,
+      outgoingFriendRequests: outgoing?.requests,
+    });
   },
   async addFriend(friendNetId: NetId) {
     if (await baseAddFriend(friendNetId))
@@ -100,6 +110,12 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
       );
     } else if (await baseRequestAddFriend(friendNetId)) {
       toast.info(`Sent friend request: ${friendNetId}`);
+      await get().friendReqRefresh();
     }
+  },
+  async cancelFriendRequest(friendNetId: NetId) {
+    if (await baseRemoveFriend(friendNetId))
+      toast.info(`Cancelled friend request to ${friendNetId}`);
+    await Promise.all([get().friendRefresh(), get().friendReqRefresh()]);
   },
 });
