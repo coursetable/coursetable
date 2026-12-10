@@ -10,6 +10,7 @@ import AdvancedPanel from './AdvancedPanel';
 import { Popout } from './Popout';
 import { PopoutSelect } from './PopoutSelect';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
+import { formatSeasonOption } from './SeasonOption';
 import { useSearch } from '../../hooks/useSearch';
 import {
   defaultFilters,
@@ -42,6 +43,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
       typeof PopoutSelect<FilterHandle<K>['value'][number], true>
     >,
     | 'options'
+    | 'formatOptionLabel'
     | 'placeholder'
     | 'colors'
     | 'hideSelectedOptions'
@@ -292,6 +294,7 @@ export function NavbarCatalogSearch() {
           {!isTablet && (
             <Select
               options={seasonsOptions}
+              formatOptionLabel={formatSeasonOption}
               handle="selectSeasons"
               placeholder="Last 5 Years"
               displayOptionLabel

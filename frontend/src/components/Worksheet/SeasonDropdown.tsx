@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import clsx from 'clsx';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 
 import { useShallow } from 'zustand/react/shallow';
@@ -8,6 +9,8 @@ import { useStore } from '../../store';
 import { toSeasonString } from '../../utilities/course';
 import { Popout } from '../Search/Popout';
 import { PopoutSelect } from '../Search/PopoutSelect';
+import { formatSeasonOption } from '../Search/SeasonOption';
+import styles from './SeasonDropdown.module.css';
 
 function SeasonDropdownDesktop() {
   const { seasonCodes, viewedSeason, changeViewedSeason } = useStore(
@@ -38,6 +41,10 @@ function SeasonDropdownDesktop() {
     >
       <PopoutSelect<Option<Season>, false>
         value={selectedSeason}
+        formatOptionLabel={formatSeasonOption}
+        classNames={{
+          option: ({ isSelected }) => clsx(isSelected && styles.selectedSeason),
+        }}
         options={seasonCodes.map((seasonCode) => ({
           value: seasonCode,
           label: toSeasonString(seasonCode),
@@ -71,14 +78,22 @@ function SeasonDropdownMobile() {
         <Dropdown.Item
           key={season}
           eventKey={season}
-          className="d-flex"
+          className={clsx(
+            'd-flex',
+            season === viewedSeason && styles.selectedSeason,
+          )}
           // Styling if this is the current season
           style={{
             backgroundColor:
               season === viewedSeason ? 'var(--color-primary)' : '',
           }}
         >
-          <div className="mx-auto">{toSeasonString(season)}</div>
+          <div className="mx-auto">
+            {formatSeasonOption(
+              { value: season, label: toSeasonString(season) },
+              { context: 'menu' },
+            )}
+          </div>
         </Dropdown.Item>
       ))}
     </DropdownButton>
