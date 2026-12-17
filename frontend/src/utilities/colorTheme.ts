@@ -74,6 +74,18 @@ export function applyThemeEdit<T extends CourseColor>(
   );
 }
 
+// The entries of `after` whose color differs from the same course in `before`
+export function changedColors<T extends CourseColor & { crn: Crn }>(
+  before: readonly CourseColor[],
+  after: readonly T[],
+) {
+  return after.flatMap(({ crn, color, colorIndex }, i) =>
+    color === before[i]!.color && colorIndex === before[i]!.colorIndex
+      ? []
+      : { crn, color, colorIndex },
+  );
+}
+
 /**
  * Courses as the color picker would save them. Changing the theme or
  * randomizing recolors every course; otherwise only the picked course

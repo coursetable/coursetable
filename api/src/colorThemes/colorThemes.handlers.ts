@@ -11,7 +11,7 @@ import {
 } from 'drizzle-orm';
 import z from 'zod';
 
-import { ensureColorThemesSeeded } from './colorThemes.utils.js';
+import { ensureColorThemesSeeded, textArray } from './colorThemes.utils.js';
 import {
   colorThemes,
   worksheetCourses,
@@ -53,6 +53,28 @@ const editableTheme = (id: number, netId: string) =>
     eq(colorThemes.id, id),
     eq(colorThemes.netId, netId),
     eq(colorThemes.isDefault, false),
+  );
+
+// The courses in worksheets using a theme
+const inWorksheetsUsing = (
+  themeId: number,
+  netId: string,
+  lockCustomColors?: boolean,
+) =>
+  inArray(
+    worksheetCourses.worksheetId,
+    db
+      .select({ id: worksheets.id })
+      .from(worksheets)
+      .where(
+        and(
+          eq(worksheets.netId, netId),
+          eq(worksheets.colorThemeId, themeId),
+          lockCustomColors === undefined
+            ? undefined
+            : eq(worksheets.lockCustomColors, lockCustomColors),
+        ),
+      ),
   );
 
 export const getColorThemes = async (
@@ -122,28 +144,15 @@ export const updateColorTheme = async (
     if (!theme) return undefined;
     // Courses on the theme's colors follow the edit; custom colors stay.
     // Postgres arrays are 1-based.
-    const newColors = sql`ARRAY[${sql.join(
-      colors.map((c) => sql`${c}`),
-      sql`, `,
-    )}]::text[]`;
     await tx
       .update(worksheetCourses)
-      .set({ color: sql`(${newColors})[${worksheetCourses.colorIndex} + 1]` })
+      .set({
+        color: sql`(${textArray(colors)})[${worksheetCourses.colorIndex} + 1]`,
+      })
       .where(
         and(
           isNotNull(worksheetCourses.colorIndex),
-          inArray(
-            worksheetCourses.worksheetId,
-            tx
-              .select({ id: worksheets.id })
-              .from(worksheets)
-              .where(
-                and(
-                  eq(worksheets.netId, netId),
-                  eq(worksheets.colorThemeId, id),
-                ),
-              ),
-          ),
+          inWorksheetsUsing(id, netId),
         ),
       );
     return theme;
@@ -181,15 +190,7 @@ export const deleteColorTheme = async (
   await db.transaction(async (tx) => {
     // Recolor first: deleting the theme clears worksheets' colorThemeId
     // (falling back to the default theme), after which we can't find them.
-    const inAffectedWorksheet = inArray(
-      worksheetCourses.worksheetId,
-      tx
-        .select({ id: worksheets.id })
-        .from(worksheets)
-        .where(
-          and(eq(worksheets.netId, netId), eq(worksheets.colorThemeId, id)),
-        ),
-    );
+    const inAffectedWorksheet = inWorksheetsUsing(id, netId);
     if (keepColors) {
       // Same colors, but no longer following a theme
       await tx
@@ -206,19 +207,7 @@ export const deleteColorTheme = async (
         .where(
           and(
             isNull(worksheetCourses.colorIndex),
-            inArray(
-              worksheetCourses.worksheetId,
-              tx
-                .select({ id: worksheets.id })
-                .from(worksheets)
-                .where(
-                  and(
-                    eq(worksheets.netId, netId),
-                    eq(worksheets.colorThemeId, id),
-                    eq(worksheets.lockCustomColors, false),
-                  ),
-                ),
-            ),
+            inWorksheetsUsing(id, netId, false),
           ),
         );
       const fallback = await tx.query.colorThemes.findFirst({

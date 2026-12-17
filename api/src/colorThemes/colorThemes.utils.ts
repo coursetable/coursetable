@@ -103,6 +103,12 @@ const defaultColorThemes = [
   },
 ];
 
+export const textArray = (values: string[]) =>
+  sql`ARRAY[${sql.join(
+    values.map((v) => sql`${v}`),
+    sql`, `,
+  )}]::text[]`;
+
 /**
  * Gives a user the default themes the first time they need them, and marks
  * which of their existing course colors came from Classic (the only palette
@@ -138,15 +144,11 @@ export async function ensureColorThemesSeeded(netId: string): Promise<void> {
         ...rest.map((theme) => ({ netId, ...theme })),
       ]);
 
-    const classicColors = sql`ARRAY[${sql.join(
-      classic!.colors.map((c) => sql`${c}`),
-      sql`, `,
-    )}]::text[]`;
     // Array_position is 1-based and null when not found (a custom color)
     await tx
       .update(worksheetCourses)
       .set({
-        colorIndex: sql`array_position(${classicColors}, lower(${worksheetCourses.color})) - 1`,
+        colorIndex: sql`array_position(${textArray(classic!.colors)}, lower(${worksheetCourses.color})) - 1`,
       })
       .where(
         inArray(

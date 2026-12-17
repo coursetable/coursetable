@@ -36,6 +36,7 @@ import { useStore } from '../../store';
 import { type CourseRBCEvent, localizer } from '../../utilities/calendar';
 import {
   type CourseColor,
+  changedColors,
   fallbackTheme,
   randomSlots,
 } from '../../utilities/colorTheme';
@@ -199,11 +200,7 @@ export function ColorPickerModal({
   };
 
   const save = async () => {
-    const changed = preview.toSave.flatMap(({ crn, color, colorIndex }, i) =>
-      color === courses[i]!.color && colorIndex === courses[i]!.colorIndex
-        ? []
-        : { crn, color, colorIndex },
-    );
+    const changed = changedColors(courses, preview.toSave);
     const worksheet = {
       season: viewedSeason,
       worksheetNumber: viewedWorksheetNumber,
@@ -435,7 +432,7 @@ function ColorInput({
       />
       <button
         type="button"
-        className={styles.copyButton}
+        className={styles.inlineButton}
         onClick={() => {
           navigator.clipboard.writeText(color).then(
             () => {
@@ -452,6 +449,38 @@ function ColorInput({
       >
         {copied ? <FaCheck /> : <FaRegCopy />}
       </button>
+    </div>
+  );
+}
+
+function Swatches({
+  colors,
+  active,
+  onSelect,
+  label,
+}: {
+  readonly colors: readonly string[];
+  readonly active: number | null;
+  readonly onSelect: (slot: number) => void;
+  readonly label: (color: string, slot: number) => string;
+}) {
+  return (
+    <div className={styles.presetColors}>
+      {colors.map((color, i) => (
+        <button
+          type="button"
+          // Slots are positional and may repeat a color
+          key={i}
+          className={clsx(
+            styles.presetColor,
+            i === active && styles.presetColorActive,
+          )}
+          style={{ background: color }}
+          onClick={() => onSelect(i)}
+          aria-label={label(color, i)}
+          aria-pressed={i === active}
+        />
+      ))}
     </div>
   );
 }
@@ -513,23 +542,12 @@ function Picker({
       </div>
       <hr className={styles.pickerDivider} />
       <div className={styles.pickerSection}>
-        <div className={styles.presetColors}>
-          {presetColors.map((presetColor, i) => (
-            <button
-              type="button"
-              // Themes may repeat a color
-              key={i}
-              className={clsx(
-                styles.presetColor,
-                i === colorIndex && styles.presetColorActive,
-              )}
-              style={{ background: presetColor }}
-              onClick={() => onPick({ color: presetColor, colorIndex: i })}
-              aria-label={`Set color to ${presetColor}`}
-              aria-pressed={i === colorIndex}
-            />
-          ))}
-        </div>
+        <Swatches
+          colors={presetColors}
+          active={colorIndex}
+          onSelect={(i) => onPick({ color: presetColors[i]!, colorIndex: i })}
+          label={(c) => `Set color to ${c}`}
+        />
         <div className={styles.themeRow}>
           <button
             type="button"
@@ -590,7 +608,6 @@ function ThemeOption({
         type="button"
         className={clsx(
           styles.themeOption,
-          styles.themeOptionWithAction,
           selected && styles.themeOptionSelected,
         )}
         onClick={onSelect}
@@ -615,7 +632,7 @@ function ThemeOption({
       {!theme.isDefault && (
         <button
           type="button"
-          className={styles.themeActionButton}
+          className={styles.inlineButton}
           onClick={onEdit}
           aria-label={`Edit ${theme.name}`}
         >
@@ -684,6 +701,10 @@ function ThemePanel({
           })),
       );
 
+  // Saving or deleting a theme also recolors the worksheets using it
+  const refresh = () =>
+    Promise.all([colorThemesRefresh(), worksheetsRefresh()]);
+
   const title = draft
     ? draft.id === undefined
       ? 'New theme'
@@ -710,14 +731,12 @@ function ThemePanel({
           }}
           onCancel={closeEditor}
           onSaved={async (saved) => {
-            // The API recolored courses on worksheets using the theme
-            await Promise.all([colorThemesRefresh(), worksheetsRefresh()]);
+            await refresh();
             onSelect(saved.id);
             closeEditor();
           }}
           onDeleted={async () => {
-            // The API reset worksheets that used it to the default theme
-            await Promise.all([colorThemesRefresh(), worksheetsRefresh()]);
+            await refresh();
             closeEditor();
           }}
         />
@@ -825,23 +844,12 @@ function ThemeEditor({
             setName(e.target.value)
           }
         />
-        <div className={styles.presetColors}>
-          {colors.map((c, i) => (
-            <button
-              type="button"
-              // Slots are positional and may repeat a color
-              key={i}
-              className={clsx(
-                styles.presetColor,
-                i === activeSlot && styles.presetColorActive,
-              )}
-              style={{ background: c }}
-              onClick={() => setActiveSlot(i)}
-              aria-label={`Edit color ${i + 1}`}
-              aria-pressed={i === activeSlot}
-            />
-          ))}
-        </div>
+        <Swatches
+          colors={colors}
+          active={activeSlot}
+          onSelect={setActiveSlot}
+          label={(_, i) => `Edit color ${i + 1}`}
+        />
         <HexColorPicker color={colors[activeSlot]} onChange={setSlotColor} />
         <ColorInput color={colors[activeSlot]!} setColor={setSlotColor} />
       </div>

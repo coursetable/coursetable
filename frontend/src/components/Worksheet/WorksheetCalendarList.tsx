@@ -38,7 +38,7 @@ import {
   type WorksheetCourse,
 } from '../../slices/WorksheetSlice';
 import { useStore } from '../../store';
-import { applyTheme } from '../../utilities/colorTheme';
+import { applyTheme, changedColors } from '../../utilities/colorTheme';
 import NoCourses from '../Search/NoCourses';
 import { SurfaceComponent } from '../Typography';
 import styles from './WorksheetCalendarList.module.css';
@@ -236,11 +236,9 @@ function WorksheetCalendarList({
 
   const handleResetColors = async () => {
     if (!classicTheme) return;
-    const reset = applyTheme(courses, classicTheme, savedLockCustomColors);
-    const changed = reset.flatMap(({ crn, color, colorIndex }, i) =>
-      color === courses[i]!.color && colorIndex === courses[i]!.colorIndex
-        ? []
-        : { crn, color, colorIndex },
+    const changed = changedColors(
+      courses,
+      applyTheme(courses, classicTheme, savedLockCustomColors),
     );
 
     setResettingColors(true);
