@@ -199,6 +199,7 @@
   border-radius: 8px;
   color: unset;
   cursor: pointer;
+  overflow-wrap: anywhere;
   transition:
     background-color var(--trans-dur),
     color var(--trans-dur);
@@ -308,12 +309,6 @@
   padding-bottom: 2.5rem;
 }
 
-.dangerRow {
-  border-top: 1px solid var(--color-border);
-  margin-top: 1rem;
-  padding-top: 1rem;
-}
-
 .wishlistIntro {
   display: block;
   margin-bottom: 1.75rem;
@@ -386,18 +381,6 @@
 
 .friendNetId {
   font-size: 13px;
-}
-
-@media (max-width: calc(576px - 0.5px)) {
-  .friendItem {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .friendItem .friendActions {
-    align-self: flex-end;
-  }
 }
 
 .friendIdentityText {

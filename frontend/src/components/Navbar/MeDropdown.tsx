@@ -11,13 +11,12 @@ import {
   FcInfo,
   FcQuestions,
   FcFeedback,
-  FcPuzzle,
   FcNews,
   FcDownload,
   FcLock,
 } from 'react-icons/fc';
+import { GiConsoleController } from 'react-icons/gi';
 
-import { useShallow } from 'zustand/react/shallow';
 import { API_ENDPOINT } from '../../config';
 import { useYaleMoji } from '../../hooks/useYaleMoji';
 import { clearYaleMojiCache } from '../../hooks/yalemojiCache';
@@ -122,16 +121,9 @@ function DropdownContent({
   readonly showInstallAsApp: boolean;
   readonly onInstallAsApp: () => void;
 }) {
-  const { isMobile, isTablet } = useStore(
-    useShallow((state) => ({
-      isMobile: state.isMobile,
-      isTablet: state.isTablet,
-    })),
-  );
   const authStatus = useStore((state) => state.authStatus);
   const user = useStore((state) => state.user);
   const refreshAuth = useStore((state) => state.refreshAuth);
-  const toggleTutorial = useStore((state) => state.toggleTutorial);
   const closeAndScroll = (e: React.MouseEvent) => {
     setIsExpanded(false);
     scrollToTop(e);
@@ -248,18 +240,14 @@ function DropdownContent({
                 Profile
               </DropdownItem>
             )}
-            {/* Try tutorial only on desktop */}
-            {!isMobile && !isTablet && authStatus === 'authenticated' && (
+            {authStatus === 'authenticated' && (
               <DropdownItem
-                icon={FcPuzzle}
-                to={createCatalogLink()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  scrollToTop(e);
-                  toggleTutorial(true);
-                }}
+                icon={GiConsoleController}
+                to="/games"
+                onClick={closeAndScroll}
+                hideIcon={showMobileNavLinks}
               >
-                Tutorial
+                Games
               </DropdownItem>
             )}
             {authStatus === 'authenticated' ? (

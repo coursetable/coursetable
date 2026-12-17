@@ -9,6 +9,7 @@ import { AdvancedFilterFields } from './AdvancedPanel';
 import CustomSelect from './CustomSelect';
 import ResultsColumnSort from './ResultsColumnSort';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
+import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
 import { useSearch } from '../../hooks/useSearch';
 import {
@@ -41,6 +42,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
     typeof CustomSelect<FilterHandle<K>['value'][number], true>
   >,
   | 'options'
+  | 'formatOptionLabel'
   | 'placeholder'
   | 'isIntersection'
   | 'setIsIntersection'
@@ -243,6 +245,7 @@ export default function MobileSearchForm() {
         <hr />
         <Select
           options={seasonsOptions}
+          formatOptionLabel={formatSeasonOption}
           handle="selectSeasons"
           placeholder="Last 5 Years"
         />

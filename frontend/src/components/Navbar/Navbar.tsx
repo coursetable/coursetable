@@ -162,6 +162,9 @@ export default function CourseTableNavbar() {
                     Feedback
                   </a>
                   <NavbarLink to="/releases">Release notes</NavbarLink>
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/games">Games</NavbarLink>
+                  )}
                   {isIOSNotInstalled && (
                     <button
                       type="button"
@@ -170,6 +173,9 @@ export default function CourseTableNavbar() {
                     >
                       Install as app
                     </button>
+                  )}
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/profile">Profile</NavbarLink>
                   )}
                   <button
                     type="button"

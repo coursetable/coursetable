@@ -30,6 +30,7 @@ import type { Option } from '../search/searchTypes';
 import { useStore, type Store } from '../store';
 import { bumpCatalogCacheBustToken } from '../utilities/catalogCache';
 import { createCourseModalLink, suspended } from '../utilities/display';
+import { createCatalogLink } from '../utilities/navigation';
 import styles from './Profile.module.css';
 
 const MyNotes = suspended(() => import('../components/MyNotes/MyNotes'));
@@ -79,16 +80,21 @@ function nameFieldPlaceholders(
 }
 
 const selectProfileStore = (state: Store) => ({
+  isMobile: state.isMobile,
+  isTablet: state.isTablet,
+  toggleTutorial: state.toggleTutorial,
   user: state.user,
   userRefresh: state.userRefresh,
   worksheets: state.worksheets,
   worksheetsRefresh: state.worksheetsRefresh,
   friends: state.friends,
   friendRequests: state.friendRequests,
+  outgoingFriendRequests: state.outgoingFriendRequests,
   friendRefresh: state.friendRefresh,
   friendReqRefresh: state.friendReqRefresh,
   removeFriend: state.removeFriend,
   addFriend: state.addFriend,
+  cancelFriendRequest: state.cancelFriendRequest,
   viewedSeason: state.viewedSeason,
 });
 
@@ -127,16 +133,21 @@ type ProfileSettings = {
 function Profile() {
   const navigate = useNavigate();
   const {
+    isMobile,
+    isTablet,
+    toggleTutorial,
     user: currentUser,
     userRefresh,
     worksheets,
     worksheetsRefresh,
     friends,
     friendRequests,
+    outgoingFriendRequests,
     friendRefresh,
     friendReqRefresh,
     removeFriend,
     addFriend,
+    cancelFriendRequest,
     viewedSeason,
   } = useStore(useShallow(selectProfileStore));
   const { avatar } = useYaleMoji(currentUser?.netId);
@@ -158,6 +169,7 @@ function Profile() {
   const [revokingEvals, setRevokingEvals] = useState(false);
   const [revokeArmed, setRevokeArmed] = useState(false);
   const [revokeConfirmed, setRevokeConfirmed] = useState(false);
+  const [showSentRequests, setShowSentRequests] = useState(false);
 
   const [profileWorksheetNumber, setProfileWorksheetNumber] = useState(
     () => useStore.getState().viewedWorksheetNumber,
@@ -331,6 +343,7 @@ function Profile() {
 
   const friendsList = friends ? Object.entries(friends) : [];
   const friendRequestsList = friendRequests ?? [];
+  const sentRequestsList = outgoingFriendRequests ?? [];
   const friendsLoading = !friends || !friendRequests;
   const worksheetsLoading = !worksheets || profileWorksheetCatalogLoading;
 
@@ -470,7 +483,7 @@ function Profile() {
           <div className={styles.tabContent}>
             <div className={styles.twoColumnLayout}>
               <Card className={styles.profileCard}>
-                <Card.Body className={clsx(styles.cardBody, styles.scrollCard)}>
+                <Card.Body className={styles.cardBody}>
                   <h3 className={styles.sectionTitle}>Basic Info</h3>
                   <div className={styles.infoRow}>
                     <TextComponent type="secondary" className={styles.label}>
@@ -547,7 +560,7 @@ function Profile() {
                   {!friendsLoading && friendRequestsList.length > 0 && (
                     <div className={styles.friendRequests}>
                       <TextComponent type="secondary">
-                        Pending requests
+                        Incoming requests
                       </TextComponent>
                       {friendRequestsList.map((request) => (
                         <div
@@ -594,6 +607,53 @@ function Profile() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {!friendsLoading && sentRequestsList.length > 0 && (
+                    <div className={styles.friendRequests}>
+                      <LinkLikeText
+                        className="align-self-start"
+                        aria-expanded={showSentRequests}
+                        onClick={() => setShowSentRequests((show) => !show)}
+                      >
+                        {showSentRequests ? 'Hide' : 'Show'} sent requests (
+                        {sentRequestsList.length})
+                      </LinkLikeText>
+                      {showSentRequests &&
+                        sentRequestsList.map((request) => (
+                          <div
+                            key={request.netId}
+                            className={styles.friendRequestItem}
+                          >
+                            <Link
+                              to={`/u/${request.netId}`}
+                              className={clsx(
+                                styles.friendProfileLink,
+                                styles.friendRowLink,
+                              )}
+                            >
+                              <PeopleYaleMoji
+                                netId={request.netId}
+                                name={request.name}
+                              />
+                              <TextComponent>
+                                {request.name || request.netId}
+                              </TextComponent>
+                            </Link>
+                            <div className={styles.friendActions}>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => {
+                                  void cancelFriendRequest(request.netId);
+                                }}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
                     </div>
                   )}
 
@@ -929,6 +989,28 @@ function Profile() {
                 <h3 className={styles.sectionTitle}>Advanced Settings</h3>
                 <div className={styles.settingsRow}>
                   <div className={styles.settingText}>
+                    <TextComponent>Replay the tutorial</TextComponent>
+                    <TextComponent type="secondary">
+                      {isMobile || isTablet
+                        ? 'The tutorial covers the catalog and worksheet, and is only available on desktop.'
+                        : 'Walks you through the catalog and worksheet again.'}
+                    </TextComponent>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className={styles.settingsButton}
+                    disabled={isMobile || isTablet}
+                    onClick={() => {
+                      toggleTutorial(true);
+                      void navigate(createCatalogLink());
+                    }}
+                  >
+                    Start tutorial
+                  </Button>
+                </div>
+                <div className={styles.settingsRow}>
+                  <div className={styles.settingText}>
                     <TextComponent>Clear cached catalog data</TextComponent>
                     <TextComponent type="secondary">
                       Forces a re-fetch of the catalog if your browser cached an
@@ -946,7 +1028,7 @@ function Profile() {
                   </Button>
                 </div>
                 {currentUser.hasEvals && (
-                  <div className={clsx(styles.settingsRow, styles.dangerRow)}>
+                  <div className={styles.settingsRow}>
                     <div className={styles.settingText}>
                       <TextComponent>Revoke evaluations access</TextComponent>
                       <TextComponent type="secondary">
