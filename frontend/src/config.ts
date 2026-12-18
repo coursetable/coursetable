@@ -4,20 +4,19 @@ export const isDev = import.meta.env.DEV;
 
 export const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT;
 
+export const CARTO_API_KEY = import.meta.env.VITE_CARTO_API_KEY;
+
 export const GRAPHQL_API_ENDPOINT = isDev
   ? 'https://localhost:8085'
   : `${import.meta.env.VITE_API_ENDPOINT}/ferry`;
 
-// The season we're actually in (used for time indicator, etc.)
-export const CUR_SEASON = '202601' as Season;
-
 // Used for which season to show by default in catalog and worksheet
-export const DEFAULT_SEASON = '202603' as Season;
+export const CUR_SEASON = '202701' as Season;
 
 // Courses in the current year have no evaluations yet. Also: if both the
 // listing and the API "latest" term are in this set, we skip the worksheet
 // "add latest offering?" modal (avoids false "past semester" across that window).
-export const CUR_YEAR = ['202601', '202602', '202603', '202701'] as Season[];
+export const CUR_YEAR = ['202602', '202603', '202701'] as Season[];
 
 // We use this format to avoid dealing with time zones.
 // TODO: this should be a Temporal.PlainDate

@@ -24,6 +24,10 @@ import {
   getCatalogCacheBustToken,
   isCatalogEndpoint,
 } from '../utilities/catalogCache';
+import {
+  personalBlocksSchema,
+  type PersonalBlock,
+} from '../utilities/personalBlock';
 
 // Coalesce identical concurrent worksheet updates (e.g., double-clicks).
 const inflightWorksheetUpdates = new Map<string, Promise<boolean>>();
@@ -34,6 +38,7 @@ type BaseFetchOptions = {
     category: string;
   };
   cacheBust?: boolean;
+  sensitiveBody?: boolean;
   /**
    * Receives the parsed error code. If it returns true, the error is considered
    * handled and no further reporting is done. Only HTTP errors can be handled.
@@ -133,6 +138,7 @@ async function fetchAPI(
     handleErrorCode,
     mapHttpError,
     cacheBust,
+    sensitiveBody,
   } = options;
   const payload = JSON.stringify(body);
   const isCatalogRequest = isCatalogEndpoint(endpointSuffix);
@@ -206,7 +212,10 @@ async function fetchAPI(
     Sentry.addBreadcrumb({
       level: 'info',
       ...breadcrumb,
-      message: body ? `${breadcrumb.message} ${payload}` : breadcrumb.message,
+      message:
+        body && !sensitiveBody
+          ? `${breadcrumb.message} ${payload}`
+          : breadcrumb.message,
     });
     Sentry.captureException(err);
     toast.error(
@@ -224,11 +233,13 @@ type UpdateWorksheetCourseAction = {
   | {
       action: 'add';
       color: string;
+      colorIndex: number | null;
       hidden: boolean;
     }
   | {
       action: 'remove' | 'update';
       color?: string;
+      colorIndex?: number | null;
       hidden?: boolean;
     }
 );
@@ -274,7 +285,16 @@ export async function updateWorksheetCourses(
   const request = (
     payload: UpdateWorksheetCourseAction | UpdateWorksheetCourseAction[],
   ) => {
-    const key = JSON.stringify(payload);
+    // Ignore randomly chosen add colors so rapid double-clicks coalesce.
+    // Keep color for update actions where it is intentional.
+    const normalize = (item: UpdateWorksheetCourseAction) => {
+      if (item.action !== 'add') return item;
+      const { color: _color, ...rest } = item;
+      return rest;
+    };
+    const key = JSON.stringify(
+      Array.isArray(payload) ? payload.map(normalize) : normalize(payload),
+    );
     const existing = inflightWorksheetUpdates.get(key);
     if (existing) return existing;
     const pending = requestInternal(payload).finally(() =>
@@ -355,9 +375,26 @@ export async function updateWorksheetMetadata(
         name: string;
       }
     | {
+        action: 'setPersonalBlocks';
+        worksheetNumber: number;
+        personalBlocks: PersonalBlock[];
+      }
+    | {
         action: 'setPrivate';
         worksheetNumber: number;
         private: boolean;
+      }
+    | {
+        action: 'setLockCustomColors';
+        worksheetNumber: number;
+        lockCustomColors: boolean;
+      }
+    | {
+        action: 'setColorTheme';
+        worksheetNumber: number;
+        colorThemeId: number;
+        // Recolored for the new theme; saved together with it
+        courses: { crn: Crn; color: string; colorIndex: number | null }[];
       }
   ),
 ): Promise<boolean> {
@@ -371,6 +408,9 @@ export async function updateWorksheetMetadata(
       switch (err) {
         case 'WORKSHEET_NOT_FOUND':
           toast.error('Worksheet not found.');
+          return true;
+        case 'THEME_NOT_FOUND':
+          toast.error('Theme not found.');
           return true;
         default:
           return false;
@@ -591,6 +631,55 @@ const userInfoSchema = z.object({
 
 export type UserInfo = z.infer<typeof userInfoSchema>;
 
+export const yaleMojiAvatarSchema = z.object({
+  version: z.number().int().positive().safe(),
+  png_url: z.string().url().startsWith('https://'),
+  svg_url: z.string().url().startsWith('https://'),
+  background_url: z.string().url().startsWith('https://'),
+});
+
+export type YaleMojiAvatar = z.infer<typeof yaleMojiAvatarSchema>;
+
+export async function getYaleMojiAvatars(netids: string[]) {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji/lookup`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ netids }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ users: z.record(yaleMojiAvatarSchema.nullable()) })
+      .safeParse(await response.json());
+    return result.success ? result.data.users : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getYaleMojiAvatar(
+  netId: NetId,
+): Promise<YaleMojiAvatar | null | undefined> {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji`, {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ netId: netIdSchema, avatar: yaleMojiAvatarSchema.nullable() })
+      .safeParse(await response.json());
+    return result.success && result.data.netId === netId
+      ? result.data.avatar
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getUserInfo() {
   const res = await fetchAPI('/user/info', {
     schema: userInfoSchema,
@@ -684,6 +773,7 @@ export function revokeEvaluationsAccess() {
 
 const sharedProfileSchema = z.object({
   netId: netIdSchema,
+  yalemoji: yaleMojiAvatarSchema.nullable().optional(),
   relation: z.union([
     z.literal('self'),
     z.literal('friend'),
@@ -771,14 +861,21 @@ export function searchProfiles(query: string, limit = 20) {
 const worksheetCourseSchema = z.object({
   crn: crnSchema,
   color: z.string(),
+  // Friends' worksheets don't include this
+  colorIndex: z.number().nullable().optional(),
   hidden: z.boolean().nullable(),
   sameCourseId: z.number().nullable().optional(),
 });
 
 // Shared schema for worksheet structure
 const worksheetSchema = z.object({
+  personalBlocks: personalBlocksSchema.optional(),
   name: z.string(),
   private: z.boolean().optional(),
+  // Friends' worksheets don't include this
+  lockCustomColors: z.boolean().optional(),
+  // Null means the user's default theme. Friends' worksheets don't include it
+  colorThemeId: z.number().nullable().optional(),
   courses: z.array(worksheetCourseSchema),
 });
 
@@ -927,6 +1024,18 @@ export function fetchFriendReqs() {
     breadcrumb: {
       category: 'friends',
       message: 'Fetching friend requests',
+    },
+  });
+}
+
+export function fetchOutgoingFriendReqs() {
+  return fetchAPI('/friends/getOutgoingRequests', {
+    schema: z.object({
+      requests: friendRequestsSchema,
+    }),
+    breadcrumb: {
+      category: 'friends',
+      message: 'Fetching sent friend requests',
     },
   });
 }
@@ -1106,5 +1215,130 @@ export async function deleteSavedSearch(id: number) {
           return false;
       }
     },
+  });
+}
+
+const colorThemeSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  colors: z.array(z.string()),
+  // Classic, which can't be edited or deleted
+  isDefault: z.boolean(),
+});
+
+export type ColorTheme = z.infer<typeof colorThemeSchema>;
+
+function handleColorThemeError(err: string) {
+  switch (err) {
+    case 'TOO_MANY_THEMES':
+      toast.error('You can have up to 32 themes');
+      return true;
+    case 'THEME_NOT_FOUND':
+      toast.error('Theme not found');
+      return true;
+    default:
+      return false;
+  }
+}
+
+export async function fetchColorThemes() {
+  return await fetchAPI(`/colorThemes?_=${Date.now()}`, {
+    schema: z.object({ data: z.array(colorThemeSchema) }),
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Fetching color themes',
+    },
+  });
+}
+
+export async function createColorTheme(name: string, colors: string[]) {
+  return await fetchAPI('/colorThemes/create', {
+    body: { name, colors },
+    schema: colorThemeSchema,
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Creating color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+export async function updateColorTheme(
+  id: number,
+  name: string,
+  colors: string[],
+) {
+  return await fetchAPI('/colorThemes/update', {
+    body: { id, name, colors },
+    schema: colorThemeSchema,
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Updating color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+// `keepColors`: whether worksheets using the theme keep their courses' current
+// colors, instead of switching them to the default theme's
+export async function deleteColorTheme(id: number, keepColors: boolean) {
+  return await fetchAPI('/colorThemes/delete', {
+    body: { id, keepColors },
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Deleting color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+const courseNoteSchema = z.object({ content: z.string() });
+
+export async function fetchCourseNote(sameCourseId: number) {
+  return await fetchAPI('/notes/lookup', {
+    body: { sameCourseId },
+    schema: courseNoteSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course note',
+    },
+  });
+}
+
+const courseNotesSchema = z.object({
+  notes: z.array(
+    z.object({
+      sameCourseId: z.number(),
+      content: z.string(),
+      updatedAt: z.number(),
+    }),
+  ),
+});
+
+export type CourseNote = z.infer<typeof courseNotesSchema>['notes'][number];
+
+export async function fetchCourseNotes() {
+  const res = await fetchAPI('/notes/list', {
+    schema: courseNotesSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course notes',
+    },
+  });
+  return res?.notes;
+}
+
+export async function saveCourseNote(
+  sameCourseId: number,
+  content: string,
+): Promise<boolean> {
+  return await fetchAPI('/notes/save', {
+    body: { sameCourseId, content },
+    sensitiveBody: true,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Saving course note',
+    },
+    handleErrorCode: () => true,
   });
 }

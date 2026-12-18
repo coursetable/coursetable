@@ -1,5 +1,5 @@
 import { type Filters, type Option, sortByOptions } from './searchTypes';
-import { DEFAULT_SEASON } from '../config';
+import { CUR_SEASON } from '../config';
 import buildingsData from '../generated/buildings.json';
 import type { Buildings } from '../generated/graphql-types';
 import seasonsData from '../generated/seasons.json';
@@ -84,6 +84,7 @@ export const filterLabels: { [K in keyof Filters]: string } = {
   selectBuilding: 'Building',
   enableQuist: 'Enable Quist',
   hideCancelled: 'Hide cancelled courses',
+  hideFull: 'Hide full sections',
   hideConflicting: 'Hide courses with conflicting times',
   includeAttributes: 'Include',
   excludeAttributes: 'Exclude',
@@ -99,9 +100,7 @@ export const defaultFilters: Filters = {
   overallBounds: [1, 5],
   workloadBounds: [1, 5],
   professorBounds: [1, 5],
-  selectSeasons: [
-    { value: DEFAULT_SEASON, label: toSeasonString(DEFAULT_SEASON) },
-  ],
+  selectSeasons: [{ value: CUR_SEASON, label: toSeasonString(CUR_SEASON) }],
   selectDays: [],
   timeBounds: [toRangeTime('7:00'), toRangeTime('22:00')],
   enrollBounds: [1, 528],
@@ -113,6 +112,7 @@ export const defaultFilters: Filters = {
   searchDescription: false,
   enableQuist: false,
   hideCancelled: true,
+  hideFull: false,
   hideConflicting: false,
   includeAttributes: [],
   excludeAttributes: ['discussion'],

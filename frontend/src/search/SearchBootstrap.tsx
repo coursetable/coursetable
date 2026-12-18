@@ -16,7 +16,7 @@ import {
   emptyFilters,
   SEARCH_FILTER_KEYS,
 } from './searchConstants';
-import { matchesSearchText } from './searchTextMatch';
+import { searchMatchQuality } from './searchTextMatch';
 import type {
   BooleanAttributes,
   FilterHandle,
@@ -33,6 +33,7 @@ import { weekdays } from '../utilities/constants';
 import {
   isInWorksheet,
   checkConflict,
+  getPersonalBlockConflicts,
   getEnrolled,
   getNumFriends,
   getOverallRatings,
@@ -40,11 +41,13 @@ import {
   getProfessorRatings,
   isGraduate,
   isDiscussionSection,
+  isSectionFull,
   sortCourses,
   toLocationsSummary,
   toRangeTime,
   toWeekdayStrings,
 } from '../utilities/course';
+import { saveCatalogSearch } from '../utilities/navigation';
 import {
   buildCatalogSearchParams,
   getFilterFromParams,
@@ -152,14 +155,9 @@ function useSearchUrlSync(
       defaultFilters,
       searchParams,
     );
-    const nextSearch = nextParams.toString();
+    if (nextParams.toString() === searchParams.toString()) return;
 
-    if (nextSearch === searchParams.toString()) return;
-
-    sessionStorage.setItem(
-      'lastCatalogSearch',
-      nextSearch ? `?${nextSearch}` : '',
-    );
+    saveCatalogSearch(nextParams);
     setSearchParams(nextParams);
   }, [
     location.pathname,
@@ -281,6 +279,7 @@ export function SearchBootstrap({
   const searchDescription = useFilterState('searchDescription');
   const enableQuist = useFilterState('enableQuist');
   const hideCancelled = useFilterState('hideCancelled');
+  const hideFull = useFilterState('hideFull');
   const hideConflicting = useFilterState('hideConflicting');
   const includeAttributes = useFilterState('includeAttributes');
   const excludeAttributes = useFilterState('excludeAttributes');
@@ -397,7 +396,15 @@ export function SearchBootstrap({
                 getRelevantWorksheetNumber(listing.course.season_code),
                 worksheets,
               ) &&
-              checkConflict(worksheetInfo, listing).length > 0
+              (checkConflict(worksheetInfo, listing).length > 0 ||
+                getPersonalBlockConflicts(
+                  worksheets
+                    ?.get(listing.course.season_code)
+                    ?.get(
+                      getRelevantWorksheetNumber(listing.course.season_code),
+                    )?.personalBlocks,
+                  listing,
+                ).length > 0)
             );
           case 'grad':
             return isGraduate(listing);
@@ -490,6 +497,11 @@ export function SearchBootstrap({
         return [...data.values()];
       });
 
+      const qualityMap = new Map<CatalogListing, number>();
+      const rankByMatch =
+        processedSearchTextParam.length > 0 &&
+        selectSortBy.value.value === defaultFilters.selectSortBy.value &&
+        sortOrder.value === defaultFilters.sortOrder;
       const filtered = listings.filter((listing: CatalogListing) => {
         // For empty bounds, don't apply filters at all to include no ratings
         if (overallBounds.isNonEmpty) {
@@ -562,6 +574,8 @@ export function SearchBootstrap({
         if (hideCancelled.value && listing.course.extra_info !== 'ACTIVE')
           return false;
 
+        if (hideFull.value && isSectionFull(listing)) return false;
+
         if (
           hideConflicting.value &&
           listing.course.course_meetings.length > 0 &&
@@ -570,7 +584,14 @@ export function SearchBootstrap({
             getRelevantWorksheetNumber(listing.course.season_code),
             worksheets,
           ) &&
-          checkConflict(worksheetInfo, listing).length > 0
+          (checkConflict(worksheetInfo, listing).length > 0 ||
+            getPersonalBlockConflicts(
+              worksheets
+                ?.get(listing.course.season_code)
+                ?.get(getRelevantWorksheetNumber(listing.course.season_code))
+                ?.personalBlocks,
+              listing,
+            ).length > 0)
         )
           return false;
 
@@ -687,16 +708,19 @@ export function SearchBootstrap({
 
         if (quistPredicate) return quistPredicate(listing);
         // Handle search text. Each token must match something.
-        return matchesSearchText(listing, processedSearchTextParam, {
+        const quality = searchMatchQuality(listing, processedSearchTextParam, {
           searchDescription: searchDescription.value,
         });
+        if (rankByMatch && quality > 0) qualityMap.set(listing, quality);
+        return quality > 0;
       });
-      // Apply sorting order.
+      // Apply sorting order, ranking by match quality under the default sort.
       setSearchData(
         sortCourses(
           filtered,
           { key: selectSortBy.value.value, type: sortOrder.value },
           numFriends,
+          qualityMap.size > 0 ? qualityMap : undefined,
         ),
       );
     },
@@ -713,6 +737,7 @@ export function SearchBootstrap({
       enrollBounds,
       numBounds,
       hideCancelled.value,
+      hideFull.value,
       hideConflicting.value,
       getRelevantWorksheetNumber,
       worksheets,

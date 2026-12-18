@@ -30,6 +30,7 @@ type Props = {
   readonly dataTutorial?: number;
   readonly Icon?: React.JSX.Element;
   readonly tooltipText?: string;
+  readonly buttonTextColor?: string;
   readonly fullWidth?: boolean;
 };
 
@@ -101,6 +102,7 @@ export function Popout({
   dataTutorial,
   Icon,
   tooltipText,
+  buttonTextColor,
   fullWidth,
 }: Props) {
   const tooltipId = useId();
@@ -150,20 +152,28 @@ export function Popout({
       return;
     }
     if (!dropdownRef.current) return;
+    // Offset is always 0 on first paint after opening (reset above on close).
     const dropdownRect = dropdownRef.current.getBoundingClientRect();
-    // Cancel the effect of the existing x-shift
-    const realLeft = dropdownRect.left - dropdownXOffset;
-    const realRight = dropdownRect.right - dropdownXOffset;
-    if (realRight > window.innerWidth)
-      setDropdownXOffset(Math.max(-realLeft, window.innerWidth - realRight));
-    else setDropdownXOffset(0);
-  }, [isComponentVisible, dropdownXOffset, dropdownRef]);
+    if (dropdownRect.right > window.innerWidth) {
+      setDropdownXOffset(
+        Math.max(-dropdownRect.left, window.innerWidth - dropdownRect.right),
+      );
+    } else {
+      setDropdownXOffset(0);
+    }
+  }, [isComponentVisible, dropdownRef]);
+
+  const baseButtonStyle = buttonStyles(isComponentVisible);
 
   const triggerButton = (
     <button
       type="button"
       onClick={() => setIsComponentVisible(!isComponentVisible)}
-      style={buttonStyles(isComponentVisible)}
+      style={
+        buttonTextColor
+          ? { ...baseButtonStyle, color: buttonTextColor }
+          : baseButtonStyle
+      }
       ref={toggleRef}
       className={clsx(
         className,

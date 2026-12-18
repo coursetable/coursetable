@@ -16,12 +16,13 @@ import {
   studentFriends,
 } from '../../drizzle/schema.js';
 import { db } from '../config.js';
+import { getYaleMojiAvatar } from '../user/yalemoji.js';
 
 const VisibilitySettingSchema = z.enum(['self', 'friends', 'public']);
 
 const UpdateOwnProfileSchema = z.object({
-  preferredFirstName: z.string().max(256).nullable().optional(),
-  preferredLastName: z.string().max(256).nullable().optional(),
+  preferredFirstName: z.string().trim().max(20).nullable().optional(),
+  preferredLastName: z.string().trim().max(20).nullable().optional(),
   profilePageEnabled: z.boolean().optional(),
   allowAnonymousProfileView: z.boolean().optional(),
   privacy: z
@@ -224,7 +225,11 @@ export const getSharedProfile = async (
 
   const relation = await getRelation(viewerNetId, targetNetId);
 
-  res.json(buildSharedProfileResponse(profile, relation));
+  const yalemoji = await getYaleMojiAvatar(targetNetId);
+  res.json({
+    ...buildSharedProfileResponse(profile, relation),
+    yalemoji: yalemoji ?? null,
+  });
 };
 
 export const updateOwnProfile = async (
@@ -343,15 +348,36 @@ export const searchProfiles = async (
 
   const { q, limit } = queryParse.data;
 
+  // Tokenize in a way that's resilient to common user input formatting like:
+  // - commas: "Doe, Jane"
+  // - hyphens: "John-Smith"
+  // - suffixes: "John Smith Jr", "Jane Doe II"
+  // - apostrophes: "O'Connor"
+  const normalizedTokens = q
+    .replace(/['\u2019\-.,]+/gu, ' ')
+    .split(/\s+/u)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  // These are common but often omitted/typed inconsistently in searches.
+  // By ignoring them, we avoid accidentally requiring them to match.
+  const ignoredSuffixTokens = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
+  const tokens = normalizedTokens.filter((t) => {
+    const norm = t.toLowerCase().replace(/[^a-z\d]/gu, '');
+    return norm.length > 0 && !ignoredSuffixTokens.has(norm);
+  });
+
   const candidates = (await db.query.studentBluebookSettings.findMany({
     where: and(
       eq(studentBluebookSettings.profilePageEnabled, true),
-      or(
-        ilike(studentBluebookSettings.netId, `%${q}%`),
-        ilike(studentBluebookSettings.firstName, `%${q}%`),
-        ilike(studentBluebookSettings.lastName, `%${q}%`),
-        ilike(studentBluebookSettings.preferredFirstName, `%${q}%`),
-        ilike(studentBluebookSettings.preferredLastName, `%${q}%`),
+      ...tokens.map((token) =>
+        or(
+          ilike(studentBluebookSettings.netId, `%${token}%`),
+          ilike(studentBluebookSettings.firstName, `%${token}%`),
+          ilike(studentBluebookSettings.lastName, `%${token}%`),
+          ilike(studentBluebookSettings.preferredFirstName, `%${token}%`),
+          ilike(studentBluebookSettings.preferredLastName, `%${token}%`),
+        ),
       ),
     ),
     columns: profileColumns,
