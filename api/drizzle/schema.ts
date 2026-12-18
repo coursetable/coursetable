@@ -1,5 +1,6 @@
 import { relations, sql } from 'drizzle-orm';
 import {
+  jsonb,
   pgTable,
   pgEnum,
   boolean,
@@ -10,7 +11,10 @@ import {
   bigserial,
   serial,
   integer,
+  smallint,
+  text,
 } from 'drizzle-orm/pg-core';
+import type { PersonalBlock } from '../src/user/personalBlock.js';
 
 /** Shared by name / email / year / school / major visibility columns. */
 export const profileVisibilityEnum = pgEnum('profile_visibility', [
@@ -23,6 +27,8 @@ export const studentBluebookSettings = pgTable('studentBluebookSettings', {
   netId: varchar('netId', { length: 8 }).primaryKey().notNull(),
   evaluationsEnabled: boolean('evaluationsEnabled').notNull(),
   evaluationsRevoked: boolean('evaluationsRevoked').notNull().default(false),
+  // Whether the default color themes have been copied to this user
+  colorThemesSeeded: boolean('colorThemesSeeded').notNull().default(false),
   firstName: varchar('firstName', { length: 256 }).default(sql`NULL`),
   lastName: varchar('lastName', { length: 256 }).default(sql`NULL`),
   preferredFirstName: varchar('preferredFirstName', { length: 256 }).default(
@@ -96,6 +102,22 @@ export const studentFriends = pgTable(
   }),
 );
 
+export const colorThemes = pgTable(
+  'colorThemes',
+  {
+    id: serial('id').primaryKey().notNull(),
+    netId: varchar('netId', { length: 8 }).notNull(),
+    name: varchar('name', { length: 32 }).notNull(),
+    // Always 10 hex codes; courses refer to them by position (colorIndex)
+    colors: varchar('colors', { length: 7 }).array().notNull(),
+    // Each user's Classic, which can't be edited or deleted
+    isDefault: boolean('isDefault').notNull().default(false),
+  },
+  (table) => ({
+    colorThemesNetidIdx: index('color_themes_netid_idx').on(table.netId),
+  }),
+);
+
 export const worksheetCourses = pgTable(
   'worksheetCourses',
   {
@@ -106,6 +128,8 @@ export const worksheetCourses = pgTable(
       .references(() => worksheets.id),
     crn: integer('crn').notNull(),
     color: varchar('color', { length: 32 }).notNull(),
+    // Position of the color in the worksheet's theme; null for custom colors
+    colorIndex: smallint('colorIndex'),
     // Hidden can be null, which means the hidden status is unknown.
     // In the past hidden status was stored in client side, so unless
     // the user has synced hidden state with the server, it will be null.
@@ -127,8 +151,18 @@ export const worksheets = pgTable(
     netId: varchar('netId', { length: 8 }).notNull(),
     season: integer('season').notNull(),
     worksheetNumber: integer('worksheetNumber').notNull(),
+    personalBlocks: jsonb('personalBlocks')
+      .$type<PersonalBlock[]>()
+      .notNull()
+      .default([]),
     name: varchar('name', { length: 64 }).notNull(),
     private: boolean('private').notNull().default(false),
+    // Theme changes, randomizing and resets leave custom colors alone
+    lockCustomColors: boolean('lockCustomColors').notNull().default(false),
+    // Null means the user's default theme (Classic)
+    colorThemeId: integer('colorThemeId').references(() => colorThemes.id, {
+      onDelete: 'set null',
+    }),
   },
   (table) => ({
     worksheetsUniqueIdx: uniqueIndex('worksheets_unique_idx').on(
@@ -190,5 +224,22 @@ export const savedSearches = pgTable(
     savedSearchesNameUniqueIdx: uniqueIndex(
       'saved_searches_name_unique_idx',
     ).on(table.netId, table.name),
+  }),
+);
+
+export const courseNotes = pgTable(
+  'courseNotes',
+  {
+    id: serial('id').primaryKey().notNull(),
+    netId: varchar('netId', { length: 8 }).notNull(),
+    sameCourseId: integer('sameCourseId').notNull(),
+    content: text('content').notNull(),
+    updatedAt: bigint('updatedAt', { mode: 'number' }).notNull(),
+  },
+  (table) => ({
+    courseNotesUniqueIdx: uniqueIndex('course_notes_unique_idx').on(
+      table.netId,
+      table.sameCourseId,
+    ),
   }),
 );

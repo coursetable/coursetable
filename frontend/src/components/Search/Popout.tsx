@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import clsx from 'clsx';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { IoMdArrowDropdown, IoMdArrowDropup } from 'react-icons/io';
 import { IoClose } from 'react-icons/io5';
 import type { Option } from '../../search/searchTypes';
@@ -8,7 +9,9 @@ import styles from './Popout.module.css';
 
 type Props = {
   readonly children: React.ReactNode;
-  readonly buttonText: string;
+  readonly buttonText?: string;
+  readonly ariaLabel?: string;
+  readonly onOpenChange?: (open: boolean) => void;
   readonly onReset?: () => void;
   readonly arrowIcon?: boolean;
   readonly clearIcon?: boolean;
@@ -26,6 +29,8 @@ type Props = {
   readonly colors?: { [optionValue: string]: string };
   readonly dataTutorial?: number;
   readonly Icon?: React.JSX.Element;
+  readonly tooltipText?: string;
+  readonly buttonTextColor?: string;
   readonly fullWidth?: boolean;
 };
 
@@ -81,6 +86,8 @@ function NotificationIcon({ count }: { readonly count: number }) {
 export function Popout({
   children,
   buttonText,
+  ariaLabel,
+  onOpenChange,
   onReset,
   arrowIcon = true,
   clearIcon = true,
@@ -94,11 +101,19 @@ export function Popout({
   colors,
   dataTutorial,
   Icon,
+  tooltipText,
+  buttonTextColor,
   fullWidth,
 }: Props) {
+  const tooltipId = useId();
   // Ref to detect outside clicks for popout button and dropdown
   const { toggleRef, dropdownRef, isComponentVisible, setIsComponentVisible } =
     useComponentVisibleDropdown<HTMLButtonElement, HTMLDivElement>(false);
+
+  useEffect(() => {
+    onOpenChange?.(isComponentVisible);
+  }, [isComponentVisible, onOpenChange]);
+
   const text = getText(
     selectedOptions,
     maxDisplayOptions,
@@ -137,14 +152,55 @@ export function Popout({
       return;
     }
     if (!dropdownRef.current) return;
+    // Offset is always 0 on first paint after opening (reset above on close).
     const dropdownRect = dropdownRef.current.getBoundingClientRect();
-    // Cancel the effect of the existing x-shift
-    const realLeft = dropdownRect.left - dropdownXOffset;
-    const realRight = dropdownRect.right - dropdownXOffset;
-    if (realRight > window.innerWidth)
-      setDropdownXOffset(Math.max(-realLeft, window.innerWidth - realRight));
-    else setDropdownXOffset(0);
-  }, [isComponentVisible, dropdownXOffset, dropdownRef]);
+    if (dropdownRect.right > window.innerWidth) {
+      setDropdownXOffset(
+        Math.max(-dropdownRect.left, window.innerWidth - dropdownRect.right),
+      );
+    } else {
+      setDropdownXOffset(0);
+    }
+  }, [isComponentVisible, dropdownRef]);
+
+  const baseButtonStyle = buttonStyles(isComponentVisible);
+
+  const triggerButton = (
+    <button
+      type="button"
+      onClick={() => setIsComponentVisible(!isComponentVisible)}
+      style={
+        buttonTextColor
+          ? { ...baseButtonStyle, color: buttonTextColor }
+          : baseButtonStyle
+      }
+      ref={toggleRef}
+      className={clsx(
+        className,
+        styles.button,
+        fullWidth && styles.buttonFullWidth,
+      )}
+      data-tutorial={dataTutorial ? `catalog-${dataTutorial}` : ''}
+      aria-label={ariaLabel}
+    >
+      {Icon ?? null}
+      {text || buttonText ? <div>{text ?? buttonText}</div> : null}
+
+      {text && clearIcon ? (
+        <IoClose
+          className={styles.clearIcon}
+          onClick={(e) => {
+            // Prevent parent popout onClick from toggling the dropdown
+            e.stopPropagation();
+            onReset?.();
+          }}
+        />
+      ) : arrowIcon ? (
+        <ArrowIcon className={styles.arrowIcon} />
+      ) : null}
+      {notifications ? <NotificationIcon count={notifications} /> : null}
+    </button>
+  );
 
   return (
     <div
@@ -157,37 +213,16 @@ export function Popout({
         wrapperClassName,
       )}
     >
-      {/* Popout button */}
-      <button
-        type="button"
-        onClick={() => setIsComponentVisible(!isComponentVisible)}
-        style={buttonStyles(isComponentVisible)}
-        ref={toggleRef}
-        className={clsx(
-          className,
-          styles.button,
-          fullWidth && styles.buttonFullWidth,
-        )}
-        data-tutorial={dataTutorial ? `catalog-${dataTutorial}` : ''}
-      >
-        {Icon ?? null}
-        <div>{text ?? buttonText}</div>
-
-        {text && clearIcon ? (
-          <IoClose
-            className={styles.clearIcon}
-            onClick={(e) => {
-              // Prevent parent popout button onClick from firing and opening
-              // dropdown
-              e.stopPropagation();
-              onReset?.();
-            }}
-          />
-        ) : arrowIcon ? (
-          <ArrowIcon className={styles.arrowIcon} />
-        ) : null}
-        {notifications ? <NotificationIcon count={notifications} /> : null}
-      </button>
+      {tooltipText ? (
+        <OverlayTrigger
+          placement="top"
+          overlay={<Tooltip id={tooltipId}>{tooltipText}</Tooltip>}
+        >
+          {triggerButton}
+        </OverlayTrigger>
+      ) : (
+        triggerButton
+      )}
       {isComponentVisible ? (
         <div
           className={clsx(

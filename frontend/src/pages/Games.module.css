@@ -1,0 +1,105 @@
+.container {
+  width: 900px;
+  margin-bottom: 3rem;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 25px;
+  text-align: center;
+  transition: color var(--trans-dur);
+}
+
+.description {
+  font-weight: 500;
+  font-size: 15px;
+  text-align: center;
+  max-width: 750px;
+}
+
+.card {
+  height: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition:
+    background-color var(--trans-dur),
+    border-color var(--trans-dur),
+    color var(--trans-dur);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.5rem 1.75rem;
+  text-align: center;
+}
+
+.gameTitle {
+  margin: 0 0 0.1rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text);
+  transition: color var(--trans-dur);
+}
+
+.gameSubtitle {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: color var(--trans-dur);
+}
+
+.gameDescription {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  transition: color var(--trans-dur);
+}
+
+.playBtn {
+  margin-top: auto;
+  padding: 0.55rem 2.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-light);
+  background: var(--color-primary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color var(--trans-dur),
+    color var(--trans-dur);
+}
+
+.playBtn:disabled {
+  color: var(--color-text-tertiary);
+  background: var(--color-surface-contrast);
+  border: 1px dashed var(--color-border);
+  cursor: not-allowed;
+}
+
+.playBtn:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.cardDisabled .gameTitle {
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: calc(768px - 0.5px)) {
+  .container {
+    width: 80vw;
+  }
+}
+
+@media (max-width: calc(576px - 0.5px)) {
+  .container {
+    width: 90vw;
+  }
+}

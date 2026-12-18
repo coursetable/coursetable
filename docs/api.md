@@ -267,7 +267,22 @@ Endpoints that take a request body may return 400 with `error: "INVALID_REQUEST"
 **Status: 200**
 
 - Body:
-  - `requests`: `array`
+  - `requests`: `array` (incoming: users who have sent a friend request to you)
+    - `netId`: `NetId`
+    - `name`: `string | null`
+
+### `GET` `/api/friends/getOutgoingRequests`
+
+#### Request
+
+- Needs credentials
+
+#### Response
+
+**Status: 200**
+
+- Body:
+  - `requests`: `array` (outgoing: users you have sent a friend request to, still pending)
     - `netId`: `NetId`
     - `name`: `string | null`
 
@@ -477,6 +492,75 @@ Endpoints that take a request body may return 400 with `error: "INVALID_REQUEST"
 - When the request body is invalid
 - Body:
   - `error`: `"INVALID_REQUEST" | "ALREADY_BOOKMARKED" | "NOT_BOOKMARKED"`
+
+## Link preview (crawlers / OG)
+
+### `GET` `/api/link-preview`
+
+Returns minimal HTML for crawlers and link-preview bots: canonical URL, Open
+Graph / Twitter meta, and JSON-LD (`Course`, `Person`, or `WebPage` as
+appropriate). Query parameters: `course-modal`, `prof-modal`, or `url`
+(`url` takes precedence). Used when edge rules forward bot traffic from
+catalog/worksheet URLs to this endpoint.
+
+## Course notes
+
+Notes are private to the logged-in student. There is one note per course across seasons and sections, keyed by Ferry's `same_course_id`.
+
+### `GET` `/api/notes/list`
+
+#### Request
+
+- Needs credentials
+
+#### Response
+
+**Status: 200**
+
+- Body:
+  - `notes`: `{ sameCourseId: number; content: string; updatedAt: number }[]`, every note the logged-in student has saved. `content` is a Tiptap JSON document and `updatedAt` is a Unix time in milliseconds.
+
+### `POST` `/api/notes/lookup`
+
+#### Request
+
+- Needs credentials
+- Body:
+  - `sameCourseId`: `number`
+
+#### Response
+
+**Status: 200**
+
+- Body:
+  - `content`: `string`, a Tiptap JSON document, or an empty string when there is no note
+
+**Status: 400**
+
+- When the request body is invalid
+- Body:
+  - `error`: `"INVALID_REQUEST"`
+
+### `POST` `/api/notes/save`
+
+#### Request
+
+- Needs credentials
+- Body:
+  - `sameCourseId`: `number`
+  - `content`: `string`, a Tiptap JSON document up to 60,000 bytes. An empty string deletes the note.
+
+#### Response
+
+**Status: 200**
+
+- No body
+
+**Status: 400**
+
+- When the request body is invalid
+- Body:
+  - `error`: `"INVALID_REQUEST"`
 
 ## Health check
 

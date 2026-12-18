@@ -415,7 +415,11 @@ export const evalQuestionTags = [
   'Professor',
 ];
 
-export const worksheetColors = [
+// Preset palettes for the worksheet color picker. Each has 10 colors laid out
+// as two rows of 5.
+// Used until the user's own themes load, and for imported worksheets. The API
+// seeds each user with a copy (colorThemes.utils.ts); keep the two in sync.
+export const classicColors = [
   '#31a4d4',
   '#2cafb7',
   '#26ba9a',
@@ -435,6 +439,19 @@ export const barChartColors = [
   '#aeed1a',
   '#00e800',
 ];
+
+export function sectionFullTooltip(lastUpdated: string | null) {
+  const asOf = lastUpdated === null ? '' : ` as of ${lastUpdated} ago`;
+  return `This section is marked full${asOf}. Check Yale Course Search for current availability.`;
+}
+
+export function hideFullTooltip(lastUpdated: string | null) {
+  const refreshed =
+    lastUpdated === null
+      ? 'Section availability is refreshed nightly'
+      : `Section availability was last refreshed ${lastUpdated} ago`;
+  return `${refreshed}. Check Yale Course Search for current availability.`;
+}
 
 // The days_of_week field on course_meetings is a bitmask where the ith bit
 // (1 << i) represents whether the course meets on the ith day of the week.

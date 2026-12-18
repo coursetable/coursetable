@@ -3,6 +3,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   type SetStateAction,
 } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -32,6 +33,7 @@ import { weekdays } from '../utilities/constants';
 import {
   isInWorksheet,
   checkConflict,
+  getPersonalBlockConflicts,
   getEnrolled,
   getNumFriends,
   getOverallRatings,
@@ -39,55 +41,76 @@ import {
   getProfessorRatings,
   isGraduate,
   isDiscussionSection,
+  isSectionFull,
   sortCourses,
   toLocationsSummary,
   toRangeTime,
   toWeekdayStrings,
 } from '../utilities/course';
-import { createFilterLink, getFilterFromParams } from '../utilities/params';
+import { saveCatalogSearch } from '../utilities/navigation';
+import {
+  buildCatalogSearchParams,
+  getFilterFromParams,
+} from '../utilities/params';
+
+type PendingUrlHydration = {
+  search: string;
+  updates: Partial<Filters>;
+};
+
+function hasAppliedHydration(
+  searchFilters: Filters,
+  updates: Partial<Filters>,
+) {
+  return (Object.keys(updates) as (keyof Filters)[]).every((key) => {
+    const value = updates[key];
+    return value === undefined || isEqual(searchFilters[key], value);
+  });
+}
 
 function useSearchUrlHydration() {
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const patchSearchFilters = useStore((s) => s.patchSearchFilters);
+  const pendingHydrationRef = useRef<PendingUrlHydration | null>(null);
+  const clearPendingHydration = useCallback(() => {
+    pendingHydrationRef.current = null;
+  }, []);
 
   useLayoutEffect(() => {
     if (location.pathname !== '/catalog') return;
+    const { searchFilters } = useStore.getState();
+    const searchParams = new URLSearchParams(location.search);
     const updates = SEARCH_FILTER_KEYS.reduce<Partial<Filters>>((acc, key) => {
       const urlValue = searchParams.get(key);
-      if (urlValue === null) return acc;
+      if (urlValue === null && key === 'selectSeasons') return acc;
       try {
-        return {
-          ...acc,
-          [key]: getFilterFromParams(key, urlValue, defaultFilters[key]),
-        };
+        const next =
+          urlValue === null
+            ? defaultFilters[key]
+            : getFilterFromParams(key, urlValue, defaultFilters[key]);
+        if (isEqual(searchFilters[key], next)) return acc;
+        return { ...acc, [key]: next };
       } catch {
         return acc;
       }
     }, {});
-    if (Object.keys(updates).length > 0) patchSearchFilters(updates);
-  }, [location.pathname, patchSearchFilters, searchParams]);
+    if (Object.keys(updates).length > 0) {
+      pendingHydrationRef.current = {
+        search: location.search,
+        updates,
+      };
+      patchSearchFilters(updates);
+    } else {
+      pendingHydrationRef.current = null;
+    }
+  }, [location.pathname, location.search, patchSearchFilters]);
+
+  return { clearPendingHydration, pendingHydrationRef };
 }
 
 function useFilterState<K extends keyof Filters>(key: K): FilterHandle<K> {
-  const location = useLocation();
-  const [, setSearchParams] = useSearchParams();
   const value = useStore((s) => s.searchFilters[key]);
   const setSearchFilter = useStore((s) => s.setSearchFilter);
-
-  useEffect(() => {
-    if (location.pathname === '/catalog') {
-      try {
-        const newUrl = createFilterLink(key, value, defaultFilters[key]);
-        if (newUrl !== location.search) {
-          sessionStorage.setItem('lastCatalogSearch', newUrl);
-          setSearchParams(new URLSearchParams(newUrl.slice(1)));
-        }
-      } catch {
-        /* Ignore */
-      }
-    }
-  }, [key, value, location.pathname, location.search, setSearchParams]);
 
   return useMemo(
     () => ({
@@ -106,6 +129,44 @@ function useFilterState<K extends keyof Filters>(key: K): FilterHandle<K> {
     }),
     [value, key, setSearchFilter],
   );
+}
+
+function useSearchUrlSync(
+  pendingHydrationRef: React.RefObject<PendingUrlHydration | null>,
+  clearPendingHydration: () => void,
+) {
+  const location = useLocation();
+  const [, setSearchParams] = useSearchParams();
+  const searchFilters = useStore((s) => s.searchFilters);
+
+  useEffect(() => {
+    if (location.pathname !== '/catalog') return;
+    const pendingHydration = pendingHydrationRef.current;
+    if (
+      pendingHydration?.search === location.search &&
+      !hasAppliedHydration(searchFilters, pendingHydration.updates)
+    )
+      return;
+    if (pendingHydration?.search === location.search) clearPendingHydration();
+
+    const searchParams = new URLSearchParams(location.search);
+    const nextParams = buildCatalogSearchParams(
+      searchFilters,
+      defaultFilters,
+      searchParams,
+    );
+    if (nextParams.toString() === searchParams.toString()) return;
+
+    saveCatalogSearch(nextParams);
+    setSearchParams(nextParams);
+  }, [
+    location.pathname,
+    location.search,
+    clearPendingHydration,
+    pendingHydrationRef,
+    searchFilters,
+    setSearchParams,
+  ]);
 }
 
 const targetTypes = {
@@ -194,7 +255,9 @@ export function SearchBootstrap({
 }: {
   readonly children: React.ReactNode;
 }) {
-  useSearchUrlHydration();
+  const { clearPendingHydration, pendingHydrationRef } =
+    useSearchUrlHydration();
+  useSearchUrlSync(pendingHydrationRef, clearPendingHydration);
 
   const searchText = useFilterState('searchText');
   const selectSubjects = useFilterState('selectSubjects');
@@ -216,6 +279,7 @@ export function SearchBootstrap({
   const searchDescription = useFilterState('searchDescription');
   const enableQuist = useFilterState('enableQuist');
   const hideCancelled = useFilterState('hideCancelled');
+  const hideFull = useFilterState('hideFull');
   const hideConflicting = useFilterState('hideConflicting');
   const includeAttributes = useFilterState('includeAttributes');
   const excludeAttributes = useFilterState('excludeAttributes');
@@ -332,7 +396,15 @@ export function SearchBootstrap({
                 getRelevantWorksheetNumber(listing.course.season_code),
                 worksheets,
               ) &&
-              checkConflict(worksheetInfo, listing).length > 0
+              (checkConflict(worksheetInfo, listing).length > 0 ||
+                getPersonalBlockConflicts(
+                  worksheets
+                    ?.get(listing.course.season_code)
+                    ?.get(
+                      getRelevantWorksheetNumber(listing.course.season_code),
+                    )?.personalBlocks,
+                  listing,
+                ).length > 0)
             );
           case 'grad':
             return isGraduate(listing);
@@ -498,6 +570,8 @@ export function SearchBootstrap({
         if (hideCancelled.value && listing.course.extra_info !== 'ACTIVE')
           return false;
 
+        if (hideFull.value && isSectionFull(listing)) return false;
+
         if (
           hideConflicting.value &&
           listing.course.course_meetings.length > 0 &&
@@ -506,7 +580,14 @@ export function SearchBootstrap({
             getRelevantWorksheetNumber(listing.course.season_code),
             worksheets,
           ) &&
-          checkConflict(worksheetInfo, listing).length > 0
+          (checkConflict(worksheetInfo, listing).length > 0 ||
+            getPersonalBlockConflicts(
+              worksheets
+                ?.get(listing.course.season_code)
+                ?.get(getRelevantWorksheetNumber(listing.course.season_code))
+                ?.personalBlocks,
+              listing,
+            ).length > 0)
         )
           return false;
 
@@ -652,6 +733,7 @@ export function SearchBootstrap({
       enrollBounds,
       numBounds,
       hideCancelled.value,
+      hideFull.value,
       hideConflicting.value,
       getRelevantWorksheetNumber,
       worksheets,
