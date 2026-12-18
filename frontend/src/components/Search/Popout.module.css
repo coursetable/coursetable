@@ -105,4 +105,18 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
+
+  /* Digits such as 1 look high and right of center without this */
+  padding: 1px 1px 0 0;
+}
+
+/* Full-width triggers: keep the badge beside the label, not over the arrow */
+.buttonFullWidth .notificationIcon {
+  position: static;
+  margin-left: 0.25rem;
+  margin-right: auto;
+}
+
+.buttonFullWidth .arrowIcon {
+  order: 1;
 }
