@@ -81,6 +81,11 @@
   display: none !important;
 }
 
+/* html2canvas cuts off letters like "y" if the line is as tall as the font */
+.exporting-png [data-event-line] span {
+  line-height: 1.4 !important;
+}
+
 .rbc-header a:hover {
   color: black !important;
   text-decoration: none !important;

@@ -18,8 +18,16 @@ const RETRY_DELAY = 100; // Delay between retries in milliseconds
 
 const EXPORT_CLASS = 'exporting-png';
 
-const EXPORT_LAYOUT_WIDTH = EXPORT_WIDTH / CANVAS_SCALE;
-const EXPORT_LAYOUT_HEIGHT = EXPORT_HEIGHT / CANVAS_SCALE;
+// Space under the calendar so the watermark never covers it
+const FOOTER_HEIGHT = (WORDMARK_HEIGHT + 2 * WATERMARK_PADDING) * CANVAS_SCALE;
+const CALENDAR_HEIGHT = EXPORT_HEIGHT - FOOTER_HEIGHT;
+
+// Calendar size in CSS pixels before it is scaled to fit the image
+const EXPORT_LAYOUT_WIDTH = 1200;
+const EXPORT_LAYOUT_HEIGHT =
+  (EXPORT_LAYOUT_WIDTH * CALENDAR_HEIGHT) / EXPORT_WIDTH;
+// Wide enough that the clone gets desktop styles, even on a phone
+const EXPORT_WINDOW_WIDTH = 1280;
 
 const EXPORT_BG = {
   light: '#ffffff',
@@ -37,27 +45,40 @@ function drawCaptureLetterboxed(
 
   const scale = Math.min(
     EXPORT_WIDTH / source.width,
-    EXPORT_HEIGHT / source.height,
+    CALENDAR_HEIGHT / source.height,
   );
   const drawW = source.width * scale;
   const drawH = source.height * scale;
   const offsetX = (EXPORT_WIDTH - drawW) / 2;
-  const offsetY = (EXPORT_HEIGHT - drawH) / 2;
+  const offsetY = (CALENDAR_HEIGHT - drawH) / 2;
 
   ctx.drawImage(source, offsetX, offsetY, drawW, drawH);
 }
 
-/** Widen cloned calendar so capture matches desktop export, not viewport. */
+/** Lay out the cloned calendar at a fixed size, whatever the viewport is. */
 function applyExportLayoutToClonedCalendar(doc: Document): void {
   const cal = doc.querySelector<HTMLElement>('.rbc-calendar');
   if (!cal) return;
 
-  cal.style.setProperty('box-sizing', 'border-box', 'important');
-  cal.style.setProperty('width', `${EXPORT_LAYOUT_WIDTH}px`, 'important');
-  cal.style.setProperty('max-width', `${EXPORT_LAYOUT_WIDTH}px`, 'important');
-  cal.style.setProperty('min-height', `${EXPORT_LAYOUT_HEIGHT}px`, 'important');
-  cal.style.setProperty('height', 'auto', 'important');
-  cal.style.setProperty('overflow', 'visible', 'important');
+  const setSize = (property: string, value: string) => {
+    cal.style.setProperty(property, value, 'important');
+  };
+  // Phones split course codes onto two lines
+  for (const br of cal.querySelectorAll('.rbc-event br')) br.replaceWith(' ');
+
+  setSize('box-sizing', 'border-box');
+  setSize('width', `${EXPORT_LAYOUT_WIDTH}px`);
+  setSize('max-width', 'none');
+  setSize('min-height', '0');
+  setSize('height', 'auto');
+  setSize('overflow', 'visible');
+
+  // Long days don't fit the default height, so widen to keep the same shape
+  const height = Math.max(cal.offsetHeight, EXPORT_LAYOUT_HEIGHT);
+  const width = (height * EXPORT_WIDTH) / CALENDAR_HEIGHT;
+  setSize('width', `${Math.max(width, EXPORT_LAYOUT_WIDTH)}px`);
+  // A set height lets the time grid stretch to fill the image
+  setSize('height', `${height}px`);
 
   let node: HTMLElement | null = cal.parentElement;
   for (let depth = 0; node && node !== doc.body && depth < 10; depth += 1) {
@@ -162,6 +183,7 @@ export default function PNGExportButton() {
         scale: CANVAS_SCALE,
         logging: false,
         useCORS: true,
+        windowWidth: EXPORT_WINDOW_WIDTH,
         onclone(doc) {
           doc.body.classList.add(EXPORT_CLASS);
           doc.documentElement.dataset.theme = theme;

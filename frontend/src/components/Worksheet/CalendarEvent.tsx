@@ -49,7 +49,7 @@ export function CalendarEventLines({
         {title}
       </strong>
       {subtitle !== undefined && (
-        <div className={styles.eventLine}>
+        <div data-calendar-export-omit="" className={styles.eventLine}>
           <span className={styles.lastUpdatedText}>{subtitle}</span>
         </div>
       )}

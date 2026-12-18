@@ -68,8 +68,8 @@
 .exportCalendarDropdown :global(.dropdown-menu) {
   box-sizing: border-box;
   width: 20rem;
-  max-width: min(20rem, calc(100vw - 1.5rem));
-  min-width: 20rem;
+  max-width: calc(100vw - 1.5rem);
+  min-width: min(20rem, calc(100vw - 1.5rem)) !important;
   max-height: none;
   height: auto;
   overflow: visible;
