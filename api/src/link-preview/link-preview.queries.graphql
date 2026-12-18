@@ -5,6 +5,28 @@ query courseMetadata($listingId: Int!) {
     course {
       title
       description
+      season_code
+      credits
+      areas
+      skills
+      course_meetings {
+        days_of_week
+        start_time
+        end_time
+      }
+      course_professors {
+        professor {
+          name
+        }
+      }
     }
+  }
+}
+
+query professorMetadata($professorId: Int!) {
+  professors(where: { professor_id: { _eq: $professorId } }, limit: 1) {
+    professor_id
+    name
+    courses_taught
   }
 }

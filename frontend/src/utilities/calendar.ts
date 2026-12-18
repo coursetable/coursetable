@@ -1,8 +1,9 @@
 import { DateLocalizer, type DateLocalizerSpec } from 'react-big-calendar';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 import { weekdays } from './constants';
-import { toSeasonString } from './course';
+import { toRangeTime, toSeasonString } from './course';
+import type { PersonalBlock } from './personalBlock';
 import {
   academicCalendars,
   type SimpleDate,
@@ -54,6 +55,18 @@ function firstDaySince(reference: Date | SimpleDate, days: number[]) {
   const offset = Math.min(...offsets);
   referenceDate.setUTCDate(referenceDate.getUTCDate() + offset);
   return referenceDate;
+}
+
+/** Whether `date` is between the first and last day of classes of `season`. */
+export function isSeasonInSession(season: Season, date: Date) {
+  const calendar = academicCalendars[season];
+  if (!calendar) return false;
+  const [startYear, startMonth, startDay] = calendar.start;
+  const [endYear, endMonth, endDay] = calendar.end;
+  return (
+    date >= new Date(startYear, startMonth - 1, startDay) &&
+    date < new Date(endYear, endMonth - 1, endDay + 1)
+  );
 }
 
 const dayToCode: { [key: number]: string } = {
@@ -210,6 +223,54 @@ export type CourseRBCEvent = {
   walkBefore?: WalkBefore;
 };
 
+export type PersonalBlockRBCEvent = {
+  kind: 'personal';
+  title: string;
+  start: Date;
+  end: Date;
+  block: PersonalBlock;
+};
+
+export type WorksheetRBCEvent = CourseRBCEvent | PersonalBlockRBCEvent;
+
+export function hasPersonalBlockConflict(
+  blocks: PersonalBlock[] = [],
+  event: Pick<CourseRBCEvent, 'start' | 'end'>,
+): boolean {
+  const toRange = (date: Date) => date.getHours() * 12 + date.getMinutes() / 5;
+  const start = toRange(event.start);
+  const end = toRange(event.end);
+  return blocks.some(
+    (block) =>
+      block.days.includes(event.start.getDay()) &&
+      toRangeTime(block.start) <= end &&
+      start <= toRangeTime(block.end),
+  );
+}
+
+export function getPersonalBlockEvents(
+  blocks: PersonalBlock[],
+): PersonalBlockRBCEvent[] {
+  return blocks.flatMap((block) =>
+    [...new Set(block.days)].map((day) => {
+      const start = new Date();
+      start.setDate(start.getDate() - start.getDay() + day);
+      const end = new Date(start);
+      const [startHour, startMinute] = block.start.split(':');
+      const [endHour, endMinute] = block.end.split(':');
+      start.setHours(Number(startHour), Number(startMinute), 0, 0);
+      end.setHours(Number(endHour), Number(endMinute), 0, 0);
+      return {
+        kind: 'personal',
+        title: block.title,
+        start,
+        end,
+        block,
+      };
+    }),
+  );
+}
+
 export type WalkClassSummary = {
   courseCode: string;
   courseTitle: string;
@@ -321,6 +382,39 @@ export function getCalendarEvents(
     );
   });
   return events;
+}
+
+/**
+ * A single calendar block for previewing a course (Ex. color picker preview).
+ * Uses the course's first real meeting when it has one, otherwise a 9–10:15am
+ * placeholder so courses without meeting times can still be previewed.
+ */
+export function getPreviewCalendarEvent(
+  listing: CatalogListing,
+  color: string,
+  season: Season,
+): CourseRBCEvent {
+  // Hidden courses are skipped by getCalendarEvents, so force visible here
+  const [event] = getCalendarEvents(
+    'rbc',
+    [{ crn: listing.crn, color, colorIndex: null, listing, hidden: false }],
+    season,
+  );
+  if (event) return event;
+  const start = new Date();
+  start.setHours(9, 0, 0, 0);
+  const end = new Date(start);
+  end.setHours(10, 15);
+  return {
+    kind: 'course',
+    title: listing.course_code,
+    description: listing.course.title,
+    start,
+    end,
+    listing,
+    color,
+    location: '',
+  };
 }
 
 function formatTime(a: Date) {

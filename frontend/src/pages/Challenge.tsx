@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { Form, Button, Row } from 'react-bootstrap';
 import { FiExternalLink } from 'react-icons/fi';
 import { useApolloClient } from '@apollo/client';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 import Spinner from '../components/Spinner';
 import { TextComponent, SurfaceComponent } from '../components/Typography';
@@ -17,12 +17,6 @@ import {
 } from '../queries/api';
 import { useStore } from '../store';
 import styles from './Challenge.module.css';
-
-type Answer = {
-  courseRatingId: number;
-  courseRatingIndex: number;
-  answer: string;
-};
 
 function renderRequestError(requestError: string, navigate: NavigateFunction) {
   if (requestError === 'USER_NOT_FOUND') {
@@ -55,6 +49,18 @@ function renderRequestError(requestError: string, navigate: NavigateFunction) {
           >
             Go back
           </button>
+        </div>
+      ),
+    };
+  } else if (requestError === 'NO_CHALLENGE_AVAILABLE') {
+    return {
+      errorTitle: 'Challenge unavailable',
+      errorMessage: (
+        <div>
+          The challenge is temporarily unavailable while we refresh our
+          evaluation data. This is on our end, not yours - please{' '}
+          <NavLink to="/feedback">contact us</NavLink> and we'll enable your
+          account manually.
         </div>
       ),
     };
@@ -112,7 +118,7 @@ function Challenge() {
   // Stores body of response for the /api/challenge/request API call
   const [resBody, setResBody] = useState<RequestChallengeResBody | null>(null);
   // Stores user's answers
-  const [answers, setAnswers] = useState<Answer[]>([
+  const [answers, setAnswers] = useState([
     { answer: '', courseRatingId: -1, courseRatingIndex: -1 },
     { answer: '', courseRatingId: -1, courseRatingIndex: -1 },
     { answer: '', courseRatingId: -1, courseRatingIndex: -1 },
@@ -133,8 +139,10 @@ function Challenge() {
   // Max number of attempts allowed
   const [maxTries, setMaxTries] = useState<number | null>(null);
 
-  // Fetch questions on component mount
-  useEffect(() => {
+  const loadChallenge = () => {
+    setResBody(null);
+    setVerifyError(null);
+    setAnswers((prev) => prev.map((a) => ({ ...a, answer: '' })));
     void requestChallenge().then((res) => {
       if (res.status === 'success') {
         setResBody(res.data);
@@ -144,7 +152,10 @@ function Challenge() {
         setRequestError(res.message);
       }
     });
-  }, []);
+  };
+
+  // Fetch questions on component mount
+  useEffect(loadChallenge, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     const form = event.currentTarget;
@@ -176,7 +187,7 @@ function Challenge() {
         toast.success(
           "All of your responses were correct! Refresh the page if the courses aren't showing.",
         );
-        navigate(-1);
+        void navigate(-1);
       } catch {
         toast.error('Failed to update evaluation status');
       }
@@ -310,6 +321,14 @@ function Challenge() {
             ))}
             <Button variant="primary" type="submit" className="w-100">
               Submit
+            </Button>
+            <Button
+              variant="primary"
+              type="button"
+              className="w-100 mt-2"
+              onClick={loadChallenge}
+            >
+              A link is broken? Get different courses
             </Button>
           </Form>
         ) : (

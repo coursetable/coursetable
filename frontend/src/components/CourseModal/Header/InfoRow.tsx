@@ -3,19 +3,24 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 
-import { useModalHistory } from '../../../contexts/modalHistoryContext';
-import type { Option } from '../../../contexts/searchContext';
 import type {
   CourseSectionsQuery,
   CourseModalPrefetchListingDataFragment,
 } from '../../../generated/graphql-types';
+import { useLastUpdated } from '../../../hooks/useLastUpdated';
 import { useCourseSectionsQuery } from '../../../queries/graphql-queries';
+import type { Option } from '../../../search/searchTypes';
 import { useStore } from '../../../store';
-import { extraInfo, subjects } from '../../../utilities/constants';
 import {
-  toWeekdaysDisplayString,
+  extraInfo,
+  sectionFullTooltip,
+  subjects,
+} from '../../../utilities/constants';
+import {
+  isSectionFull,
   to12HourTime,
   toSeasonString,
+  toWeekdaysDisplayString,
   truncatedText,
 } from '../../../utilities/course';
 import { createCourseModalLink } from '../../../utilities/display';
@@ -36,6 +41,8 @@ function SectionLink({
   readonly onNavigation: ModalNavigationFunction;
 }) {
   const [searchParams] = useSearchParams();
+  const updated = useLastUpdated();
+  const full = isSectionFull(section);
   const timeString = section.course.course_meetings
     .map(
       (session) =>
@@ -54,11 +61,32 @@ function SectionLink({
       }}
       className={styles.sectionLink}
     >
-      <span title={hasDifferentTitles ? section.course.title : undefined}>
-        <b>{section.course.section.padStart(2, '0')}</b>{' '}
+      <span>
+        {full ? (
+          <OverlayTrigger
+            placement="top"
+            overlay={(props) => (
+              <Tooltip
+                id={`section-full-option-${section.course.season_code}-${section.crn}`}
+                {...props}
+              >
+                <small>{sectionFullTooltip(updated?.relative ?? null)}</small>
+              </Tooltip>
+            )}
+          >
+            <b className={styles.fullSection}>
+              {section.course.section.padStart(2, '0')}
+              <span className="visually-hidden">, full</span>
+            </b>
+          </OverlayTrigger>
+        ) : (
+          <b>{section.course.section.padStart(2, '0')}</b>
+        )}{' '}
         {hasDifferentTitles && (
           <>
-            {truncatedText(section.course.title, 40, '')}
+            <span title={section.course.title}>
+              {truncatedText(section.course.title, 40, '')}
+            </span>
             <br />
           </>
         )}
@@ -81,8 +109,10 @@ function SectionsDropdown({
   readonly sections: CourseSectionsQuery['listings'];
   readonly onNavigation: ModalNavigationFunction;
 }) {
+  const updated = useLastUpdated();
   const hasDifferentTitles =
     new Set(sections.map((section) => section.course.title)).size > 1;
+  const full = isSectionFull(listing);
   const sectionsOptions: Map<string, Option> = new Map<string, Option>(
     // @ts-expect-error: TODO it actually works to have a ReactNode as label
     sections.map((section) => [
@@ -106,6 +136,15 @@ function SectionsDropdown({
       clearIcon={false}
       className={styles.sectionsDropdownButton}
       wrapperClassName={styles.sectionsDropdown}
+      tooltipText={
+        full ? sectionFullTooltip(updated?.relative ?? null) : undefined
+      }
+      buttonTextColor={full ? 'var(--color-section-full)' : undefined}
+      ariaLabel={
+        full
+          ? `Section ${listing.course.section.padStart(2, '0')}, full`
+          : undefined
+      }
     >
       <PopoutSelect<Option, false>
         className={styles.sectionsDropdownSelect}
@@ -151,16 +190,14 @@ export default function ModalHeaderInfo({
 }) {
   const user = useStore((state) => state.user);
   const [searchParams] = useSearchParams();
-  const courseCode = listing.course_code;
-  const season = listing.course.season_code;
+  const backTarget = useStore((state) => state.backTarget);
   const { data, loading, error } = useCourseSectionsQuery({
     variables: {
-      courseCode,
-      seasonCode: season,
+      courseCode: listing.course_code,
+      seasonCode: listing.course.season_code,
       hasEvals: Boolean(user?.hasEvals),
     },
   });
-  const { backTarget } = useModalHistory();
   const sections =
     loading || error || !data?.listings
       ? []
@@ -169,6 +206,7 @@ export default function ModalHeaderInfo({
             numeric: true,
           }),
         );
+
   return (
     <div className={styles.modalTop}>
       {backTarget && (

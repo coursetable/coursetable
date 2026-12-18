@@ -1,6 +1,7 @@
 // Performing various actions on the listing dictionary
 import { weekdays } from './constants';
-import type { SortKeys } from '../contexts/searchContext';
+import type { PersonalBlock } from './personalBlock';
+import { CUR_YEAR } from '../config';
 import type { Courses, Listings } from '../generated/graphql-types';
 import type {
   FriendRecord,
@@ -8,7 +9,9 @@ import type {
   CatalogListing,
 } from '../queries/api';
 import type { Crn, Season } from '../queries/graphql-types';
+import type { SortKeys } from '../search/searchTypes';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
+import type { WishlistItemWithListings } from '../types/wishlist';
 
 export function truncatedText(
   text: string | null | undefined,
@@ -30,6 +33,16 @@ export function isInWorksheet(
       ?.get(listing.course.season_code)
       ?.get(worksheetNumber)
       ?.courses.some((course) => course.crn === listing.crn) ?? false
+  );
+}
+
+export function isInWishlist(
+  listingSameCourseId: number,
+  wishlist: WishlistItemWithListings[] | undefined,
+): boolean {
+  if (!wishlist) return false;
+  return wishlist.some(
+    (wishlistItem) => wishlistItem.sameCourseId === listingSameCourseId,
   );
 }
 
@@ -113,7 +126,11 @@ export function checkConflict(
 ): CatalogListing[] {
   const conflicts: CatalogListing[] = [];
   if (!listing.course.course_meetings.length) return conflicts;
-  loopWorksheet: for (const { listing: worksheetCourse } of worksheetData) {
+  loopWorksheet: for (const {
+    listing: worksheetCourse,
+    hidden,
+  } of worksheetData) {
+    if (hidden) continue;
     if (worksheetCourse.course.season_code !== listing.course.season_code)
       continue;
     for (const meeting1 of worksheetCourse.course.course_meetings) {
@@ -138,6 +155,23 @@ export function checkConflict(
   return conflicts;
 }
 
+export function getPersonalBlockConflicts(
+  blocks: PersonalBlock[] = [],
+  listing: ListingWithTimes,
+): PersonalBlock[] {
+  return blocks.filter((block) => {
+    const daysOfWeek = block.days.reduce((mask, day) => mask | (1 << day), 0);
+    const start = toRangeTime(block.start);
+    const end = toRangeTime(block.end);
+    return listing.course.course_meetings.some(
+      (meeting) =>
+        Boolean(daysOfWeek & meeting.days_of_week) &&
+        start <= toRangeTime(meeting.end_time) &&
+        toRangeTime(meeting.start_time) <= end,
+    );
+  });
+}
+
 export type NumFriendsReturn = {
   [seasonCodeCrn: `${Season}${Crn}`]: Set<string>;
 };
@@ -159,8 +193,8 @@ function parseSameCourseIdKey(key: string): {
   return { season, sameCourseId };
 }
 
-// Fetch the friends that are also shopping any course. Used in search and
-// worksheet expanded list
+// Fetch the friends that have any course in their main worksheet. Used in
+// search and worksheet expanded list
 export function getNumFriends(
   friends: FriendRecord,
   sameCourseIdToCrns?: { [key: string]: number[] },
@@ -177,21 +211,18 @@ export function getNumFriends(
 
   for (const [netId, friend] of Object.entries(friends)) {
     for (const [seasonCode, worksheets] of friend.worksheets) {
-      for (const w of worksheets.values()) {
-        for (const course of w.courses) {
-          // Prioritize sameCourseId from course data, then fall back to lookup
-          const sameCourseId =
-            course.sameCourseId?.toString() ??
-            crnToSameCourseId.get(course.crn);
-          const key =
-            sameCourseId !== undefined
-              ? `${seasonCode}-${sameCourseId}`
-              : `${seasonCode}-crn-${course.crn}`;
+      for (const course of worksheets.get(0)?.courses ?? []) {
+        // Prioritize sameCourseId from course data, then fall back to lookup
+        const sameCourseId =
+          course.sameCourseId?.toString() ?? crnToSameCourseId.get(course.crn);
+        const key =
+          sameCourseId !== undefined
+            ? `${seasonCode}-${sameCourseId}`
+            : `${seasonCode}-crn-${course.crn}`;
 
-          if (!friendsBySameCourse.has(key))
-            friendsBySameCourse.set(key, new Set());
-          friendsBySameCourse.get(key)!.add(friend.name ?? netId);
-        }
+        if (!friendsBySameCourse.has(key))
+          friendsBySameCourse.set(key, new Set());
+        friendsBySameCourse.get(key)!.add(friend.name ?? netId);
       }
     }
   }
@@ -447,15 +478,22 @@ export function sortCourses(
     type: 'desc' | 'asc';
   },
   numFriends: NumFriendsReturn,
+  matchQuality?: ReadonlyMap<CatalogListing, number>,
 ): CatalogListing[] {
-  return courses.toSorted(
-    (a, b) =>
+  return courses.toSorted((a, b) => {
+    // When search text is active, stronger matches sort first
+    if (matchQuality) {
+      const qDiff = (matchQuality.get(b) ?? 0) - (matchQuality.get(a) ?? 0);
+      if (qDiff !== 0) return qDiff;
+    }
+    return (
       compareByKey(a, b, ordering.key, ordering.type, numFriends) ||
       // Define a stable sort order for courses that compare equal
       compareByKey(a, b, 'season_code', 'desc', numFriends) ||
       compareByKey(a, b, 'course_code', 'asc', numFriends) ||
-      compareByKey(a, b, 'section', 'asc', numFriends),
-  );
+      compareByKey(a, b, 'section', 'asc', numFriends)
+    );
+  });
 }
 
 type CourseWithEnrolled = {
@@ -470,12 +508,34 @@ export function isGraduate(listing: Pick<Listings, 'school'>): boolean {
   return listing.school !== 'YC' && listing.school !== 'SU';
 }
 
+export function isSectionFull(listing: {
+  section_full?: boolean | null;
+  course: { season_code: Season };
+}): boolean {
+  // Historical seasons keep their last-known fullness forever, so only
+  // surface the indicator for seasons we still update.
+  return (
+    listing.section_full === true &&
+    CUR_YEAR.includes(listing.course.season_code)
+  );
+}
+
 export function isDiscussionSection(
   listing: Pick<Courses, 'section'>,
 ): boolean {
   // Checks whether the section field consists only of letters -- if so, the
   // class is a discussion section.
   return /^[A-Z]*$/u.test(listing.section);
+}
+
+/**
+ * @param course a course
+ * @returns section number padded to two characters or empty string if NA
+ */
+export function formatSectionSuffix(course: Pick<Courses, 'section'>): string {
+  return isDiscussionSection(course) && course.section.length > 0
+    ? ` ${course.section.padStart(2, '0')}`
+    : '';
 }
 
 /**

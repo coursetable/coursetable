@@ -2,7 +2,7 @@
 // swap this file with a file that serves static data instead of making network
 // requests.
 import * as Sentry from '@sentry/react';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import z from 'zod';
 
 import {
@@ -19,6 +19,15 @@ import type {
   EvalsBySeasonQuery,
 } from '../generated/graphql-types';
 import { createLocalStorageSlot } from '../utilities/browserStorage';
+import {
+  bumpCatalogCacheBustToken,
+  getCatalogCacheBustToken,
+  isCatalogEndpoint,
+} from '../utilities/catalogCache';
+import {
+  personalBlocksSchema,
+  type PersonalBlock,
+} from '../utilities/personalBlock';
 
 // Coalesce identical concurrent worksheet updates (e.g., double-clicks).
 const inflightWorksheetUpdates = new Map<string, Promise<boolean>>();
@@ -28,11 +37,37 @@ type BaseFetchOptions = {
     message: string;
     category: string;
   };
+  cacheBust?: boolean;
+  sensitiveBody?: boolean;
   /**
    * Receives the parsed error code. If it returns true, the error is considered
    * handled and no further reporting is done. Only HTTP errors can be handled.
    */
   handleErrorCode?: (errCode: string) => boolean;
+  /**
+   * When the API returns a JSON `{ error: "<code>" }` body, map that code to a
+   * return value instead of using default toasts / throws. Used e.g. for 404
+   * profile vs session expiry (both may use USER_NOT_FOUND).
+   */
+  mapHttpError?: { [errorCode: string]: unknown };
+};
+
+const isJsonParseError = (err: unknown) =>
+  err instanceof SyntaxError ||
+  (typeof err === 'object' &&
+    err !== null &&
+    Object.hasOwn(err, 'name') &&
+    (err as { name?: string }).name === 'SyntaxError');
+
+const buildApiUrl = (endpointSuffix: string, cacheBust: boolean) => {
+  const url = new URL(`${API_ENDPOINT}/api${endpointSuffix}`);
+  if (isCatalogEndpoint(endpointSuffix)) {
+    const token = cacheBust
+      ? bumpCatalogCacheBustToken()
+      : getCatalogCacheBustToken();
+    if (token) url.searchParams.set('cacheBust', token);
+  }
+  return url.toString();
 };
 
 function parseWithWarning<T extends z.ZodSchema<unknown>>(
@@ -88,20 +123,26 @@ async function fetchAPI<T extends z.ZodSchema>(
 ): Promise<z.infer<T> | undefined>;
 async function fetchAPI(
   endpointSuffix: string,
-  {
-    body,
-    method,
-    schema,
-    breadcrumb,
-    handleErrorCode,
-  }: BaseFetchOptions & {
+  options: BaseFetchOptions & {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     body?: {};
     method?: 'POST' | 'GET';
     schema?: z.ZodType<unknown>;
   },
 ): Promise<unknown> {
+  const {
+    body,
+    method,
+    schema,
+    breadcrumb,
+    handleErrorCode,
+    mapHttpError,
+    cacheBust,
+    sensitiveBody,
+  } = options;
   const payload = JSON.stringify(body);
+  const isCatalogRequest = isCatalogEndpoint(endpointSuffix);
+  const shouldCacheBust = Boolean(cacheBust);
   const fetchInit: RequestInit = body
     ? {
         method: 'POST',
@@ -115,9 +156,13 @@ async function fetchAPI(
         method: method ?? 'GET',
         credentials: 'include',
       };
+  if (isCatalogRequest && shouldCacheBust) fetchInit.cache = 'no-store';
   const noResExpected = !schema && fetchInit.method === 'POST';
   try {
-    const res = await fetch(`${API_ENDPOINT}/api${endpointSuffix}`, fetchInit);
+    const res = await fetch(
+      buildApiUrl(endpointSuffix, shouldCacheBust),
+      fetchInit,
+    );
     if (!res.ok) {
       let errorCode = '';
       // First: try to parse out a structured error code
@@ -128,6 +173,8 @@ async function fetchAPI(
       } catch {}
       // Fall back to status text
       errorCode ||= res.statusText;
+      if (mapHttpError && errorCode && Object.hasOwn(mapHttpError, errorCode))
+        return mapHttpError[errorCode];
       // Handle common errors uniformly
       switch (errorCode) {
         case 'USER_NOT_FOUND':
@@ -147,15 +194,28 @@ async function fetchAPI(
     }
     // If no res body is expected, return early
     if (noResExpected) return true;
-    const rawData: unknown = await res.json();
-    // Only parse if a schema is provided
-    if (!schema) return rawData;
-    return parseWithWarning(schema, rawData, breadcrumb);
+    try {
+      const rawData: unknown = await res.json();
+      // Only parse if a schema is provided
+      if (!schema) return rawData;
+      return parseWithWarning(schema, rawData, breadcrumb);
+    } catch (err) {
+      if (isCatalogRequest && !shouldCacheBust && isJsonParseError(err)) {
+        return await fetchAPI(endpointSuffix, {
+          ...options,
+          cacheBust: true,
+        });
+      }
+      throw err;
+    }
   } catch (err) {
     Sentry.addBreadcrumb({
       level: 'info',
       ...breadcrumb,
-      message: body ? `${breadcrumb.message} ${payload}` : breadcrumb.message,
+      message:
+        body && !sensitiveBody
+          ? `${breadcrumb.message} ${payload}`
+          : breadcrumb.message,
     });
     Sentry.captureException(err);
     toast.error(
@@ -173,11 +233,13 @@ type UpdateWorksheetCourseAction = {
   | {
       action: 'add';
       color: string;
+      colorIndex: number | null;
       hidden: boolean;
     }
   | {
       action: 'remove' | 'update';
       color?: string;
+      colorIndex?: number | null;
       hidden?: boolean;
     }
 );
@@ -223,7 +285,16 @@ export async function updateWorksheetCourses(
   const request = (
     payload: UpdateWorksheetCourseAction | UpdateWorksheetCourseAction[],
   ) => {
-    const key = JSON.stringify(payload);
+    // Ignore randomly chosen add colors so rapid double-clicks coalesce.
+    // Keep color for update actions where it is intentional.
+    const normalize = (item: UpdateWorksheetCourseAction) => {
+      if (item.action !== 'add') return item;
+      const { color: _color, ...rest } = item;
+      return rest;
+    };
+    const key = JSON.stringify(
+      Array.isArray(payload) ? payload.map(normalize) : normalize(payload),
+    );
     const existing = inflightWorksheetUpdates.get(key);
     if (existing) return existing;
     const pending = requestInternal(payload).finally(() =>
@@ -304,9 +375,26 @@ export async function updateWorksheetMetadata(
         name: string;
       }
     | {
+        action: 'setPersonalBlocks';
+        worksheetNumber: number;
+        personalBlocks: PersonalBlock[];
+      }
+    | {
         action: 'setPrivate';
         worksheetNumber: number;
         private: boolean;
+      }
+    | {
+        action: 'setLockCustomColors';
+        worksheetNumber: number;
+        lockCustomColors: boolean;
+      }
+    | {
+        action: 'setColorTheme';
+        worksheetNumber: number;
+        colorThemeId: number;
+        // Recolored for the new theme; saved together with it
+        courses: { crn: Crn; color: string; colorIndex: number | null }[];
       }
   ),
 ): Promise<boolean> {
@@ -320,6 +408,9 @@ export async function updateWorksheetMetadata(
       switch (err) {
         case 'WORKSHEET_NOT_FOUND':
           toast.error('Worksheet not found.');
+          return true;
+        case 'THEME_NOT_FOUND':
+          toast.error('Theme not found.');
           return true;
         default:
           return false;
@@ -540,6 +631,55 @@ const userInfoSchema = z.object({
 
 export type UserInfo = z.infer<typeof userInfoSchema>;
 
+export const yaleMojiAvatarSchema = z.object({
+  version: z.number().int().positive().safe(),
+  png_url: z.string().url().startsWith('https://'),
+  svg_url: z.string().url().startsWith('https://'),
+  background_url: z.string().url().startsWith('https://'),
+});
+
+export type YaleMojiAvatar = z.infer<typeof yaleMojiAvatarSchema>;
+
+export async function getYaleMojiAvatars(netids: string[]) {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji/lookup`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ netids }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ users: z.record(yaleMojiAvatarSchema.nullable()) })
+      .safeParse(await response.json());
+    return result.success ? result.data.users : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getYaleMojiAvatar(
+  netId: NetId,
+): Promise<YaleMojiAvatar | null | undefined> {
+  try {
+    const response = await fetch(`${API_ENDPOINT}/api/user/yalemoji`, {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+    const result = z
+      .object({ netId: netIdSchema, avatar: yaleMojiAvatarSchema.nullable() })
+      .safeParse(await response.json());
+    return result.success && result.data.netId === netId
+      ? result.data.avatar
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getUserInfo() {
   const res = await fetchAPI('/user/info', {
     schema: userInfoSchema,
@@ -551,18 +691,191 @@ export async function getUserInfo() {
   return res;
 }
 
+const visibilitySettingSchema = z.union([
+  z.literal('self'),
+  z.literal('friends'),
+  z.literal('public'),
+]);
+
+const profilePrivacySchema = z.object({
+  nameVisibility: visibilitySettingSchema,
+  emailVisibility: visibilitySettingSchema,
+  yearVisibility: visibilitySettingSchema,
+  schoolVisibility: visibilitySettingSchema,
+  majorVisibility: visibilitySettingSchema,
+});
+
+const myProfileSchema = z.object({
+  netId: netIdSchema,
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  preferredFirstName: z.string().nullable(),
+  preferredLastName: z.string().nullable(),
+  displayFirstName: z.string().nullable(),
+  displayLastName: z.string().nullable(),
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
+  year: z.number().nullable(),
+  school: z.string().nullable(),
+  major: z.string().nullable(),
+  hasEvals: z.boolean(),
+  evalsRevoked: z.boolean(),
+  profilePageEnabled: z.boolean(),
+  allowAnonymousProfileView: z.boolean(),
+  privacy: profilePrivacySchema,
+});
+
+export type MyProfile = z.infer<typeof myProfileSchema>;
+export type ProfilePrivacy = z.infer<typeof profilePrivacySchema>;
+
+export function getMyProfile() {
+  return fetchAPI('/profile/me', {
+    schema: myProfileSchema,
+    breadcrumb: {
+      category: 'profile',
+      message: 'Fetching my profile settings',
+    },
+  });
+}
+
+export function updateMyProfile(body: {
+  preferredFirstName?: string | null;
+  preferredLastName?: string | null;
+  profilePageEnabled?: boolean;
+  allowAnonymousProfileView?: boolean;
+  privacy?: Partial<ProfilePrivacy>;
+}) {
+  return fetchAPI('/profile/me', {
+    body,
+    schema: myProfileSchema,
+    breadcrumb: {
+      category: 'profile',
+      message: 'Updating profile settings',
+    },
+  });
+}
+
+const revokeEvaluationsSchema = z.object({
+  hasEvals: z.boolean(),
+  evalsRevoked: z.boolean(),
+});
+
+export function revokeEvaluationsAccess() {
+  return fetchAPI('/profile/me/revokeEvaluations', {
+    body: {},
+    schema: revokeEvaluationsSchema,
+    breadcrumb: {
+      category: 'profile',
+      message: 'Revoking evaluations access',
+    },
+  });
+}
+
+const sharedProfileSchema = z.object({
+  netId: netIdSchema,
+  yalemoji: yaleMojiAvatarSchema.nullable().optional(),
+  relation: z.union([
+    z.literal('self'),
+    z.literal('friend'),
+    z.literal('stranger'),
+  ]),
+  displayName: z.string().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  email: z.string().nullable(),
+  year: z.number().nullable(),
+  school: z.string().nullable(),
+  major: z.string().nullable(),
+  visible: z.object({
+    name: z.boolean(),
+    email: z.boolean(),
+    year: z.boolean(),
+    school: z.boolean(),
+    major: z.boolean(),
+  }),
+});
+
+export type SharedProfile = z.infer<typeof sharedProfileSchema>;
+
+export const sharedProfileNotFound = { notFound: true as const };
+
+export type SharedProfileResult =
+  | SharedProfile
+  | typeof sharedProfileNotFound
+  | undefined;
+
+export function isLoadedSharedProfile(
+  value: SharedProfileResult,
+): value is SharedProfile {
+  return (
+    value !== undefined &&
+    typeof value === 'object' &&
+    Object.hasOwn(value, 'netId')
+  );
+}
+
+export function getSharedProfile(netId: NetId): Promise<SharedProfileResult> {
+  return fetchAPI(`/profile/${netId}`, {
+    schema: sharedProfileSchema,
+    mapHttpError: {
+      USER_NOT_FOUND: sharedProfileNotFound,
+    },
+    breadcrumb: {
+      category: 'profile',
+      message: 'Fetching shared profile',
+    },
+  }) as Promise<SharedProfileResult>;
+}
+
+const profileSearchResultSchema = z.object({
+  netId: netIdSchema,
+  relation: z.union([
+    z.literal('self'),
+    z.literal('friend'),
+    z.literal('stranger'),
+  ]),
+  displayName: z.string().nullable(),
+});
+
+const profileSearchSchema = z.object({
+  profiles: z.array(profileSearchResultSchema),
+});
+
+export type ProfileSearchResult = z.infer<typeof profileSearchResultSchema>;
+
+export function searchProfiles(query: string, limit = 20) {
+  const params = new URLSearchParams({
+    q: query,
+    limit: String(limit),
+  });
+  return fetchAPI(`/profile/search?${params.toString()}`, {
+    schema: profileSearchSchema,
+    breadcrumb: {
+      category: 'profile',
+      message: 'Searching profiles',
+    },
+  });
+}
+
 // Shared schema for worksheet courses (used by both user and friends)
 const worksheetCourseSchema = z.object({
   crn: crnSchema,
   color: z.string(),
+  // Friends' worksheets don't include this
+  colorIndex: z.number().nullable().optional(),
   hidden: z.boolean().nullable(),
   sameCourseId: z.number().nullable().optional(),
 });
 
 // Shared schema for worksheet structure
 const worksheetSchema = z.object({
+  personalBlocks: personalBlocksSchema.optional(),
   name: z.string(),
   private: z.boolean().optional(),
+  // Friends' worksheets don't include this
+  lockCustomColors: z.boolean().optional(),
+  // Null means the user's default theme. Friends' worksheets don't include it
+  colorThemeId: z.number().nullable().optional(),
   courses: z.array(worksheetCourseSchema),
 });
 
@@ -648,12 +961,16 @@ export async function fetchUserWorksheets() {
   return res;
 }
 
-const userWishlistSchema = z.array(
-  z.object({
-    season: seasonSchema,
-    crn: crnSchema,
-  }),
-);
+const userWishlistSchema = z.object({
+  data: z.array(
+    z.object({
+      season: seasonSchema,
+      crn: crnSchema,
+    }),
+  ),
+});
+
+export type WishlistItem = { season: Season; crn: Crn };
 
 export async function fetchUserWishlist() {
   return await fetchAPI('/user/wishlist', {
@@ -707,6 +1024,18 @@ export function fetchFriendReqs() {
     breadcrumb: {
       category: 'friends',
       message: 'Fetching friend requests',
+    },
+  });
+}
+
+export function fetchOutgoingFriendReqs() {
+  return fetchAPI('/friends/getOutgoingRequests', {
+    schema: z.object({
+      requests: friendRequestsSchema,
+    }),
+    breadcrumb: {
+      category: 'friends',
+      message: 'Fetching sent friend requests',
     },
   });
 }
@@ -770,6 +1099,20 @@ export function requestAddFriend(friendNetId: NetId) {
   });
 }
 
+const worksheetDemandSchema = z.object({
+  demand: z.number().int().nonnegative(),
+});
+
+export async function fetchWorksheetDemand(crn: number, season: string) {
+  return fetchAPI(`/demand/worksheet?crn=${crn}&season=${season}`, {
+    schema: worksheetDemandSchema,
+    breadcrumb: {
+      category: 'demand',
+      message: 'Fetching worksheet demand',
+    },
+  });
+}
+
 export function removeFriend(friendNetId: string) {
   return fetchAPI('/friends/remove', {
     body: { friendNetId },
@@ -811,4 +1154,191 @@ export async function checkAuth() {
   }
   if (res.auth) Sentry.setUser({ username: res.netId });
   return res.auth;
+}
+
+// Saved Searches API
+
+const savedSearchSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  queryString: z.string(),
+  createdAt: z.number(),
+});
+
+export type SavedSearch = z.infer<typeof savedSearchSchema>;
+
+export async function fetchSavedSearches() {
+  return await fetchAPI(`/savedSearches?_=${Date.now()}`, {
+    schema: z.object({
+      data: z.array(savedSearchSchema),
+    }),
+    breadcrumb: {
+      category: 'savedSearches',
+      message: 'Fetching saved searches',
+    },
+  });
+}
+
+export async function createSavedSearch(name: string, queryString: string) {
+  return await fetchAPI('/savedSearches/create', {
+    body: { name, queryString },
+    schema: savedSearchSchema,
+    breadcrumb: {
+      category: 'savedSearches',
+      message: 'Creating saved search',
+    },
+    handleErrorCode(err) {
+      switch (err) {
+        case 'DUPLICATE_NAME':
+          toast.error('A saved search with this name already exists');
+          return true;
+        default:
+          return false;
+      }
+    },
+  });
+}
+
+export async function deleteSavedSearch(id: number) {
+  return await fetchAPI('/savedSearches/delete', {
+    body: { id },
+    breadcrumb: {
+      category: 'savedSearches',
+      message: 'Deleting saved search',
+    },
+    handleErrorCode(err) {
+      switch (err) {
+        case 'SEARCH_NOT_FOUND':
+          toast.error('Saved search not found');
+          return true;
+        default:
+          return false;
+      }
+    },
+  });
+}
+
+const colorThemeSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  colors: z.array(z.string()),
+  // Classic, which can't be edited or deleted
+  isDefault: z.boolean(),
+});
+
+export type ColorTheme = z.infer<typeof colorThemeSchema>;
+
+function handleColorThemeError(err: string) {
+  switch (err) {
+    case 'TOO_MANY_THEMES':
+      toast.error('You can have up to 32 themes');
+      return true;
+    case 'THEME_NOT_FOUND':
+      toast.error('Theme not found');
+      return true;
+    default:
+      return false;
+  }
+}
+
+export async function fetchColorThemes() {
+  return await fetchAPI(`/colorThemes?_=${Date.now()}`, {
+    schema: z.object({ data: z.array(colorThemeSchema) }),
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Fetching color themes',
+    },
+  });
+}
+
+export async function createColorTheme(name: string, colors: string[]) {
+  return await fetchAPI('/colorThemes/create', {
+    body: { name, colors },
+    schema: colorThemeSchema,
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Creating color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+export async function updateColorTheme(
+  id: number,
+  name: string,
+  colors: string[],
+) {
+  return await fetchAPI('/colorThemes/update', {
+    body: { id, name, colors },
+    schema: colorThemeSchema,
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Updating color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+// `keepColors`: whether worksheets using the theme keep their courses' current
+// colors, instead of switching them to the default theme's
+export async function deleteColorTheme(id: number, keepColors: boolean) {
+  return await fetchAPI('/colorThemes/delete', {
+    body: { id, keepColors },
+    breadcrumb: {
+      category: 'colorThemes',
+      message: 'Deleting color theme',
+    },
+    handleErrorCode: handleColorThemeError,
+  });
+}
+
+const courseNoteSchema = z.object({ content: z.string() });
+
+export async function fetchCourseNote(sameCourseId: number) {
+  return await fetchAPI('/notes/lookup', {
+    body: { sameCourseId },
+    schema: courseNoteSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course note',
+    },
+  });
+}
+
+const courseNotesSchema = z.object({
+  notes: z.array(
+    z.object({
+      sameCourseId: z.number(),
+      content: z.string(),
+      updatedAt: z.number(),
+    }),
+  ),
+});
+
+export type CourseNote = z.infer<typeof courseNotesSchema>['notes'][number];
+
+export async function fetchCourseNotes() {
+  const res = await fetchAPI('/notes/list', {
+    schema: courseNotesSchema,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Fetching course notes',
+    },
+  });
+  return res?.notes;
+}
+
+export async function saveCourseNote(
+  sameCourseId: number,
+  content: string,
+): Promise<boolean> {
+  return await fetchAPI('/notes/save', {
+    body: { sameCourseId, content },
+    sensitiveBody: true,
+    breadcrumb: {
+      category: 'notes',
+      message: 'Saving course note',
+    },
+    handleErrorCode: () => true,
+  });
 }

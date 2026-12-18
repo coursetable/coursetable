@@ -1,7 +1,7 @@
 # Remember: the context for this build is the root of the monorepo,
 # not the api folder
 
-FROM oven/bun:1.2.20-slim AS base
+FROM oven/bun:1.4.3-slim AS base
 WORKDIR /usr/src/app
 
 FROM node:24-slim AS runtime
@@ -10,6 +10,7 @@ WORKDIR /usr/src/app
 FROM base AS install
 RUN mkdir -p /temp/dev/api /temp/dev/frontend
 COPY package.json bun.lock /temp/dev/
+COPY patches/ /temp/dev/patches/
 COPY api/package.json /temp/dev/api/
 COPY frontend/package.json /temp/dev/frontend/package.json
 RUN cd /temp/dev && bun install --frozen-lockfile

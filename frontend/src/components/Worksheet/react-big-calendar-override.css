@@ -57,6 +57,10 @@
   box-shadow: 0 0 0.25rem var(--color-shadow);
 }
 
+.hide-current-time .rbc-current-time-indicator {
+  display: none;
+}
+
 .rbc-current-time-indicator::before {
   content: '';
   position: absolute;

@@ -2486,6 +2486,7 @@ export type Listings = {
   season_code: Scalars['Season']['output'];
   /** Course section. Note that the section number is the same for all cross-listings. */
   section: Scalars['String']['output'];
+  section_full: Scalars['Boolean']['output'];
   /** Subject the course is listed under (e.g. "AMST") */
   subject: Scalars['String']['output'];
   time_added: Maybe<Scalars['timestamp']['output']>;
@@ -2532,6 +2533,7 @@ export type ListingsBoolExp = {
   season: InputMaybe<SeasonsBoolExp>;
   season_code: InputMaybe<StringComparisonExp>;
   section: InputMaybe<StringComparisonExp>;
+  section_full: InputMaybe<BooleanComparisonExp>;
   subject: InputMaybe<StringComparisonExp>;
   time_added: InputMaybe<TimestampComparisonExp>;
 };
@@ -2597,6 +2599,7 @@ export type ListingsOrderBy = {
   season: InputMaybe<SeasonsOrderBy>;
   season_code: InputMaybe<OrderBy>;
   section: InputMaybe<OrderBy>;
+  section_full: InputMaybe<OrderBy>;
   subject: InputMaybe<OrderBy>;
   time_added: InputMaybe<OrderBy>;
 };
@@ -2621,6 +2624,8 @@ export enum ListingsSelectColumn {
   SeasonCode = 'season_code',
   /** column name */
   Section = 'section',
+  /** column name */
+  SectionFull = 'section_full',
   /** column name */
   Subject = 'subject',
   /** column name */
@@ -2684,6 +2689,7 @@ export type ListingsStreamCursorValueInput = {
   season_code: InputMaybe<Scalars['String']['input']>;
   /** Course section. Note that the section number is the same for all cross-listings. */
   section: InputMaybe<Scalars['String']['input']>;
+  section_full: InputMaybe<Scalars['Boolean']['input']>;
   /** Subject the course is listed under (e.g. "AMST") */
   subject: InputMaybe<Scalars['String']['input']>;
   time_added: InputMaybe<Scalars['timestamp']['input']>;
@@ -3892,6 +3898,7 @@ export type CatalogBySeasonQuery = {
       crn: Crn;
       number: string;
       school: string;
+      section_full: boolean;
       subject: string;
     }>;
     course_meetings: Array<{
@@ -3945,6 +3952,11 @@ export type CourseModalOverviewDataQuery = {
       section: string;
       last_enrollment?: number | null;
       last_enrollment_same_professors?: boolean | null;
+      average_rating?: number | null;
+      average_rating_same_professors?: number | null;
+      average_workload?: number | null;
+      average_workload_same_professors?: number | null;
+      average_professor_rating?: number | null;
       credits: number | null;
       classnotes: string | null;
       regnotes: string | null;
@@ -4016,6 +4028,7 @@ export type CourseModalPrefetchListingDataFragment = {
   __typename?: 'listings';
   crn: Crn;
   course_code: string;
+  section_full: boolean;
   course: { __typename?: 'courses' } & CourseModalPrefetchCourseDataFragment;
 };
 
@@ -4030,7 +4043,12 @@ export type CourseModalPrefetchCourseDataFragment = {
   description: string | null;
   same_course_id: number;
   primary_crn: Crn | null;
-  listings: Array<{ __typename?: 'listings'; crn: Crn; course_code: string }>;
+  listings: Array<{
+    __typename?: 'listings';
+    crn: Crn;
+    course_code: string;
+    section_full: boolean;
+  }>;
   course_professors: Array<{
     __typename?: 'course_professors';
     professor: { __typename?: 'professors'; professor_id: number };
@@ -4169,6 +4187,52 @@ export type CourseSectionsQuery = {
   >;
 };
 
+export type CourseDataFromListingIdsQueryVariables = Exact<{
+  listingIds: Array<Scalars['Int']['input']> | Scalars['Int']['input'];
+}>;
+
+export type CourseDataFromListingIdsQuery = {
+  __typename?: 'query_root';
+  listings: Array<{
+    __typename?: 'listings';
+    listing_id: number;
+    crn: Crn;
+    course_code: string;
+    season_code: Season;
+    course: { __typename?: 'courses'; same_course_id: number };
+  }>;
+};
+
+export type CourseDataFromSameCourseIdsQueryVariables = Exact<{
+  sameCourseIds: Array<Scalars['Int']['input']> | Scalars['Int']['input'];
+  hasEvals: Scalars['Boolean']['input'];
+}>;
+
+export type CourseDataFromSameCourseIdsQuery = {
+  __typename?: 'query_root';
+  listings: Array<{
+    __typename?: 'listings';
+    course_code: string;
+    crn: Crn;
+    listing_id: number;
+    season_code: Season;
+    course: {
+      __typename?: 'courses';
+      same_course_id: number;
+      title: string;
+      course_professors: Array<{
+        __typename?: 'course_professors';
+        professor: { __typename?: 'professors'; name: string };
+      }>;
+      evaluation_statistic?: {
+        __typename?: 'evaluation_statistics';
+        avg_workload: number | null;
+        avg_rating: number | null;
+      } | null;
+    };
+  }>;
+};
+
 export type LatestCurrentOfferingQueryVariables = Exact<{
   sameCourseId: Scalars['Int']['input'];
   seasonCodes: Array<Scalars['String']['input']> | Scalars['String']['input'];
@@ -4180,5 +4244,26 @@ export type LatestCurrentOfferingQuery = {
     __typename?: 'courses';
     season_code: Season;
     listings: Array<{ __typename?: 'listings'; crn: Crn; course_code: string }>;
+  }>;
+};
+
+export type PastCourseMeetingsQueryVariables = Exact<{
+  sameCourseIds: Array<Scalars['Int']['input']> | Scalars['Int']['input'];
+  seasonCode: Scalars['String']['input'];
+}>;
+
+export type PastCourseMeetingsQuery = {
+  __typename?: 'query_root';
+  courses: Array<{
+    __typename?: 'courses';
+    same_course_id: number;
+    season_code: Season;
+    section: string;
+    course_meetings: Array<{
+      __typename?: 'course_meetings';
+      days_of_week: number;
+      start_time: string;
+      end_time: string;
+    }>;
   }>;
 };

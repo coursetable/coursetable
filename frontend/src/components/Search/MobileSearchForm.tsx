@@ -1,29 +1,39 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import clsx from 'clsx';
 import { Form, InputGroup, Button } from 'react-bootstrap';
+import { IoMdArrowDropdown } from 'react-icons/io';
 import RCSlider from 'rc-slider';
 import { scroller } from 'react-scroll';
 
+import { AdvancedFilterFields } from './AdvancedPanel';
 import CustomSelect from './CustomSelect';
 import ResultsColumnSort from './ResultsColumnSort';
+import SavedSearchesDropdown from './SavedSearchesDropdown';
+import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
+import { useSearch } from '../../hooks/useSearch';
 import {
-  useSearch,
-  type Filters,
-  type CategoricalFilters,
-  type NumericFilters,
-  type FilterHandle,
-  filterLabels,
   defaultFilters,
-  type IntersectableFilters,
+  filterLabels,
   skillsAreasOptions,
   subjectsOptions,
   schoolsOptions,
   seasonsOptions,
+} from '../../search/searchConstants';
+import {
   sortByOptions,
-} from '../../contexts/searchContext';
+  type CategoricalFilters,
+  type FilterHandle,
+  type Filters,
+  type IntersectableFilters,
+  type NumericFilters,
+} from '../../search/searchTypes';
+import { useStore } from '../../store';
 import { SurfaceComponent, Input, TextComponent } from '../Typography';
 import styles from './MobileSearchForm.module.css';
+
+// eslint-disable-next-line css-modules/no-unused-class -- Share the desktop dropdown styles.
+import popoutStyles from './Popout.module.css';
 
 type SelectProps<K extends keyof CategoricalFilters> = {
   readonly handle: K;
@@ -32,6 +42,7 @@ type SelectProps<K extends keyof CategoricalFilters> = {
     typeof CustomSelect<FilterHandle<K>['value'][number], true>
   >,
   | 'options'
+  | 'formatOptionLabel'
   | 'placeholder'
   | 'isIntersection'
   | 'setIsIntersection'
@@ -140,7 +151,27 @@ function Slider<K extends NumericFilters>({
 
 export default function MobileSearchForm() {
   const { filters, coursesLoading, searchData } = useSearch();
+  const resetSearchFilters = useStore((state) => state.patchSearchFilters);
   const { searchText, selectSortBy } = filters;
+  const advancedFilterKeys = [
+    'selectDays',
+    'timeBounds',
+    'enrollBounds',
+    'numBounds',
+    'selectCredits',
+    'selectBuilding',
+    'selectCourseInfoAttributes',
+    'includeAttributes',
+    'excludeAttributes',
+    'searchDescription',
+    'enableQuist',
+    'hideCancelled',
+    'hideFull',
+    'hideConflicting',
+  ] as const;
+  const activeAdvancedFilterCount = advancedFilterKeys.filter(
+    (key) => filters[key].isNonEmpty,
+  ).length;
   const scrollToResults = useCallback((event?: React.FormEvent) => {
     if (event) event.preventDefault();
     scroller.scrollTo('catalog', {
@@ -161,19 +192,20 @@ export default function MobileSearchForm() {
   return (
     <SurfaceComponent className={styles.searchContainer}>
       <Form className={styles.searchForm} onSubmit={scrollToResults}>
-        <div className="d-flex justify-content-between pt-4">
-          {/* Reset filters button */}
-          <button
-            type="button"
-            className={clsx(styles.resetFiltersBtn, 'me-auto')}
-            onClick={() => {
-              Object.values(filters).forEach((filter) =>
-                filter.resetToDefault(),
-              );
-            }}
-          >
-            Reset filters
-          </button>
+        <div className="d-flex justify-content-between align-items-center pt-4">
+          <div className="d-flex align-items-center gap-2">
+            {/* Reset filters button */}
+            <button
+              type="button"
+              className={styles.resetFiltersBtn}
+              onClick={() => {
+                resetSearchFilters(defaultFilters);
+              }}
+            >
+              Reset filters
+            </button>
+            <SavedSearchesDropdown />
+          </div>
           {/* Number of results shown text */}
           <small className={clsx(styles.numResults, 'ms-auto')}>
             <TextComponent type="tertiary">
@@ -213,6 +245,7 @@ export default function MobileSearchForm() {
         <hr />
         <Select
           options={seasonsOptions}
+          formatOptionLabel={formatSeasonOption}
           handle="selectSeasons"
           placeholder="Last 5 Years"
         />
@@ -246,12 +279,28 @@ export default function MobileSearchForm() {
           <Slider handle="workloadBounds" />
           <Slider handle="professorBounds" />
         </div>
-        <div className={styles.booleanToggles}>
-          <Toggle handle="searchDescription" />
-          <Toggle handle="enableQuist" />
-          <Toggle handle="hideCancelled" />
-          <Toggle handle="hideConflicting" />
-        </div>
+        <details className={styles.advancedDetails}>
+          <summary
+            className={clsx(popoutStyles.button, styles.advancedSummary)}
+          >
+            Advanced filters
+            {activeAdvancedFilterCount > 0 && ` (${activeAdvancedFilterCount})`}
+            <IoMdArrowDropdown
+              aria-hidden="true"
+              className={clsx(popoutStyles.arrowIcon, styles.advancedArrow)}
+            />
+          </summary>
+          <div className={clsx(popoutStyles.dropdown, styles.advancedContent)}>
+            <AdvancedFilterFields mobile />
+            <div className={styles.booleanToggles}>
+              <Toggle handle="searchDescription" />
+              <Toggle handle="enableQuist" />
+              <Toggle handle="hideCancelled" />
+              <Toggle handle="hideFull" />
+              <Toggle handle="hideConflicting" />
+            </div>
+          </div>
+        </details>
         <div className={styles.uselessBtn}>
           {/* The form requires a button with type submit in order to
           process events when someone hits enter to submit. We want

@@ -1,17 +1,22 @@
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import type { StateCreator } from 'zustand';
 import {
   getUserInfo,
   fetchUserWorksheets,
   fetchFriendWorksheets,
   fetchFriendReqs,
+  fetchOutgoingFriendReqs,
   addFriend as baseAddFriend,
   requestAddFriend as baseRequestAddFriend,
   removeFriend as baseRemoveFriend,
   type UserInfo,
+  type WishlistItem,
   type UserWorksheets,
   type FriendRecord,
   type FriendRequests,
+  fetchUserWishlist,
+  fetchColorThemes,
+  type ColorTheme,
 } from '../queries/api';
 import type { NetId } from '../queries/graphql-types';
 import type { Store } from '../store';
@@ -19,19 +24,25 @@ import type { Store } from '../store';
 interface UserState {
   user?: UserInfo;
   worksheets?: UserWorksheets;
+  wishlist?: WishlistItem[];
   friendRequests?: FriendRequests;
+  outgoingFriendRequests?: FriendRequests;
   friends?: FriendRecord;
   sameCourseIdToCrns?: { [key: string]: number[] };
+  colorThemes?: ColorTheme[];
 }
 
 interface UserActions {
   userRefresh: () => Promise<void>;
   worksheetsRefresh: () => Promise<void>;
+  wishlistRefresh: () => Promise<void>;
+  colorThemesRefresh: () => Promise<void>;
   friendRefresh: () => Promise<void>;
   friendReqRefresh: () => Promise<void>;
   addFriend: (friendNetId: NetId) => Promise<void>;
   removeFriend: (friendNetId: NetId, isRequest: boolean) => Promise<void>;
   requestAddFriend: (friendNetId: NetId) => Promise<void>;
+  cancelFriendRequest: (friendNetId: NetId) => Promise<void>;
 }
 
 export interface UserSlice extends UserState, UserActions {}
@@ -42,9 +53,12 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
 ) => ({
   user: undefined,
   worksheets: undefined,
+  wishlist: undefined,
   friendRequests: undefined,
+  outgoingFriendRequests: undefined,
   friends: undefined,
   sameCourseIdToCrns: undefined,
+  colorThemes: undefined,
   async userRefresh() {
     const data = await getUserInfo();
     set({ user: data });
@@ -52,6 +66,14 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
   async worksheetsRefresh() {
     const data = await fetchUserWorksheets();
     set({ worksheets: data?.data });
+  },
+  async wishlistRefresh() {
+    const res = await fetchUserWishlist();
+    set({ wishlist: res?.data });
+  },
+  async colorThemesRefresh() {
+    const res = await fetchColorThemes();
+    set({ colorThemes: res?.data });
   },
   async friendRefresh() {
     const data = await fetchFriendWorksheets();
@@ -61,8 +83,14 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
     });
   },
   async friendReqRefresh() {
-    const data = await fetchFriendReqs();
-    set({ friendRequests: data?.requests });
+    const [incoming, outgoing] = await Promise.all([
+      fetchFriendReqs(),
+      fetchOutgoingFriendReqs(),
+    ]);
+    set({
+      friendRequests: incoming?.requests,
+      outgoingFriendRequests: outgoing?.requests,
+    });
   },
   async addFriend(friendNetId: NetId) {
     if (await baseAddFriend(friendNetId))
@@ -91,6 +119,12 @@ export const createUserSlice: StateCreator<Store, [], [], UserSlice> = (
       );
     } else if (await baseRequestAddFriend(friendNetId)) {
       toast.info(`Sent friend request: ${friendNetId}`);
+      await get().friendReqRefresh();
     }
+  },
+  async cancelFriendRequest(friendNetId: NetId) {
+    if (await baseRemoveFriend(friendNetId))
+      toast.info(`Cancelled friend request to ${friendNetId}`);
+    await Promise.all([get().friendRefresh(), get().friendReqRefresh()]);
   },
 });

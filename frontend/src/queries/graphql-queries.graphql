@@ -42,6 +42,11 @@ query CourseModalOverviewData(
       }
       last_enrollment @include(if: $hasEvals)
       last_enrollment_same_professors @include(if: $hasEvals)
+      average_rating @include(if: $hasEvals)
+      average_rating_same_professors @include(if: $hasEvals)
+      average_workload @include(if: $hasEvals)
+      average_workload_same_professors @include(if: $hasEvals)
+      average_professor_rating @include(if: $hasEvals)
       credits
       classnotes
       regnotes
@@ -85,6 +90,7 @@ query CourseModalOverviewData(
 fragment CourseModalPrefetchListingData on listings {
   crn
   course_code
+  section_full
   course {
     ...CourseModalPrefetchCourseData
   }
@@ -104,6 +110,7 @@ fragment CourseModalPrefetchCourseData on courses {
   listings {
     crn
     course_code
+    section_full
   }
   course_professors {
     professor {
@@ -207,6 +214,43 @@ query CourseSections(
   }
 }
 
+query CourseDataFromListingIds($listingIds: [Int!]!) {
+  listings(where: { listing_id: { _in: $listingIds } }) {
+    listing_id
+    crn
+    course_code
+    season_code
+    course {
+      same_course_id
+    }
+  }
+}
+
+query CourseDataFromSameCourseIds(
+  $sameCourseIds: [Int!]!
+  $hasEvals: Boolean!
+) {
+  listings(where: { course: { same_course_id: { _in: $sameCourseIds } } }) {
+    course_code
+    crn
+    listing_id
+    season_code
+    course {
+      same_course_id
+      title
+      course_professors {
+        professor {
+          name
+        }
+      }
+      evaluation_statistic @include(if: $hasEvals) {
+        avg_workload
+        avg_rating
+      }
+    }
+  }
+}
+
 query LatestCurrentOffering($sameCourseId: Int!, $seasonCodes: [String!]!) {
   courses(
     where: {
@@ -220,6 +264,28 @@ query LatestCurrentOffering($sameCourseId: Int!, $seasonCodes: [String!]!) {
     listings(limit: 1) {
       crn
       course_code
+    }
+  }
+}
+
+# Most recent earlier offering of each section, used to estimate class hours for
+# courses that don't have scheduled meeting times yet
+query PastCourseMeetings($sameCourseIds: [Int!]!, $seasonCode: String!) {
+  courses(
+    where: {
+      same_course_id: { _in: $sameCourseIds }
+      season_code: { _lt: $seasonCode }
+    }
+    distinct_on: [same_course_id, section]
+    order_by: [{ same_course_id: asc }, { section: asc }, { season_code: desc }]
+  ) {
+    same_course_id
+    season_code
+    section
+    course_meetings {
+      days_of_week
+      start_time
+      end_time
     }
   }
 }

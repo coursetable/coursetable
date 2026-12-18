@@ -12,12 +12,13 @@ import { FaPlus, FaMinus } from 'react-icons/fa';
 import { MdErrorOutline } from 'react-icons/md';
 import { useApolloClient } from '@apollo/client';
 import { components, type OptionProps } from 'react-select';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 import WorksheetStatusIcon from './WorksheetStatusIcon';
 import { CUR_YEAR } from '../../config';
-import { seasons, useWorksheetInfo } from '../../contexts/ferryContext';
+import { seasons } from '../../data/catalogSeasons';
 import type { LatestCurrentOfferingQuery } from '../../generated/graphql-types';
+import { useWorksheetInfo } from '../../hooks/useFerry';
 import { updateWorksheetCourses } from '../../queries/api';
 import { LatestCurrentOfferingDocument } from '../../queries/graphql-queries';
 import type { Season } from '../../queries/graphql-types';
@@ -26,10 +27,14 @@ import {
   type WorksheetNumberOption,
 } from '../../slices/WorksheetSlice';
 import { useStore } from '../../store';
-import { worksheetColors } from '../../utilities/constants';
+import {
+  getWorksheetTheme,
+  randomThemeColor,
+} from '../../utilities/colorTheme';
 import {
   isInWorksheet,
   checkConflict,
+  getPersonalBlockConflicts,
   toSeasonString,
   type ListingWithTimes,
 } from '../../utilities/course';
@@ -63,18 +68,25 @@ function CourseConflictIcon({
   );
 
   const warning = useMemo(() => {
-    // If the course is in the worksheet, we never report a conflict
+    const blocks =
+      worksheets?.get(listing.course.season_code)?.get(worksheetNumber)
+        ?.personalBlocks ?? [];
+    const courseConflicts =
+      inWorksheet || modal ? [] : checkConflict(data, listing);
+    const conflictNames = [
+      ...courseConflicts.map((course) => course.course_code),
+      ...getPersonalBlockConflicts(blocks, listing).map((block) => block.title),
+    ];
+    if (conflictNames.length > 0)
+      return `Conflicts with: ${conflictNames.join(', ')}`;
     if (inWorksheet) return undefined;
     if (modal) {
       if (!CUR_YEAR.includes(listing.course.season_code))
         return 'This will add to a worksheet of a semester that has already ended.';
       return undefined;
     }
-    const conflicts = checkConflict(data, listing);
-    if (conflicts.length > 0)
-      return `Conflicts with: ${conflicts.map((x) => x.course_code).join(', ')}`;
     return undefined;
-  }, [inWorksheet, modal, listing, data]);
+  }, [inWorksheet, modal, listing, data, worksheets, worksheetNumber]);
 
   return (
     <Fade in={Boolean(warning)}>
@@ -140,14 +152,19 @@ function WorksheetToggleButton({
   readonly modal: boolean;
   readonly inWorksheet?: boolean;
 }) {
-  const { worksheets, worksheetsRefresh, getRelevantWorksheetNumber } =
-    useStore(
-      useShallow((state) => ({
-        worksheets: state.worksheets,
-        worksheetsRefresh: state.worksheetsRefresh,
-        getRelevantWorksheetNumber: state.getRelevantWorksheetNumber,
-      })),
-    );
+  const {
+    worksheets,
+    colorThemes,
+    worksheetsRefresh,
+    getRelevantWorksheetNumber,
+  } = useStore(
+    useShallow((state) => ({
+      worksheets: state.worksheets,
+      colorThemes: state.colorThemes,
+      worksheetsRefresh: state.worksheetsRefresh,
+      getRelevantWorksheetNumber: state.getRelevantWorksheetNumber,
+    })),
+  );
   const client = useApolloClient();
   const pendingLatestChoiceRef = useRef<
     ((choice: 'latest' | 'historical' | 'cancel') => void) | null
@@ -248,8 +265,14 @@ function WorksheetToggleButton({
           const [latestCourse] = data.courses;
           const [latestListing] = latestCourse?.listings ?? [];
           if (latestCourse && latestListing) {
+            // Skip when both terms are in CUR_YEAR: avoids "past semester" for
+            // e.g. Fall 2026 listing vs Spring 2027 latest (same update cycle).
             const hasLatestOffering =
-              latestCourse.season_code !== listing.course.season_code;
+              latestCourse.season_code !== listing.course.season_code &&
+              !(
+                CUR_YEAR.includes(listing.course.season_code) &&
+                CUR_YEAR.includes(latestCourse.season_code)
+              );
 
             if (hasLatestOffering) {
               const addChoice = await confirmAddLatestOffering(
@@ -307,8 +330,13 @@ function WorksheetToggleButton({
         season: targetSeason,
         crn: targetCrn,
         worksheetNumber: targetWorksheetNumber,
-        color:
-          worksheetColors[Math.floor(Math.random() * worksheetColors.length)]!,
+        ...randomThemeColor(
+          getWorksheetTheme(
+            colorThemes,
+            worksheets?.get(targetSeason)?.get(targetWorksheetNumber)
+              ?.colorThemeId,
+          ),
+        ),
         hidden: false,
       });
       if (success) await worksheetsRefresh();
@@ -324,6 +352,7 @@ function WorksheetToggleButton({
       listing.course.same_course_id,
       selectedWorksheet,
       worksheets,
+      colorThemes,
       worksheetsRefresh,
     ],
   );

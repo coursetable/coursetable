@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+  useLocation,
+  Link,
+} from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import PullToRefresh from 'pulltorefreshjs';
 import { Helmet } from 'react-helmet';
@@ -7,21 +14,20 @@ import { Helmet } from 'react-helmet';
 import { useShallow } from 'zustand/react/shallow';
 import CourseModal from './components/CourseModal/CourseModal';
 import Footer from './components/Footer';
+import ModalHistoryBridge from './components/ModalHistoryBridge';
 import Navbar from './components/Navbar/Navbar';
 import Notice from './components/Notice';
 import ProfModal from './components/ProfModal/ProfModal';
+import SeoMeta from './components/SeoMeta';
 import Spinner from './components/Spinner';
-import {
-  useModalHistory,
-  ModalHistoryProvider,
-} from './contexts/modalHistoryContext';
-import { useTutorial } from './contexts/tutorialContext';
+import Tutorial from './components/Tutorial';
+import YaleMojiBanner from './components/YaleMojiBanner';
 
 // Popular pages are eagerly fetched
 import Search from './pages/Search';
 import Worksheet from './pages/Worksheet';
-
 import { useStore, useInitStore } from './store';
+
 import { suspended } from './utilities/display';
 import { createCatalogLink } from './utilities/navigation';
 import styles from './App.module.css';
@@ -37,6 +43,9 @@ const Challenge = suspended(() => import('./pages/Challenge'));
 const NeedsLogin = suspended(() => import('./pages/NeedsLogin'));
 const Graphiql = suspended(() => import('./pages/Graphiql'));
 const Join = suspended(() => import('./pages/Join'));
+const Games = suspended(() => import('./pages/Games'));
+const Profile = suspended(() => import('./pages/Profile'));
+const UserProfile = suspended(() => import('./pages/UserProfile'));
 const ReleaseNotes = suspended(() => import('./pages/releases/releases'));
 // TODO: use import.meta.glob instead of manual import
 const Fall23Release = suspended(() => import('./pages/releases/fall23.mdx'));
@@ -48,10 +57,15 @@ const Spring24Release = suspended(
   () => import('./pages/releases/spring24.mdx'),
 );
 const Fall24Release = suspended(() => import('./pages/releases/fall24.mdx'));
-const Tutorial = suspended(() => import('./components/Tutorial'));
+const Spring26Release = suspended(
+  () => import('./pages/releases/spring26.mdx'),
+);
+const ShoppingPeriod = suspended(
+  () => import('./pages/releases/shopping-period.mdx'),
+);
 
 function Modal() {
-  const { currentModal } = useModalHistory();
+  const currentModal = useStore((state) => state.currentModal);
   if (!currentModal) return null;
   switch (currentModal.type) {
     case 'course':
@@ -104,7 +118,7 @@ function AuthenticatedRoutes() {
 
 function App() {
   const location = useLocation();
-  const { isTutorialOpen } = useTutorial();
+
   useInitStore();
 
   useEffect(() => {
@@ -135,16 +149,17 @@ function App() {
           content="CourseTable offers a clean and effective way for Yale students to find the courses they want, bringing together course information, student evaluations, and course demand statistics in an intuitive interface. It's run by a small team of volunteers within the Yale Computer Society and is completely open source."
         />
       </Helmet>
+      <SeoMeta />
       <Notice
         // Increment for each new notice (though you don't need to change it
         // when removing a notice), or users who previously dismissed the banner
         // won't see the updated content.
         // When removing a notice, just remove/comment the text content below.
         // Don't remove this wrapper.
-        id={21}
+        id={26}
+        fallback={<YaleMojiBanner />}
       >
-        {/* Course locations are accurate as of December 2025. Please refer to Yale
-        Course Search to see your up-to-date course locations. */}
+        Read our <Link to="/releases/spring26">latest release notes</Link>.
       </Notice>
       <Navbar />
       <SentryRoutes>
@@ -162,6 +177,8 @@ function App() {
           <Route path="/worksheet" element={<Worksheet />} />
           <Route path="/graphiql" element={<Graphiql />} />
           <Route path="/login" element={<Landing />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/games" element={<Games />} />
         </Route>
 
         {/* Challenge handles its own auth */}
@@ -172,6 +189,7 @@ function App() {
         <Route path="/joinus" element={<Join />} />
         <Route path="/faq" element={<FAQ />} />
         <Route path="/privacypolicy" element={<Privacy />} />
+        <Route path="/u/:netId" element={<UserProfile />} />
 
         <Route path="/Table" element={<Navigate to={createCatalogLink()} />} />
 
@@ -180,17 +198,17 @@ function App() {
         <Route path="/releases/link-preview" element={<LinkPreview />} />
         <Route path="/releases/spring24" element={<Spring24Release />} />
         <Route path="/releases/fall24" element={<Fall24Release />} />
+        <Route path="/releases/spring26" element={<Spring26Release />} />
+        <Route path="/releases/shopping-period" element={<ShoppingPeriod />} />
         <Route path="/releases" element={<ReleaseNotes />} />
         {/* Catch-all route to NotFound page */}
         <Route path="/*" element={<NotFound />} />
       </SentryRoutes>
       <Footer />
       {/* Globally overlaid components */}
-      {isTutorialOpen && <Tutorial />}
-      {/* ModalProvider reads the location so it must be within the app */}
-      <ModalHistoryProvider>
-        <Modal />
-      </ModalHistoryProvider>
+      <Tutorial />
+      <ModalHistoryBridge />
+      <Modal />
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { Tooltip, OverlayTrigger } from 'react-bootstrap';
 import { FaBars, FaTh } from 'react-icons/fa';
 
 import ResultsColumnSort from './ResultsColumnSort';
-import { type SortKeys, sortByOptions } from '../../contexts/searchContext';
+import { type SortKeys, sortByOptions } from '../../search/searchTypes';
 import { SurfaceComponent } from '../Typography';
 import colStyles from './ResultsCols.module.css';
 import styles from './ResultsHeaders.module.css';
@@ -178,7 +178,7 @@ function ResultsHeaders({
             </HeaderCol>
             <HeaderCol
               className={colStyles.friendsCol}
-              tooltip="Number of friends shopping this course"
+              tooltip="Number of friends with this course in their main worksheet"
               tooltipId="results-header-friends-tooltip"
               sortOption="friend"
             >
