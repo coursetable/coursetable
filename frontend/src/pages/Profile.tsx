@@ -559,7 +559,10 @@ function Profile() {
 
                   {!friendsLoading && friendRequestsList.length > 0 && (
                     <div className={styles.friendRequests}>
-                      <TextComponent type="secondary">
+                      <TextComponent
+                        type="secondary"
+                        className={styles.requestsLabel}
+                      >
                         Incoming requests
                       </TextComponent>
                       {friendRequestsList.map((request) => (
@@ -578,9 +581,17 @@ function Profile() {
                               netId={request.netId}
                               name={request.name}
                             />
-                            <TextComponent>
-                              {request.name || request.netId}
-                            </TextComponent>
+                            <span className={styles.friendIdentityText}>
+                              <TextComponent className={styles.friendName}>
+                                {request.name || request.netId}
+                              </TextComponent>
+                              <TextComponent
+                                type="secondary"
+                                className={styles.friendNetId}
+                              >
+                                {request.netId}
+                              </TextComponent>
+                            </span>
                           </Link>
                           <div className={styles.friendActions}>
                             <Button
@@ -637,9 +648,17 @@ function Profile() {
                                 netId={request.netId}
                                 name={request.name}
                               />
-                              <TextComponent>
-                                {request.name || request.netId}
-                              </TextComponent>
+                              <span className={styles.friendIdentityText}>
+                                <TextComponent className={styles.friendName}>
+                                  {request.name || request.netId}
+                                </TextComponent>
+                                <TextComponent
+                                  type="secondary"
+                                  className={styles.friendNetId}
+                                >
+                                  {request.netId}
+                                </TextComponent>
+                              </span>
                             </Link>
                             <div className={styles.friendActions}>
                               <Button
