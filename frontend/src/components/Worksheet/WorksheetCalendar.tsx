@@ -20,6 +20,7 @@ import {
   ColorPickerModal,
   WorksheetMoveModal,
 } from './WorksheetItemActionsButton';
+import { useColorPickerPreview } from '../../slices/CalendarSlice';
 import { useStore } from '../../store';
 import {
   localizer,
@@ -177,8 +178,9 @@ function WorksheetCalendar({
   onEditCommitment,
 }: WorksheetCalendarProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  // Shows the color picker's unsaved changes
+  const { courses } = useColorPickerPreview();
   const {
-    courses,
     viewedSeason,
     setOpenColorPickerEvent,
     setOpenWorksheetMoveEvent,
@@ -191,7 +193,6 @@ function WorksheetCalendar({
     isMobile,
   } = useStore(
     useShallow((state) => ({
-      courses: state.courses,
       hoverCourse: state.hoverCourse,
       isMobile: state.isMobile,
       viewedSeason: state.viewedSeason,
