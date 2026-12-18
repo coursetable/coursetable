@@ -27,6 +27,7 @@ import {
   getCalendarEvents,
   getPersonalBlockEvents,
   hasPersonalBlockConflict,
+  isSeasonInSession,
   type WorksheetRBCEvent,
   type CourseRBCEvent,
   type WalkBefore,
@@ -454,7 +455,12 @@ function WorksheetCalendar({
         max={latest}
         localizer={localizer}
         toolbar={false}
-        showCurrentTimeIndicator
+        // The library has no prop to turn off the current time line
+        className={
+          isSeasonInSession(viewedSeason, new Date())
+            ? undefined
+            : 'hide-current-time'
+        }
         selected={selectedEvent}
         onSelectEvent={handleSelectEvent}
         components={calendarComponents}
