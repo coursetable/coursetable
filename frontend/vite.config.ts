@@ -170,6 +170,7 @@ export default defineConfig({
         org: 'coursetable',
         project: 'frontend',
         authToken: process.env.SENTRY_AUTH_TOKEN,
+        sourcemaps: { filesToDeleteAfterUpload: ['./build/**/*.map'] },
       }),
     VitePWA({
       registerType: 'autoUpdate',

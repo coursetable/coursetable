@@ -9,8 +9,6 @@ import {
 import clsx from 'clsx';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import 'leaflet/dist/images/marker-shadow.png';
 import {
   MapContainer,
@@ -23,37 +21,22 @@ import {
 import { useShallow } from 'zustand/react/shallow';
 
 import FriendsDropdown from './FriendsDropdown';
+import { getMarkerIcon } from './mapMarkerIcon';
 import SeasonDropdown from './SeasonDropdown';
 import WorksheetCalendarList from './WorksheetCalendarList';
+import { ColorPickerModal } from './WorksheetItemActionsButton';
 import WorksheetNumDropdown from './WorksheetNumberDropdown';
 import WorksheetStats from './WorksheetStats';
-import { CARTO_API_KEY } from '../../config';
-import buildingCoordinates from '../../data/buildingCoordinates';
-import type { WorksheetCourse } from '../../slices/WorksheetSlice';
 import { useStore } from '../../store';
+import {
+  basemapAttribution,
+  basemapUrl,
+  groupCoursesByBuilding,
+  type MarkerGroup,
+} from '../../utilities/map';
 import { SurfaceComponent } from '../Typography';
 
 import styles from './WorksheetMap.module.css';
-
-const basemapUrl = (theme: string | undefined) =>
-  `https://{s}.basemaps.cartocdn.com/${
-    theme === 'dark' ? 'dark_all' : 'light_all'
-  }/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`;
-
-type MarkerGroup = {
-  code: string;
-  name: string;
-  lat: number;
-  lng: number;
-  rooms: string[];
-  courses: WorksheetCourse[];
-};
-
-type MissingGroup = {
-  code: string;
-  name: string;
-  count: number;
-};
 
 const defaultCenter: [number, number] = [41.313389, -72.925];
 const HIGHLIGHT_DURATION_MS = 1800;
@@ -61,36 +44,6 @@ const PAN_BOUNDS_PAD = 0.35;
 const MAX_BOUNDS_VISCOSITY = 0.9;
 const ALLOW_ZOOM_OUT_STEPS = 1;
 const INITIAL_RELAX_MS = 1000;
-
-const markerIconCache = new Map<string, L.DivIcon>();
-function getMarkerIcon(variant: string) {
-  const markerImgClass = styles.markerImg ?? '';
-  const markerInnerClass = styles.markerInner ?? '';
-  if (!markerIconCache.has(variant)) {
-    const wrapperClass = clsx(
-      styles.markerIconWrapper,
-      variant.includes('selected') && styles.markerIconSelected,
-      variant.includes('hovered') && styles.markerIconHovered,
-    );
-    const html = `
-      <div class="${wrapperClass}">
-        <img class="${markerImgClass}" src="${markerIcon}" srcset="${markerIcon2x} 2x" alt="" />
-        <span class="${markerInnerClass}"></span>
-      </div>
-    `;
-    markerIconCache.set(
-      variant,
-      L.divIcon({
-        className: styles.markerIconContainer,
-        html,
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-      }),
-    );
-  }
-  return markerIconCache.get(variant)!;
-}
 
 function ResetViewControl({
   initialBoundsRef,
@@ -389,57 +342,6 @@ function MapClickReset({ onReset }: { readonly onReset: () => void }) {
   return null;
 }
 
-function useLocationGroups(courses: WorksheetCourse[]) {
-  return useMemo(() => {
-    const grouped = new Map<string, MarkerGroup>();
-    const missing = new Map<string, MissingGroup>();
-
-    for (const course of courses) {
-      if (course.hidden) continue;
-      for (const meeting of course.listing.course.course_meetings) {
-        const { location } = meeting;
-        if (!location) continue;
-        const buildingCode = location.building.code;
-        const buildingInfo = buildingCoordinates[buildingCode];
-        if (!buildingInfo) {
-          const friendlyName = buildingCode;
-          const existing = missing.get(buildingCode) ?? {
-            code: buildingCode,
-            name: friendlyName,
-            count: 0,
-          };
-          existing.count += 1;
-          missing.set(buildingCode, existing);
-          continue;
-        }
-
-        const group =
-          grouped.get(buildingCode) ??
-          ({
-            code: buildingCode,
-            name: buildingInfo.name ?? buildingCode,
-            lat: buildingInfo.lat,
-            lng: buildingInfo.lng,
-            rooms: [],
-            courses: [],
-          } as MarkerGroup);
-        if (meeting.location?.room) {
-          if (!group.rooms.includes(meeting.location.room))
-            group.rooms.push(meeting.location.room);
-        }
-        group.courses.push(course);
-        grouped.set(buildingCode, group);
-      }
-    }
-
-    const markers = [...grouped.values()].sort(
-      (a, b) => b.courses.length - a.courses.length,
-    );
-    const missingList = [...missing.values()].sort((a, b) => b.count - a.count);
-    return { markers, missing: missingList };
-  }, [courses]);
-}
-
 function MarkerPopup({ group }: { readonly group: MarkerGroup }) {
   return (
     <div className={styles.popupContent}>
@@ -465,16 +367,26 @@ function MarkerPopup({ group }: { readonly group: MarkerGroup }) {
 }
 
 function WorksheetMap() {
-  const { courses, hoverCourse, isMobile, isExoticWorksheet } = useStore(
+  const {
+    courses,
+    hoverCourse,
+    isMobile,
+    isExoticWorksheet,
+    setOpenColorPickerEvent,
+  } = useStore(
     useShallow((state) => ({
       courses: state.courses,
       hoverCourse: state.hoverCourse,
       isMobile: state.isMobile,
       isExoticWorksheet: state.worksheetMemo.getIsExoticWorksheet(state),
+      setOpenColorPickerEvent: state.setOpenColorPickerEvent,
     })),
   );
 
-  const { markers, missing } = useLocationGroups(courses);
+  const { markers, missing } = useMemo(
+    () => groupCoursesByBuilding(courses),
+    [courses],
+  );
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
   const highlightTimeout = useRef<number | null>(null);
   const [mapLoading, setMapLoading] = useState(true);
@@ -561,7 +473,6 @@ function WorksheetMap() {
     });
     return () => observer.disconnect();
   }, []);
-  const tileAttribution = '&copy; OpenStreetMap contributors &copy; CARTO';
 
   return (
     <div className={styles.container}>
@@ -595,7 +506,7 @@ function WorksheetMap() {
                 <TileLayer
                   key={tileUrl}
                   url={tileUrl}
-                  attribution={tileAttribution}
+                  attribution={basemapAttribution}
                   subdomains={['a', 'b', 'c', 'd']}
                   maxZoom={19}
                   eventHandlers={{
@@ -669,6 +580,7 @@ function WorksheetMap() {
           missingBuildingCodes={missingBuildingCodes}
         />
       </div>
+      <ColorPickerModal onClose={() => setOpenColorPickerEvent(null)} />
     </div>
   );
 }

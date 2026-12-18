@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { Nav, Navbar } from 'react-bootstrap';
 import PWAPrompt from 'react-ios-pwa-prompt';
+import AppsDropdown from './AppsDropdown';
 import DarkModeButton from './DarkModeButton';
 import Logo from './Logo';
 import MeDropdown from './MeDropdown';
@@ -89,6 +90,7 @@ export default function CourseTableNavbar() {
         <PWAPrompt
           isShown={showPWAPrompt}
           appIconPath="/icon200x200.png"
+          copyShareStep="Press the 'Share' button"
           onClose={() => setShowPWAPrompt(false)}
         />
         {/* Logo in top left and random underneath */}
@@ -104,10 +106,18 @@ export default function CourseTableNavbar() {
         {isWorksheetPage && <NavbarWorksheetSearch isMobile={isMobile} />}
 
         {/* Mobile nav toggle */}
-        <Navbar.Toggle
-          className={styles.navToggle}
-          aria-controls="basic-navbar-nav"
-        />
+        <div className={styles.mobileAccountControls}>
+          {isMobile && (
+            <>
+              <DarkModeButton className={styles.mobileDarkModeBtn} />
+              <AppsDropdown />
+            </>
+          )}
+          <Navbar.Toggle
+            className={styles.navToggle}
+            aria-controls="basic-navbar-nav"
+          />
+        </div>
 
         <NavbarRight wrap={!isMobile}>
           {/* On mobile, this will be a collapsed dropdown;
@@ -122,7 +132,9 @@ export default function CourseTableNavbar() {
               onClick={() => setNavExpanded(false)}
               className={styles.navbarLinks}
             >
-              <DarkModeButton className={styles.navbarDarkModeBtn} />
+              {!isMobile && (
+                <DarkModeButton className={styles.navbarDarkModeBtn} />
+              )}
               <NavbarLink to={createCatalogLink()}>Catalog</NavbarLink>
               <NavbarLink to="/worksheet">
                 <span data-tutorial="worksheet-1">Worksheet</span>
@@ -150,6 +162,9 @@ export default function CourseTableNavbar() {
                     Feedback
                   </a>
                   <NavbarLink to="/releases">Release notes</NavbarLink>
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/games">Games</NavbarLink>
+                  )}
                   {isIOSNotInstalled && (
                     <button
                       type="button"
@@ -158,6 +173,9 @@ export default function CourseTableNavbar() {
                     >
                       Install as app
                     </button>
+                  )}
+                  {authStatus === 'authenticated' && (
+                    <NavbarLink to="/profile">Profile</NavbarLink>
                   )}
                   <button
                     type="button"
@@ -174,7 +192,10 @@ export default function CourseTableNavbar() {
                   </button>
                 </>
               ) : (
-                <MeDropdown />
+                <div className={styles.accountControls}>
+                  <AppsDropdown />
+                  <MeDropdown />
+                </div>
               )}
             </Nav>
           </Navbar.Collapse>

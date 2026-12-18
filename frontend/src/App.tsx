@@ -21,6 +21,7 @@ import ProfModal from './components/ProfModal/ProfModal';
 import SeoMeta from './components/SeoMeta';
 import Spinner from './components/Spinner';
 import Tutorial from './components/Tutorial';
+import YaleMojiBanner from './components/YaleMojiBanner';
 
 // Popular pages are eagerly fetched
 import Search from './pages/Search';
@@ -42,6 +43,7 @@ const Challenge = suspended(() => import('./pages/Challenge'));
 const NeedsLogin = suspended(() => import('./pages/NeedsLogin'));
 const Graphiql = suspended(() => import('./pages/Graphiql'));
 const Join = suspended(() => import('./pages/Join'));
+const Games = suspended(() => import('./pages/Games'));
 const Profile = suspended(() => import('./pages/Profile'));
 const UserProfile = suspended(() => import('./pages/UserProfile'));
 const ReleaseNotes = suspended(() => import('./pages/releases/releases'));
@@ -155,6 +157,7 @@ function App() {
         // When removing a notice, just remove/comment the text content below.
         // Don't remove this wrapper.
         id={26}
+        fallback={<YaleMojiBanner />}
       >
         Read our <Link to="/releases/spring26">latest release notes</Link>.
       </Notice>
@@ -175,6 +178,7 @@ function App() {
           <Route path="/graphiql" element={<Graphiql />} />
           <Route path="/login" element={<Landing />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/games" element={<Games />} />
         </Route>
 
         {/* Challenge handles its own auth */}

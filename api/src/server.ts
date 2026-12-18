@@ -17,6 +17,7 @@ import canny from './canny/canny.routes.js';
 import catalog from './catalog/catalog.routes.js';
 import { fetchCatalog } from './catalog/catalog.utils.js';
 import challenge from './challenge/challenge.routes.js';
+import colorThemes from './colorThemes/colorThemes.routes.js';
 import {
   isDev,
   API_PORT,
@@ -32,6 +33,7 @@ import friends from './friends/friends.routes.js';
 import linkPreview from './link-preview/link-preview.routes.js';
 import morgan from './logging/morgan.js';
 import winston from './logging/winston.js';
+import notes from './notes/notes.routes.js';
 import profile from './profile/profile.routes.js';
 import savedSearches from './savedSearches/savedSearches.routes.js';
 import user from './user/user.routes.js';
@@ -147,6 +149,8 @@ user(app);
 profile(app);
 linkPreview(app);
 savedSearches(app);
+colorThemes(app);
+notes(app);
 
 app.get('/api/ping', (req, res) => {
   res.json('pong');

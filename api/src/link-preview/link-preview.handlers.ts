@@ -1,5 +1,6 @@
 import type express from 'express';
 import LZString from 'lz-string';
+import { renderCoursePreviewImage } from './link-preview.image.js';
 import { getSdk } from './link-preview.queries.js';
 import { getReleaseOgMetadata } from './releases-manifest.js';
 import { FRONTEND_ENDPOINT, graphqlClient } from '../config.js';
@@ -31,6 +32,8 @@ type PageModel = {
   title: string;
   description: string;
   image: string;
+  // Whether the image is a wide card rather than a small logo
+  largeImage?: boolean;
   canonicalUrl: string;
   jsonLd?: JsonLdObject;
 };
@@ -59,7 +62,7 @@ function jsonLdScript(data: JsonLdObject): string {
 }
 
 function renderTemplate(page: PageModel): string {
-  const { title, description, image, canonicalUrl, jsonLd } = page;
+  const { title, description, image, largeImage, canonicalUrl, jsonLd } = page;
   const ld = jsonLd ? jsonLdScript(jsonLd) : '';
   return `<!doctype html>
 <html lang="en">
@@ -75,7 +78,7 @@ function renderTemplate(page: PageModel): string {
 <meta property="og:image" content="${escapeHtml(image)}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="${largeImage ? 'summary_large_image' : 'summary'}" />
 <meta name="twitter:title" content="${escapeHtml(title)}" />
 <meta name="twitter:description" content="${escapeHtml(description)}" />
 <meta name="twitter:image" content="${escapeHtml(image)}" />
@@ -117,21 +120,26 @@ function normalizedCanonicalUrl(
   return `${SITE_ORIGIN}${pathname}`;
 }
 
+// The course-modal query looks like 202403-10471 (season code-CRN)
+async function fetchListing(query: unknown) {
+  if (!/^\d{6}-\d{5}$/u.test(String(query))) return null;
+  const [seasonCode, crn] = String(query).split('-');
+  if (!seasonCode || !crn) return null;
+  const data = await getSdk(graphqlClient).courseMetadata({
+    listingId:
+      (Number.parseInt(seasonCode, 10) - 200000) * 100000 +
+      Number.parseInt(crn, 10),
+  });
+  return data.listings_by_pk;
+}
+
 async function getCourseLinkPreviewPage(
   courseModalParam: string,
+  apiOrigin: string,
 ): Promise<PageModel | null> {
-  if (!/^\d{6}-\d{5}$/u.test(courseModalParam)) return null;
-  const [seasonCode, crn] = courseModalParam.split('-');
-  if (!seasonCode || !crn) return null;
-
   try {
-    const data = await getSdk(graphqlClient).courseMetadata({
-      listingId:
-        (Number.parseInt(seasonCode, 10) - 200000) * 100000 +
-        Number.parseInt(crn, 10),
-    });
-    if (!data.listings_by_pk) return null;
-    const listing = data.listings_by_pk;
+    const listing = await fetchListing(courseModalParam);
+    if (!listing) return null;
     const title = `${listing.course_code} ${listing.section.padStart(2, '0')} ${listing.course.title} | CourseTable`;
     const description = truncatedText(
       listing.course.description,
@@ -155,7 +163,8 @@ async function getCourseLinkPreviewPage(
     return {
       title,
       description,
-      image: defaultMetadata.image,
+      image: `${apiOrigin}/api/link-preview/image?course-modal=${encodeURIComponent(courseModalParam)}`,
+      largeImage: true,
       canonicalUrl,
       jsonLd,
     };
@@ -306,7 +315,11 @@ async function resolveLinkPreviewPage(
   if (firstQueryValue(urlQ))
     return await pageFromUrlQueryParam(firstQueryValue(urlQ));
   if (typeof courseQ === 'string') {
-    const parsed = await getCourseLinkPreviewPage(courseQ);
+    const parsed = await getCourseLinkPreviewPage(
+      courseQ,
+      // The image is served by this same API
+      `${req.protocol}://${req.get('host') ?? 'api.coursetable.com'}`,
+    );
     return (
       parsed ??
       defaultPageModel(
@@ -360,6 +373,57 @@ export async function generateLinkPreview(
   res
     .header('Content-Type', 'text/html; charset=utf-8')
     .send(renderTemplate(page));
+}
+
+// Rendered images by course-modal value. Bounded so it can't grow without
+// limit, expiring with the same lifetime as the Cache-Control header, and
+// storing the promise so concurrent requests for a course share one render.
+const IMAGE_CACHE_MAX_ENTRIES = 200;
+const IMAGE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const imageCache = new Map<
+  string,
+  { expiresAt: number; image: Promise<Buffer | null> }
+>();
+
+function getCoursePreviewImage(query: string): Promise<Buffer | null> {
+  const cached = imageCache.get(query);
+  if (cached && cached.expiresAt > Date.now()) return cached.image;
+  imageCache.delete(query);
+
+  const image = fetchListing(query).then((listing) =>
+    listing ? renderCoursePreviewImage(listing) : null,
+  );
+  imageCache.set(query, { expiresAt: Date.now() + IMAGE_CACHE_TTL_MS, image });
+  // Maps iterate in insertion order, so the first key is the oldest entry
+  if (imageCache.size > IMAGE_CACHE_MAX_ENTRIES)
+    imageCache.delete(imageCache.keys().next().value!);
+
+  // Only keep successful renders; unknown courses and failures are retried
+  const evict = () => {
+    if (imageCache.get(query)?.image === image) imageCache.delete(query);
+  };
+  image.then((png) => {
+    if (!png) evict();
+  }, evict);
+  return image;
+}
+
+export async function generateLinkPreviewImage(
+  req: express.Request,
+  res: express.Response,
+): Promise<void> {
+  const query = req.query['course-modal'];
+  const image =
+    typeof query === 'string' ? await getCoursePreviewImage(query) : null;
+  if (!image) {
+    res.status(404).send('Course not found');
+    return;
+  }
+  res
+    .header('Content-Type', 'image/png')
+    // Crawlers cache previews anyway, and course info rarely changes
+    .header('Cache-Control', 'public, max-age=86400')
+    .send(image);
 }
 
 function truncatedText(
