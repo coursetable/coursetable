@@ -57,6 +57,18 @@ function firstDaySince(reference: Date | SimpleDate, days: number[]) {
   return referenceDate;
 }
 
+/** Whether `date` is between the first and last day of classes of `season`. */
+export function isSeasonInSession(season: Season, date: Date) {
+  const calendar = academicCalendars[season];
+  if (!calendar) return false;
+  const [startYear, startMonth, startDay] = calendar.start;
+  const [endYear, endMonth, endDay] = calendar.end;
+  return (
+    date >= new Date(startYear, startMonth - 1, startDay) &&
+    date < new Date(endYear, endMonth - 1, endDay + 1)
+  );
+}
+
 const dayToCode: { [key: number]: string } = {
   0: 'SU',
   1: 'MO',
