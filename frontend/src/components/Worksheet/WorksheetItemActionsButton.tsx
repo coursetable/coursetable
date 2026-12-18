@@ -14,7 +14,13 @@ import {
 } from 'react-bootstrap';
 import { BsFillDice6Fill } from 'react-icons/bs';
 import { FaEllipsisH } from 'react-icons/fa';
-import { FaCheck, FaChevronLeft, FaPlus, FaRegCopy } from 'react-icons/fa6';
+import {
+  FaCheck,
+  FaChevronLeft,
+  FaChevronRight,
+  FaPlus,
+  FaRegCopy,
+} from 'react-icons/fa6';
 import { MdEdit, MdMoveToInbox } from 'react-icons/md';
 import chroma from 'chroma-js';
 import { Calendar } from 'react-big-calendar';
@@ -235,13 +241,17 @@ export function ColorPickerModal({
   };
 
   return (
-    <Modal show onHide={handleClose} centered dialogClassName={styles.dialog}>
-      <Modal.Header closeButton className={styles.modalHeader}>
-        <div className={styles.modalTop}>
-          <Modal.Title>
-            <div className={styles.modalTitle}>Change color</div>
-          </Modal.Title>
-        </div>
+    <Modal
+      show
+      onHide={handleClose}
+      centered
+      dialogClassName={clsx(
+        styles.dialog,
+        themePanelOpen && styles.themePanelShown,
+      )}
+    >
+      <Modal.Header closeButton>
+        <Modal.Title>Change color</Modal.Title>
       </Modal.Header>
       <Modal.Body className={styles.modalBody}>
         <Picker
@@ -556,7 +566,11 @@ function Picker({
             aria-expanded={themePanelOpen}
             aria-label={`Color theme: ${themeName}`}
           >
-            <FaChevronLeft className={styles.themeSelectorChevron} />
+            {themePanelOpen ? (
+              <FaChevronRight className={styles.themeSelectorChevron} />
+            ) : (
+              <FaChevronLeft className={styles.themeSelectorChevron} />
+            )}
             <span className={styles.themeSelectorName}>{themeName}</span>
           </button>
           <OverlayTrigger

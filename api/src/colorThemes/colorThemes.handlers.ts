@@ -105,20 +105,25 @@ export const createColorTheme = async (
     return;
   }
 
-  const [existing] = await db
-    .select({ total: count() })
-    .from(colorThemes)
-    .where(eq(colorThemes.netId, netId));
-  if (existing && existing.total >= MAX_THEMES_PER_USER) {
+  const { name, colors } = bodyParseRes.data;
+  const created = await db.transaction(async (tx) => {
+    // One create at a time per user, so parallel requests can't pass the limit
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${netId}))`);
+    const [existing] = await tx
+      .select({ total: count() })
+      .from(colorThemes)
+      .where(eq(colorThemes.netId, netId));
+    if (existing && existing.total >= MAX_THEMES_PER_USER) return undefined;
+    const [theme] = await tx
+      .insert(colorThemes)
+      .values({ netId, name, colors })
+      .returning(themeColumns);
+    return theme;
+  });
+  if (!created) {
     res.status(400).json({ error: 'TOO_MANY_THEMES' });
     return;
   }
-
-  const { name, colors } = bodyParseRes.data;
-  const [created] = await db
-    .insert(colorThemes)
-    .values({ netId, name, colors })
-    .returning(themeColumns);
   res.json(created);
 };
 

@@ -13,45 +13,35 @@
   overflow: visible;
 }
 
-.dialog :global(.modal-header) {
-  display: flex !important;
-  padding: 1rem 1rem 0 !important;
+/* Slides over so the picker and the theme panel are centered as a pair */
+.dialog:global(.modal-dialog) {
+  transition: transform 0.2s ease-out !important;
 }
 
-.dialog :global(.modal-dialog) {
-  transition: transform 0.1s ease-out !important;
-}
-
-.modalHeader {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.modalHeader :global(.btn-close) {
-  position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  color: var(--color-text-secondary);
-}
-
-/* Copied from CourseModal/Header/InfoRow.module.css */
-.modalTop {
-  width: calc(100% - 1rem);
+/* Both panels share this header, so their spacing matches */
+.dialog :global(.modal-header),
+.themePanelHeader {
   display: flex;
   align-items: center;
-  gap: 1em;
-  margin-top: 0.5rem;
-  margin-left: 0.5rem;
-
-  /* The course modal's tab row fills this gap above the divider */
+  justify-content: space-between;
   margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 550;
 }
 
-.modalTitle {
-  font-weight: 550;
-  line-height: 1.2 !important;
-  padding-right: 2.5rem;
+.dialog :global(.modal-header) {
+  margin: 0;
+  padding: 1rem 1rem 0;
+  border: none;
+}
+
+.dialog :global(.modal-title) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.dialog :global(.modal-body) {
+  padding-top: 0.75rem;
 }
 
 .pickerPanel {
@@ -200,14 +190,6 @@
   background-color: var(--color-surface);
   border-radius: 8px;
   box-shadow: 0 8px 24px var(--color-shadow);
-}
-
-.themePanelHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-  font-weight: 550;
 }
 
 /* Scrolls on its own so the header and footer stay in place */
@@ -386,6 +368,24 @@
 
 .textButton:hover {
   color: var(--color-text);
+}
+
+@keyframes theme-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .themePanel {
+    animation: theme-panel-in 0.2s ease-out;
+  }
+
+  /* Half of the theme panel's width plus its gap */
+  .dialog.themePanelShown:global(.modal-dialog) {
+    transform: translateX(166px) !important;
+  }
 }
 
 /* No room beside the modal, so cover it instead */
