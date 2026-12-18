@@ -31,3 +31,7 @@ This section outlines the process for retrieving a new season's course data. Fol
 ## Release notes (social / link preview)
 
 When you add a new release post, add an MDX page and route in `frontend/src/App.tsx`, then append an entry to `frontend/src/releases/releases-meta.json` (and run the frontend build so `/releases-meta.json` is published). The API fetches that file from `FRONTEND_ENDPOINT` for Open Graph metadata, and no API redeploy is required for copy or new paths once the JSON is live.
+
+## Search Aliases
+
+Search expands student shorthand such as `cs` to `cpsc`. When a subject code or common nickname changes, update `searchAliases` in `frontend/src/search/searchTextMatch.ts`.
