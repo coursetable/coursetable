@@ -49,7 +49,7 @@ export function CalendarEventLines({
         {title}
       </strong>
       {subtitle !== undefined && (
-        <div className={styles.eventLine}>
+        <div data-calendar-export-omit="" className={styles.eventLine}>
           <span className={styles.lastUpdatedText}>{subtitle}</span>
         </div>
       )}
@@ -363,6 +363,7 @@ export function CalendarEventBody({
         {lastMod && (
           <div
             data-event-line="true"
+            data-calendar-export-omit=""
             className={clsx(
               styles.eventLine,
               hideFromLineIndex !== null &&

@@ -23,6 +23,11 @@
   display: none;
 }
 
+/* The export has its own size, so show what was hidden to fit the screen */
+:global(.exporting-png) .eventLineHidden {
+  display: block;
+}
+
 .eventButtons {
   display: flex;
   gap: 2px;
