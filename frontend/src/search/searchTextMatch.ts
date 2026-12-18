@@ -105,7 +105,7 @@ function tokenMatchesListing(
     return Q_SUBSTR;
 
   // Fuzzy fallback
-  const maxDist = token.length <= 2 ? 0 : token.length <= 4 ? 1 : 2;
+  const maxDist = token.length < 5 ? 0 : token.length < 8 ? 1 : 2;
   if (maxDist > 0) {
     const subjectName = subjects[listing.subject];
     if (

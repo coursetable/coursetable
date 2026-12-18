@@ -498,6 +498,10 @@ export function SearchBootstrap({
       });
 
       const qualityMap = new Map<CatalogListing, number>();
+      const rankByMatch =
+        processedSearchTextParam.length > 0 &&
+        selectSortBy.value.value === defaultFilters.selectSortBy.value &&
+        sortOrder.value === defaultFilters.sortOrder;
       const filtered = listings.filter((listing: CatalogListing) => {
         // For empty bounds, don't apply filters at all to include no ratings
         if (overallBounds.isNonEmpty) {
@@ -707,10 +711,10 @@ export function SearchBootstrap({
         const quality = searchMatchQuality(listing, processedSearchTextParam, {
           searchDescription: searchDescription.value,
         });
-        if (quality > 0) qualityMap.set(listing, quality);
+        if (rankByMatch && quality > 0) qualityMap.set(listing, quality);
         return quality > 0;
       });
-      // Apply sorting order, with match quality as primary when searching.
+      // Apply sorting order, ranking by match quality under the default sort.
       setSearchData(
         sortCourses(
           filtered,

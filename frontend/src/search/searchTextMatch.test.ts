@@ -352,12 +352,10 @@ describe('matchesSearchText — typo tolerance', () => {
     expect(matchesSearchText(listing, ['alogirhtms'], defaultOpts)).toBe(false);
   });
 
-  it('transposition works for short tokens (length 3–4, maxDist 1)', () => {
-    const listing = makeListing({ title: 'The Art of Data' });
-    // "teh" → "the": one transposition, OSA distance 1
-    expect(matchesSearchText(listing, ['teh'], defaultOpts)).toBe(true);
-    // "daat" → "data": one transposition, OSA distance 1
-    expect(matchesSearchText(listing, ['daat'], defaultOpts)).toBe(true);
+  it('allows one typo in 5 to 7 letter tokens and none below', () => {
+    const listing = makeListing({ title: 'Music and Data' });
+    expect(matchesSearchText(listing, ['muisc'], defaultOpts)).toBe(true);
+    expect(matchesSearchText(listing, ['daat'], defaultOpts)).toBe(false);
   });
 });
 
