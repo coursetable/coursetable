@@ -20,12 +20,12 @@
 }
 
 .eventLineHidden {
-  display: none;
+  visibility: hidden;
 }
 
 /* The export has its own size, so show what was hidden to fit the screen */
 :global(.exporting-png) .eventLineHidden {
-  display: block;
+  visibility: visible;
 }
 
 .eventButtons {
@@ -36,12 +36,15 @@
   top: 0;
   right: 0;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.2s ease-in-out;
 }
 
+.eventButtons:focus-within,
 .eventButtons:hover,
 .event:hover ~ .eventButtons {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .worksheetHideButton {
@@ -77,6 +80,7 @@
 }
 
 .locationText {
+  font-size: 0.875em;
   font-weight: 400;
 }
 

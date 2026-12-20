@@ -82,7 +82,7 @@
 }
 
 /* html2canvas cuts off letters like "y" if the line is as tall as the font */
-.exporting-png [data-event-line] span {
+.exporting-png [data-event-line] {
   line-height: 1.4 !important;
 }
 
@@ -103,6 +103,14 @@
 .rbc-event:hover {
   box-shadow: inset 0 0 0 1000px rgb(0 0 0 / 15%);
   z-index: 2;
+}
+
+.worksheet-calendar .rbc-day-slot .rbc-event {
+  flex-wrap: nowrap;
+}
+
+.worksheet-calendar .rbc-day-slot .rbc-event-content {
+  min-height: 0;
 }
 
 .rbc-event-label {
