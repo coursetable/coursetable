@@ -2,7 +2,7 @@ import { DateLocalizer, type DateLocalizerSpec } from 'react-big-calendar';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 import { weekdays } from './constants';
-import { toRangeTime, toSeasonString } from './course';
+import { toSeasonString } from './course';
 import type { PersonalBlock } from './personalBlock';
 import {
   academicCalendars,
@@ -211,6 +211,12 @@ export type CourseRBCEvent = {
   walkBefore?: WalkBefore;
 };
 
+export function courseMeetingKey(event: CourseRBCEvent) {
+  return `${event.listing.crn}-${event.start.getTime()}-${event.end.getTime()}`;
+}
+
+export const PERSONAL_COMMITMENT_COLOR = '#687787';
+
 export type PersonalBlockRBCEvent = {
   kind: 'personal';
   title: string;
@@ -220,21 +226,6 @@ export type PersonalBlockRBCEvent = {
 };
 
 export type WorksheetRBCEvent = CourseRBCEvent | PersonalBlockRBCEvent;
-
-export function hasPersonalBlockConflict(
-  blocks: PersonalBlock[] = [],
-  event: Pick<CourseRBCEvent, 'start' | 'end'>,
-): boolean {
-  const toRange = (date: Date) => date.getHours() * 12 + date.getMinutes() / 5;
-  const start = toRange(event.start);
-  const end = toRange(event.end);
-  return blocks.some(
-    (block) =>
-      block.days.includes(event.start.getDay()) &&
-      toRangeTime(block.start) <= end &&
-      start <= toRangeTime(block.end),
-  );
-}
 
 export function getPersonalBlockEvents(
   blocks: PersonalBlock[],
@@ -378,6 +369,12 @@ function formatTime(a: Date) {
   return `${((hours - 1) % 12) + 1}${
     minutes ? `:${minutes.toString().padStart(2, '0')}` : ''
   }${hours < 12 ? 'a' : 'p'}m`;
+}
+
+export function formatCalendarEventTooltip(
+  event: Pick<WorksheetRBCEvent, 'start' | 'end' | 'title'>,
+) {
+  return `${formatTime(event.start)} – ${formatTime(event.end)}: ${event.title}`;
 }
 
 export const localizer = new DateLocalizer({

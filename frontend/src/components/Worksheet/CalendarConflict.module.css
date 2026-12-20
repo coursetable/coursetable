@@ -1,0 +1,217 @@
+/* The individual rows carry the colors, leaving the rest of the slot clear. */
+:global(.rbc-day-slot) .conflictEvent {
+  --conflict-accent: #a65009;
+  --conflict-button-bg: #fff0dc;
+  --conflict-button-hover-bg: #ffddb0;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+:global([data-theme='dark'] .rbc-day-slot) .conflictEvent {
+  --conflict-accent: #ffad66;
+  --conflict-button-bg: #432d1e;
+  --conflict-button-hover-bg: #603c24;
+}
+
+:global(.rbc-day-slot) .conflictEvent:hover {
+  box-shadow: none;
+}
+
+.stack {
+  --conflict-button-width: min(45%, clamp(24px, 15%, 28px));
+
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: var(--conflict-button-width) minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  column-gap: 2px;
+  overflow: hidden;
+}
+
+.stackRow {
+  grid-column: 2;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  gap: 2px;
+  padding-bottom: 1px;
+}
+
+.courseRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 3px;
+  border: 0;
+  border-inline-start: 2px solid;
+  border-radius: 3px;
+  background-color: var(--conflict-row-background);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.courseRow:hover {
+  filter: brightness(0.9);
+}
+
+.courseRow[data-muted] {
+  opacity: 0.4;
+}
+
+:global([data-worksheet-png]) .courseRow {
+  background-color: var(--conflict-row-png-background);
+  color: var(--color-text-dark);
+  opacity: 1;
+}
+
+.conflictDetails,
+.more {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 3px;
+  padding: 0 2px;
+  color: var(--conflict-accent);
+  background: var(--color-surface);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.conflictDetails {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--conflict-button-width);
+  block-size: min(100%, 28px);
+  padding: 0;
+  border-radius: 5px;
+  background: var(--conflict-button-bg);
+  font-size: 14px;
+}
+
+.conflictDetails:hover,
+.conflictDetails:focus-visible {
+  background: var(--conflict-button-hover-bg);
+}
+
+.conflictDetails svg {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conflictDetails {
+    transition: background-color 150ms ease;
+  }
+
+  .conflictDetails svg {
+    transition: transform 150ms ease;
+  }
+
+  .conflictDetails:hover svg {
+    transform: scale(1.15);
+  }
+}
+
+.courseRow:focus-visible,
+.conflictDetails:focus-visible,
+.more:focus-visible {
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.chevron {
+  flex-shrink: 0;
+}
+
+.windows,
+.meetings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.windows {
+  display: grid;
+  gap: 4px;
+  padding: 0 0 12px;
+}
+
+.windows li {
+  display: grid;
+  font-size: 14px;
+}
+
+.meetings li {
+  border-top: 1px solid var(--color-border);
+}
+
+.meeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 6px;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: start;
+}
+
+.meeting:hover,
+.meeting:focus-visible {
+  background: var(--color-surface-hover);
+}
+
+.meetingText {
+  min-width: 0;
+  display: grid;
+}
+
+.meetingTime {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.meetingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.meetingActions .meetingAction {
+  padding: 2px 8px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.meetingActions .meetingAction:is(:hover, :active, :focus-visible) {
+  border-color: var(--color-text-tertiary);
+  background-color: var(--color-surface-active);
+  color: var(--color-text);
+}
+
+.meetingActions .meetingAction:focus-visible {
+  outline: 2px solid var(--color-text-secondary);
+  outline-offset: 1px;
+  box-shadow: none;
+}

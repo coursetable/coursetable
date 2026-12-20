@@ -1,16 +1,22 @@
 import {
+  cloneElement,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ReactElement,
   type SyntheticEvent,
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BsExclamationTriangleFill } from 'react-icons/bs';
 import { Calendar } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { useShallow } from 'zustand/react/shallow';
+import {
+  CalendarConflictCard,
+  CalendarConflictPicker,
+  calendarConflictEventClassName,
+} from './CalendarConflict';
 import CalendarEvent, {
   CalendarEventLines,
   type WalkModalInteraction,
@@ -23,13 +29,20 @@ import {
 import { useStore } from '../../store';
 import {
   localizer,
+  courseMeetingKey,
+  formatCalendarEventTooltip,
+  PERSONAL_COMMITMENT_COLOR,
   getCalendarEvents,
   getPersonalBlockEvents,
-  hasPersonalBlockConflict,
   type WorksheetRBCEvent,
   type CourseRBCEvent,
   type WalkBefore,
 } from '../../utilities/calendar';
+import {
+  getCalendarDisplayEvents,
+  groupOverlappingMeetings,
+  type CalendarDisplayEvent,
+} from '../../utilities/calendarConflicts';
 import type { PersonalBlock } from '../../utilities/personalBlock';
 import {
   getBuildingCodeFromLocation,
@@ -53,12 +66,6 @@ type WalkPair = {
   toCode: string;
   previousEvent: CourseRBCEvent;
   nextEvent: CourseRBCEvent;
-};
-
-type EventCluster = {
-  start: Date;
-  end: Date;
-  events: CourseRBCEvent[];
 };
 
 function findFarthestWalkPair(
@@ -92,10 +99,6 @@ function findFarthestWalkPair(
   return best;
 }
 
-function eventKey(event: CourseRBCEvent) {
-  return `${event.listing.crn}-${event.start.getTime()}-${event.end.getTime()}`;
-}
-
 function buildWalkBeforeMap(events: CourseRBCEvent[]): Map<string, WalkBefore> {
   const byDay = new Map<number, CourseRBCEvent[]>();
   for (const event of events) {
@@ -107,32 +110,7 @@ function buildWalkBeforeMap(events: CourseRBCEvent[]): Map<string, WalkBefore> {
 
   const walkBeforeMap = new Map<string, WalkBefore>();
   for (const dayEvents of byDay.values()) {
-    const sorted = [...dayEvents].sort(
-      (a, b) =>
-        a.start.getTime() - b.start.getTime() ||
-        a.end.getTime() - b.end.getTime(),
-    );
-
-    const clusters: EventCluster[] = [];
-    let current: EventCluster | null = null;
-
-    for (const event of sorted) {
-      if (!current) {
-        current = { start: event.start, end: event.end, events: [event] };
-        continue;
-      }
-
-      if (event.start < current.end) {
-        current.events.push(event);
-        if (event.end > current.end) current.end = event.end;
-        continue;
-      }
-
-      clusters.push(current);
-      current = { start: event.start, end: event.end, events: [event] };
-    }
-
-    if (current) clusters.push(current);
+    const clusters = groupOverlappingMeetings(dayEvents);
 
     for (let i = 0; i < clusters.length - 1; i += 1) {
       const previous = clusters[i]!;
@@ -141,10 +119,10 @@ function buildWalkBeforeMap(events: CourseRBCEvent[]): Map<string, WalkBefore> {
         (next.start.getTime() - previous.end.getTime()) / 60000;
       if (gapMinutes < 0 || gapMinutes > MAX_WALK_GAP_MINUTES) continue;
 
-      const farthest = findFarthestWalkPair(previous.events, next.events);
+      const farthest = findFarthestWalkPair(previous.meetings, next.meetings);
       if (!farthest) continue;
 
-      walkBeforeMap.set(eventKey(farthest.nextEvent), {
+      walkBeforeMap.set(courseMeetingKey(farthest.nextEvent), {
         minutes: farthest.minutes,
         gapMinutes: farthest.gapMinutes,
         fromCode: farthest.fromCode,
@@ -170,6 +148,29 @@ function buildWalkBeforeMap(events: CourseRBCEvent[]): Map<string, WalkBefore> {
   }
 
   return walkBeforeMap;
+}
+
+function WorksheetCalendarEventWrapper({
+  event,
+  children,
+}: {
+  readonly event: CalendarDisplayEvent;
+  readonly children?: ReactElement<{
+    role?: string;
+    tabIndex?: number;
+    title?: string;
+  }>;
+}) {
+  if (!children) return children;
+  if (event.kind === 'conflict') {
+    // The stack has its own row buttons, so its calendar wrapper is a group.
+    return cloneElement(children, {
+      role: 'group',
+      tabIndex: undefined,
+      title: undefined,
+    });
+  }
+  return cloneElement(children, { title: formatCalendarEventTooltip(event) });
 }
 
 function WorksheetCalendar({
@@ -210,21 +211,26 @@ function WorksheetCalendar({
     })),
   );
   const eventStyleGetter = useEventStyle();
+  // Only a hidden-course hover adds an event to the calendar.
+  const previewCrn =
+    !isMobile &&
+    courses.some((course) => course.hidden && course.crn === hoverCourse)
+      ? hoverCourse
+      : null;
   const allEvents = useMemo((): WorksheetRBCEvent[] => {
-    // Hovering a hidden course in the list previews it on the calendar
-    const previewCrn = isMobile ? null : hoverCourse;
-    const calendarCourses = previewCrn
-      ? courses.map((course) =>
-          course.hidden && course.crn === previewCrn
-            ? { ...course, hidden: false }
-            : course,
-        )
-      : courses;
+    const calendarCourses =
+      previewCrn !== null
+        ? courses.map((course) =>
+            course.hidden && course.crn === previewCrn
+              ? { ...course, hidden: false }
+              : course,
+          )
+        : courses;
     return [
       ...getCalendarEvents('rbc', calendarCourses, viewedSeason),
       ...getPersonalBlockEvents(personalBlocks ?? []),
     ];
-  }, [courses, viewedSeason, personalBlocks, hoverCourse, isMobile]);
+  }, [courses, viewedSeason, personalBlocks, previewCrn]);
   const { earliest, latest, parsedEvents } = useMemo(() => {
     if (isCalendarViewLocked) {
       const filteredEvents = allEvents.filter((event) => {
@@ -273,12 +279,18 @@ function WorksheetCalendar({
   const [selectedEvent, setSelectedEvent] = useState<CourseRBCEvent | null>(
     null,
   );
+  const [selectedConflictId, setSelectedConflictId] = useState<string | null>(
+    null,
+  );
   useEffect(() => {
     let cancelled = false;
     const timeout = window.setTimeout(() => {
       const computed = buildWalkBeforeMap(
         parsedEvents.filter(
-          (event): event is CourseRBCEvent => event.kind === 'course',
+          (event): event is CourseRBCEvent =>
+            event.kind === 'course' &&
+            event.listing.crn !== previewCrn &&
+            event.end > event.start,
         ),
       );
       if (!cancelled) setWalkBeforeByKey(computed);
@@ -287,16 +299,26 @@ function WorksheetCalendar({
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [parsedEvents]);
+  }, [parsedEvents, previewCrn]);
 
-  const displayEvents = useMemo(() => {
+  const meetingsWithWalks = useMemo(() => {
     if (!showWalkingTimes || walkBeforeByKey.size === 0) return parsedEvents;
     return parsedEvents.map((event) => {
       if (event.kind === 'personal') return event;
-      const walkBefore = walkBeforeByKey.get(eventKey(event));
+      const walkBefore = walkBeforeByKey.get(courseMeetingKey(event));
       return walkBefore ? { ...event, walkBefore } : event;
     });
   }, [parsedEvents, showWalkingTimes, walkBeforeByKey]);
+  const displayEvents = useMemo(
+    () => getCalendarDisplayEvents(meetingsWithWalks, previewCrn),
+    [meetingsWithWalks, previewCrn],
+  );
+  const selectedConflict = displayEvents.find(
+    (event) => event.kind === 'conflict' && event.id === selectedConflictId,
+  );
+  useEffect(() => {
+    if (selectedConflictId && !selectedConflict) setSelectedConflictId(null);
+  }, [selectedConflict, selectedConflictId]);
   const suppressSelectEventUntilRef = useRef(0);
   const walkModalOpenRef = useRef(false);
   const skipNextSelectEventRef = useRef(false);
@@ -327,71 +349,88 @@ function WorksheetCalendar({
     },
     [armSelectSuppression],
   );
+  const openMeeting = useCallback(
+    (event: WorksheetRBCEvent) => {
+      if (event.kind === 'personal') {
+        onEditCommitment?.(event.block);
+        return;
+      }
+      setSelectedEvent(event);
+      setSearchParams((prev) => {
+        prev.set(
+          'course-modal',
+          `${event.listing.course.season_code}-${event.listing.crn}`,
+        );
+        return prev;
+      });
+    },
+    [setSearchParams, onEditCommitment],
+  );
   const calendarComponents = useMemo(
     () => ({
-      event: ({ event }: { readonly event: WorksheetRBCEvent }) => (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            height: '100%',
-          }}
-          // Highlight the matching worksheet list item
-          onMouseEnter={
-            event.kind === 'course' && !isMobile
-              ? () => setCalendarHoverCourse(event.listing.crn)
-              : undefined
-          }
-          onMouseLeave={
-            event.kind === 'course' && !isMobile
-              ? () => setCalendarHoverCourse(null)
-              : undefined
-          }
-        >
-          {event.kind === 'personal' ? (
-            <CalendarEventLines
-              title={event.title}
-              subtitle={
-                event.block.updatedAt === undefined
-                  ? undefined
-                  : `Last updated: ${new Date(event.block.updatedAt).toLocaleDateString()}`
-              }
-            />
-          ) : (
-            <>
-              {hasPersonalBlockConflict(personalBlocks, event) && (
-                <span title="Conflicts with a personal commitment">
-                  <BsExclamationTriangleFill aria-hidden="true" /> Personal
-                  conflict
-                </span>
-              )}
+      eventWrapper: WorksheetCalendarEventWrapper,
+      event: ({ event }: { readonly event: CalendarDisplayEvent }) =>
+        event.kind === 'conflict' ? (
+          <CalendarConflictCard
+            conflict={event}
+            onPick={openMeeting}
+            onOpenDetails={() => setSelectedConflictId(event.id)}
+            onHoverCourse={isMobile ? undefined : setCalendarHoverCourse}
+          />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              height: '100%',
+            }}
+            // Highlight the matching worksheet list item
+            onMouseEnter={
+              event.kind === 'course' && !isMobile
+                ? () => setCalendarHoverCourse(event.listing.crn)
+                : undefined
+            }
+            onMouseLeave={
+              event.kind === 'course' && !isMobile
+                ? () => setCalendarHoverCourse(null)
+                : undefined
+            }
+          >
+            {event.kind === 'personal' ? (
+              <CalendarEventLines
+                title={event.title}
+                subtitle={
+                  event.block.updatedAt === undefined
+                    ? undefined
+                    : `Last updated: ${new Date(event.block.updatedAt).toLocaleDateString()}`
+                }
+              />
+            ) : (
               <CalendarEvent
                 event={event}
                 onWalkModalInteraction={suppressCalendarEventSelection}
               />
-            </>
-          )}
-        </div>
-      ),
+            )}
+          </div>
+        ),
     }),
     [
       suppressCalendarEventSelection,
-      personalBlocks,
+      openMeeting,
       isMobile,
       setCalendarHoverCourse,
     ],
   );
   useEffect(() => {
     if (!selectedEvent) return;
-    const hasSelectedEvent = displayEvents.some(
+    const selectedMeetingKey = courseMeetingKey(selectedEvent);
+    const hasSelectedEvent = meetingsWithWalks.some(
       (event) =>
         event.kind === 'course' &&
-        event.listing.crn === selectedEvent.listing.crn &&
-        event.start.getTime() === selectedEvent.start.getTime() &&
-        event.end.getTime() === selectedEvent.end.getTime(),
+        courseMeetingKey(event) === selectedMeetingKey,
     );
     if (!hasSelectedEvent) setSelectedEvent(null);
-  }, [displayEvents, selectedEvent]);
+  }, [meetingsWithWalks, selectedEvent]);
   useEffect(() => {
     if (!searchParams.has('course-modal')) setSelectedEvent(null);
   }, [searchParams]);
@@ -404,9 +443,10 @@ function WorksheetCalendar({
     [],
   );
   const handleSelectEvent = useCallback(
-    (event: WorksheetRBCEvent, clickEvent: SyntheticEvent<HTMLElement>) => {
+    (event: CalendarDisplayEvent, clickEvent: SyntheticEvent<HTMLElement>) => {
+      if (event.kind === 'conflict') return;
       if (event.kind === 'personal') {
-        onEditCommitment?.(event.block);
+        openMeeting(event);
         return;
       }
       if (walkModalOpenRef.current) return;
@@ -431,20 +471,14 @@ function WorksheetCalendar({
         setSelectedEvent(null);
         return;
       }
-      setSelectedEvent(event);
-      setSearchParams((prev) => {
-        prev.set(
-          'course-modal',
-          `${event.listing.course.season_code}-${event.listing.crn}`,
-        );
-        return prev;
-      });
+      openMeeting(event);
     },
-    [setSearchParams, onEditCommitment],
+    [openMeeting],
   );
   return (
     <>
       <Calendar
+        className="worksheet-calendar"
         // Show Mon-Fri
         defaultView="work_week"
         views={['work_week']}
@@ -454,22 +488,47 @@ function WorksheetCalendar({
         localizer={localizer}
         toolbar={false}
         showCurrentTimeIndicator
+        dayLayoutAlgorithm="no-overlap"
         selected={selectedEvent}
         onSelectEvent={handleSelectEvent}
+        onKeyPressEvent={(event, keyboardEvent) => {
+          const { nativeEvent } = keyboardEvent;
+          if (
+            keyboardEvent.target === keyboardEvent.currentTarget &&
+            nativeEvent instanceof KeyboardEvent &&
+            (nativeEvent.key === 'Enter' || nativeEvent.key === ' ')
+          ) {
+            keyboardEvent.preventDefault();
+            handleSelectEvent(event, keyboardEvent);
+          }
+        }}
         components={calendarComponents}
-        eventPropGetter={(event) =>
-          event.kind === 'course'
-            ? eventStyleGetter(event)
-            : {
-                style: {
-                  backgroundColor: '#687787',
-                  color: 'white',
-                  border: '2px dashed white',
-                },
-              }
-        }
+        eventPropGetter={(event) => {
+          if (event.kind === 'course') return eventStyleGetter(event);
+          if (event.kind === 'conflict')
+            return { className: calendarConflictEventClassName };
+
+          return {
+            style: {
+              backgroundColor: PERSONAL_COMMITMENT_COLOR,
+              color: 'white',
+              border: '2px dashed white',
+            },
+          };
+        }}
         tooltipAccessor={undefined}
       />
+      {selectedConflict?.kind === 'conflict' && (
+        <CalendarConflictPicker
+          key={selectedConflict.id}
+          conflict={selectedConflict}
+          onHide={() => setSelectedConflictId(null)}
+          onPick={(event) => {
+            setSelectedConflictId(null);
+            openMeeting(event);
+          }}
+        />
+      )}
       <ColorPickerModal onClose={() => setOpenColorPickerEvent(null)} />
       <WorksheetMoveModal onClose={() => setOpenWorksheetMoveEvent(null)} />
     </>

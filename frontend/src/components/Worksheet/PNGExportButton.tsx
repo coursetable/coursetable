@@ -104,6 +104,9 @@ export default function PNGExportButton() {
         scale: CANVAS_SCALE,
         logging: false,
         useCORS: true,
+        onclone(_document, clonedCalendar) {
+          clonedCalendar.dataset.worksheetPng = '';
+        },
       });
 
       // HTML2Canvas result can't be drawn on directly

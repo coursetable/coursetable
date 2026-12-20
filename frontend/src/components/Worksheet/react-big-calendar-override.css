@@ -88,6 +88,14 @@
   z-index: 2;
 }
 
+.worksheet-calendar .rbc-day-slot .rbc-event {
+  flex-wrap: nowrap;
+}
+
+.worksheet-calendar .rbc-day-slot .rbc-event-content {
+  min-height: 0;
+}
+
 .rbc-event-label {
   display: none !important;
 }

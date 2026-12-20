@@ -57,6 +57,104 @@ export function CalendarEventLines({
   );
 }
 
+export function CalendarCourseText({
+  event,
+  wrapMobileCode = true,
+}: {
+  readonly event: CourseRBCEvent;
+  readonly wrapMobileCode?: boolean;
+}) {
+  const eventContentRef = useRef<HTMLSpanElement>(null);
+  const [visibleLineCount, setVisibleLineCount] = useState(1);
+  const isMobile = useStore((state) => state.isMobile);
+  const splitCode = wrapMobileCode && isMobile;
+  const lastMod = event.listing.course.last_updated as string | undefined;
+  const titleWords = event.title.split(' ');
+  const formattedTitle = splitCode
+    ? titleWords.map((word, index) => (
+        <React.Fragment key={index}>
+          {word}
+          {index < titleWords.length - 1 && <br />}
+        </React.Fragment>
+      ))
+    : event.title;
+
+  useLayoutEffect(() => {
+    const contentNode = eventContentRef.current;
+    if (!contentNode) return undefined;
+    const lineElements = Array.from(contentNode.children);
+
+    const measure = () => {
+      const { height } = contentNode.getBoundingClientRect();
+      let usedHeight = 0;
+      let count = 0;
+
+      // Lines hidden for lack of height keep their dimensions.
+      for (const line of lineElements) {
+        usedHeight += line.getBoundingClientRect().height;
+        if (usedHeight > height + 0.5) break;
+        count += 1;
+      }
+      setVisibleLineCount(Math.max(1, count));
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(contentNode);
+    for (const line of lineElements) observer.observe(line);
+    return () => observer.disconnect();
+  }, [event.title, event.description, event.location, lastMod, splitCode]);
+
+  const lines = [
+    {
+      name: 'code',
+      className: styles.courseCodeText,
+      content: (
+        <strong>
+          {formattedTitle}
+          {formatSectionSuffix(event.listing.course)}
+        </strong>
+      ),
+    },
+    {
+      name: 'name',
+      className: styles.courseNameText,
+      content: event.description,
+    },
+    {
+      name: 'location',
+      className: styles.locationText,
+      content: event.location,
+    },
+    {
+      name: 'last-updated',
+      className: styles.lastUpdatedText,
+      content:
+        lastMod && `Last updated: ${new Date(lastMod).toLocaleDateString()}`,
+    },
+  ];
+
+  return (
+    <span ref={eventContentRef} className={styles.eventContent}>
+      {lines
+        .filter(({ content }) => content)
+        .map(({ name, className, content }, index) => (
+          <span
+            key={name}
+            className={clsx(
+              styles.eventLine,
+              className,
+              index >= visibleLineCount && styles.eventLineHidden,
+            )}
+          >
+            {content}
+          </span>
+        ))}
+    </span>
+  );
+}
+
 export function CalendarEventBody({
   event,
   onWalkModalInteraction,
@@ -71,32 +169,15 @@ export function CalendarEventBody({
   const walkColor = walkBaseColor.css();
   const connectorOffset = 4;
   const eventRef = useRef<HTMLDivElement | null>(null);
-  const eventContentRef = useRef<HTMLDivElement | null>(null);
   const walkBadgeRef = useRef<HTMLButtonElement | null>(null);
   const [connectorHeight, setConnectorHeight] = useState<number | null>(null);
   const [walkBadgeTop, setWalkBadgeTop] = useState(0);
   const [isWalkModalOpen, setIsWalkModalOpen] = useState(false);
-  const [hideFromLineIndex, setHideFromLineIndex] = useState<number | null>(
-    null,
-  );
-
   const isMobile = useStore((state) => state.isMobile);
   const hoverCourse = useStore((state) => state.hoverCourse);
   const isCalendarViewLocked = useStore((state) => state.isCalendarViewLocked);
   const calendarLockStart = useStore((state) => state.calendarLockStart);
   const calendarLockEnd = useStore((state) => state.calendarLockEnd);
-
-  // This splits the title into separate lines for mobile!
-  const formattedTitle = isMobile
-    ? event.title.split(' ').map((word, index) => (
-        <React.Fragment key={index}>
-          {word}
-          {index < event.title.split(' ').length - 1 && <br />}
-        </React.Fragment>
-      ))
-    : event.title;
-
-  const lastMod = event.listing.course.last_updated as string | undefined;
 
   useLayoutEffect(() => {
     if (!walkBefore) {
@@ -117,7 +198,7 @@ export function CalendarEventBody({
       const daySlotNode = node.closest('.rbc-day-slot');
       const eventHeightPercent =
         eventNode instanceof HTMLElement
-          ? Number.parseFloat(eventNode.style.height)
+          ? Number.parseFloat(eventNode.style.height.replace(/^calc\(/u, ''))
           : Number.NaN;
       const eventTopPercent =
         eventNode instanceof HTMLElement
@@ -211,84 +292,6 @@ export function CalendarEventBody({
     }
   }, [walkBefore, isWalkModalOpen, onWalkModalInteraction]);
 
-  useLayoutEffect(() => {
-    const contentNode = eventContentRef.current;
-    if (!contentNode) return undefined;
-
-    let frame = 0;
-    const measureLineHeight = (lineNode: HTMLElement) => {
-      const clone = lineNode.cloneNode(true) as HTMLElement;
-      if (styles.eventLineHidden)
-        clone.classList.remove(styles.eventLineHidden);
-      clone.style.position = 'absolute';
-      clone.style.visibility = 'hidden';
-      clone.style.pointerEvents = 'none';
-      clone.style.left = '0';
-      clone.style.top = '0';
-      clone.style.width = `${contentNode.clientWidth}px`;
-      clone.style.height = 'auto';
-      clone.style.maxHeight = 'none';
-      clone.style.overflow = 'visible';
-      contentNode.appendChild(clone);
-      const isHiddenByStyles =
-        window.getComputedStyle(clone).display === 'none';
-      const { height } = clone.getBoundingClientRect();
-      clone.remove();
-      if (isHiddenByStyles) return null;
-      return Number.isFinite(height) && height > 0 ? height : null;
-    };
-
-    const updateVisibleLines = () => {
-      const eventLineNodes = Array.from(
-        contentNode.querySelectorAll<HTMLElement>('[data-event-line="true"]'),
-      );
-      if (eventLineNodes.length === 0) return;
-      const [codeLineNode] = eventLineNodes;
-      if (!codeLineNode) return;
-      const availableHeight = contentNode.clientHeight;
-      const codeHeight = measureLineHeight(codeLineNode) ?? 0;
-      let usedHeight = codeHeight;
-      let nextHideFromLine: number | null = null;
-
-      for (const [index, lineNode] of eventLineNodes.entries()) {
-        if (index === 0) continue;
-        const lineHeight = measureLineHeight(lineNode);
-        if (lineHeight === null) continue;
-        if (usedHeight + lineHeight <= availableHeight + 0.5) {
-          usedHeight += lineHeight;
-          continue;
-        }
-        nextHideFromLine = index;
-        break;
-      }
-      setHideFromLineIndex((prev) =>
-        prev === nextHideFromLine ? prev : nextHideFromLine,
-      );
-    };
-
-    const scheduleUpdate = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(updateVisibleLines);
-    };
-
-    scheduleUpdate();
-
-    if (typeof ResizeObserver === 'undefined')
-      return () => window.cancelAnimationFrame(frame);
-
-    const observer = new ResizeObserver(() => scheduleUpdate());
-    observer.observe(contentNode);
-    const lineNodes = contentNode.querySelectorAll<HTMLElement>(
-      '[data-event-line="true"]',
-    );
-    for (const lineNode of lineNodes) observer.observe(lineNode);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, [formattedTitle, event.description, event.location, lastMod, isMobile]);
-
   return (
     <div
       ref={eventRef}
@@ -329,53 +332,7 @@ export function CalendarEventBody({
           />
         </>
       )}
-      <div ref={eventContentRef} className={styles.eventContent}>
-        <strong
-          data-event-line="true"
-          className={clsx(styles.eventLine, styles.courseCodeText)}
-        >
-          {formattedTitle}
-          {formatSectionSuffix(event.listing.course)}
-        </strong>
-        <div
-          data-event-line="true"
-          className={clsx(
-            styles.eventLine,
-            hideFromLineIndex !== null &&
-              hideFromLineIndex <= 1 &&
-              styles.eventLineHidden,
-          )}
-        >
-          <span className={styles.courseNameText}>{event.description}</span>
-        </div>
-        <small
-          data-event-line="true"
-          className={clsx(
-            styles.eventLine,
-            styles.locationText,
-            hideFromLineIndex !== null &&
-              hideFromLineIndex <= 2 &&
-              styles.eventLineHidden,
-          )}
-        >
-          {event.location}
-        </small>
-        {lastMod && (
-          <div
-            data-event-line="true"
-            className={clsx(
-              styles.eventLine,
-              hideFromLineIndex !== null &&
-                hideFromLineIndex <= 3 &&
-                styles.eventLineHidden,
-            )}
-          >
-            <span className={styles.lastUpdatedText}>
-              Last updated: {new Date(lastMod).toLocaleDateString()}
-            </span>
-          </div>
-        )}
-      </div>
+      <CalendarCourseText event={event} />
     </div>
   );
 }
@@ -451,7 +408,7 @@ function WalkBadge({
   );
 }
 
-function WalkDetailsModal({
+export function WalkDetailsModal({
   walk,
   show,
   onHide,
