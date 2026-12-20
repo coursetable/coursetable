@@ -49,7 +49,7 @@ export function CalendarEventLines({
         {title}
       </strong>
       {subtitle !== undefined && (
-        <div className={styles.eventLine}>
+        <div data-calendar-export-omit="" className={styles.eventLine}>
           <span className={styles.lastUpdatedText}>{subtitle}</span>
         </div>
       )}
@@ -142,6 +142,8 @@ export function CalendarCourseText({
         .map(({ name, className, content }, index) => (
           <span
             key={name}
+            data-event-line="true"
+            data-calendar-export-omit={name === 'last-updated' ? '' : undefined}
             className={clsx(
               styles.eventLine,
               className,
@@ -645,9 +647,8 @@ export function useEventStyle() {
 
       if (!isMobile && hoverCourse) {
         if (hoverCourse === event.listing.crn) {
-          const emphasized = color.saturate(1);
-          backgroundColor = emphasized.alpha(0.9).css();
-          borderColor = emphasized.css();
+          // The course's own color, at full opacity
+          backgroundColor = color.css();
         } else {
           backgroundColor = color.alpha(0.3).css();
           borderColor = color.alpha(0.3).css();

@@ -57,6 +57,10 @@
   box-shadow: 0 0 0.25rem var(--color-shadow);
 }
 
+.hide-current-time .rbc-current-time-indicator {
+  display: none;
+}
+
 .rbc-current-time-indicator::before {
   content: '';
   position: absolute;
@@ -67,6 +71,19 @@
   background-color: var(--color-primary);
   border-radius: 50%;
   transform: translateY(-50%);
+}
+
+.exporting-png .rbc-current-time-indicator {
+  display: none !important;
+}
+
+.exporting-png [data-calendar-export-omit] {
+  display: none !important;
+}
+
+/* html2canvas cuts off letters like "y" if the line is as tall as the font */
+.exporting-png [data-event-line] {
+  line-height: 1.4 !important;
 }
 
 .rbc-header a:hover {

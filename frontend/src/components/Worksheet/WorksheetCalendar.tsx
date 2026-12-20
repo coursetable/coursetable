@@ -26,6 +26,7 @@ import {
   ColorPickerModal,
   WorksheetMoveModal,
 } from './WorksheetItemActionsButton';
+import { useColorPickerPreview } from '../../slices/CalendarSlice';
 import { useStore } from '../../store';
 import {
   localizer,
@@ -34,6 +35,7 @@ import {
   PERSONAL_COMMITMENT_COLOR,
   getCalendarEvents,
   getPersonalBlockEvents,
+  isSeasonInSession,
   type WorksheetRBCEvent,
   type CourseRBCEvent,
   type WalkBefore,
@@ -178,8 +180,9 @@ function WorksheetCalendar({
   onEditCommitment,
 }: WorksheetCalendarProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  // Shows the color picker's unsaved changes
+  const { courses } = useColorPickerPreview();
   const {
-    courses,
     viewedSeason,
     setOpenColorPickerEvent,
     setOpenWorksheetMoveEvent,
@@ -192,7 +195,6 @@ function WorksheetCalendar({
     isMobile,
   } = useStore(
     useShallow((state) => ({
-      courses: state.courses,
       hoverCourse: state.hoverCourse,
       isMobile: state.isMobile,
       viewedSeason: state.viewedSeason,
@@ -478,7 +480,6 @@ function WorksheetCalendar({
   return (
     <>
       <Calendar
-        className="worksheet-calendar"
         // Show Mon-Fri
         defaultView="work_week"
         views={['work_week']}
@@ -487,8 +488,13 @@ function WorksheetCalendar({
         max={latest}
         localizer={localizer}
         toolbar={false}
-        showCurrentTimeIndicator
         dayLayoutAlgorithm="no-overlap"
+        // The library has no prop to turn off the current time line
+        className={
+          isSeasonInSession(viewedSeason, new Date())
+            ? 'worksheet-calendar'
+            : 'worksheet-calendar hide-current-time'
+        }
         selected={selectedEvent}
         onSelectEvent={handleSelectEvent}
         onKeyPressEvent={(event, keyboardEvent) => {

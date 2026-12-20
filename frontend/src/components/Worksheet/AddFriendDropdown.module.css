@@ -1,19 +1,16 @@
 .addFriendIcon {
-  margin-top: 4px;
   cursor: pointer;
   display: block;
 }
 
 .removeFriendIcon {
-  margin-top: 4px;
   cursor: pointer;
   display: block;
 }
 
 .iconButton {
-  position: absolute;
-  right: 10px;
-  margin-top: 4px;
+  flex-shrink: 0;
+  margin-left: 8px;
   padding: 0;
   border: none;
   background: transparent;
@@ -22,10 +19,6 @@
   display: inline-flex;
   align-items: center;
   line-height: 0;
-}
-
-.iconButtonRemove {
-  right: 34px;
 }
 
 .friendOption {
@@ -40,7 +33,6 @@
   flex-grow: 1;
   text-align: left;
   min-width: 0;
-  padding-right: 48px;
 }
 
 .friendIdentity {
@@ -52,4 +44,9 @@
 .spinner {
   height: 20px;
   width: 20px;
+}
+
+/* Doubled to outrank react-select's own group padding */
+.group.group {
+  padding-bottom: 0;
 }

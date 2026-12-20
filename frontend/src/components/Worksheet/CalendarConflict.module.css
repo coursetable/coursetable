@@ -70,7 +70,7 @@
   opacity: 0.4;
 }
 
-:global([data-worksheet-png]) .courseRow {
+:global(.exporting-png) .courseRow {
   background-color: var(--conflict-row-png-background);
   color: var(--color-text-dark);
   opacity: 1;

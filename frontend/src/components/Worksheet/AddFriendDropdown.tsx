@@ -6,8 +6,7 @@ import React, {
   createContext,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import clsx from 'clsx';
-import { MdPersonAdd, MdPersonRemove } from 'react-icons/md';
+import { MdPersonAddAlt1, MdPersonRemoveAlt1 } from 'react-icons/md';
 import {
   components as selectComponents,
   type SingleValueProps,
@@ -71,7 +70,7 @@ function OptionWithActionButtons(props: OptionProps<OptionType, false>) {
         {isLoading ? (
           <Spinner className={styles.spinner} message={undefined} />
         ) : (
-          <MdPersonAdd
+          <MdPersonAddAlt1
             className={styles.addFriendIcon}
             onClick={handler(requestAddFriend)}
             title="Send friend request"
@@ -96,11 +95,11 @@ function OptionWithActionButtons(props: OptionProps<OptionType, false>) {
         <>
           <button
             type="button"
-            className={clsx(styles.iconButton, styles.iconButtonRemove)}
+            className={styles.iconButton}
             aria-label="Decline friend request"
             onClick={handler((id) => removeFriend(id, true))}
           >
-            <MdPersonRemove className={styles.removeFriendIcon} />
+            <MdPersonRemoveAlt1 className={styles.removeFriendIcon} />
           </button>
           <button
             type="button"
@@ -108,7 +107,7 @@ function OptionWithActionButtons(props: OptionProps<OptionType, false>) {
             aria-label="Accept friend request"
             onClick={handler(addFriend)}
           >
-            <MdPersonAdd className={styles.addFriendIcon} />
+            <MdPersonAddAlt1 className={styles.addFriendIcon} />
           </button>
         </>
       )}
@@ -133,7 +132,7 @@ function SingleValueComponent(props: SingleValueProps<OptionType, false>) {
         (isLoading ? (
           <Spinner className={styles.spinner} message={undefined} />
         ) : (
-          <MdPersonAdd
+          <MdPersonAddAlt1
             className={styles.addFriendIcon}
             onClick={async (e) => {
               e.stopPropagation(); // Prevent event from bubbling to the main select handler
@@ -230,6 +229,7 @@ function AddFriendDropdownDesktop({
       <PopoutSelect
         placeholder="Enter friend's name"
         minWidth={fullWidth ? 0 : 400}
+        classNames={{ group: () => styles.group! }}
         options={[
           { label: 'Search results', options: searchResults },
           { label: 'Incoming requests', options: friendRequestOptions },

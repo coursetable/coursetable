@@ -163,6 +163,11 @@
   margin-bottom: 0.75rem;
 }
 
+.requestsLabel {
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .friendRequestItem {
   display: flex;
   justify-content: space-between;

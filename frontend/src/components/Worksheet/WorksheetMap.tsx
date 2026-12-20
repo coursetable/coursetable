@@ -24,6 +24,7 @@ import FriendsDropdown from './FriendsDropdown';
 import { getMarkerIcon } from './mapMarkerIcon';
 import SeasonDropdown from './SeasonDropdown';
 import WorksheetCalendarList from './WorksheetCalendarList';
+import { ColorPickerModal } from './WorksheetItemActionsButton';
 import WorksheetNumDropdown from './WorksheetNumberDropdown';
 import WorksheetStats from './WorksheetStats';
 import { useStore } from '../../store';
@@ -366,12 +367,19 @@ function MarkerPopup({ group }: { readonly group: MarkerGroup }) {
 }
 
 function WorksheetMap() {
-  const { courses, hoverCourse, isMobile, isExoticWorksheet } = useStore(
+  const {
+    courses,
+    hoverCourse,
+    isMobile,
+    isExoticWorksheet,
+    setOpenColorPickerEvent,
+  } = useStore(
     useShallow((state) => ({
       courses: state.courses,
       hoverCourse: state.hoverCourse,
       isMobile: state.isMobile,
       isExoticWorksheet: state.worksheetMemo.getIsExoticWorksheet(state),
+      setOpenColorPickerEvent: state.setOpenColorPickerEvent,
     })),
   );
 
@@ -572,6 +580,7 @@ function WorksheetMap() {
           missingBuildingCodes={missingBuildingCodes}
         />
       </div>
+      <ColorPickerModal onClose={() => setOpenColorPickerEvent(null)} />
     </div>
   );
 }

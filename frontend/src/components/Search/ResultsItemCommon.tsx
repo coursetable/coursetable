@@ -4,10 +4,8 @@ import { OverlayTrigger, Tooltip, Popover } from 'react-bootstrap';
 import type { IconType } from 'react-icons';
 import { AiOutlineStar } from 'react-icons/ai';
 import { BiBookOpen } from 'react-icons/bi';
-import { FaCanadianMapleLeaf } from 'react-icons/fa';
-import { FcCloseUpMode } from 'react-icons/fc';
-import { IoMdSunny } from 'react-icons/io';
 import { IoPersonOutline } from 'react-icons/io5';
+import { getSeasonTagParts } from './SeasonOption';
 import { useLastUpdated } from '../../hooks/useLastUpdated';
 import type { CatalogListing } from '../../queries/api';
 import type { Season } from '../../queries/graphql-types';
@@ -38,37 +36,19 @@ export function SeasonTag({
   readonly season: Season;
   readonly className?: string;
 }) {
-  const seasonNum = Number(season[5]);
   const year = season.substring(2, 4);
-  const icon =
-    seasonNum === 1 ? (
-      <FcCloseUpMode className="my-auto" size={12} />
-    ) : seasonNum === 2 ? (
-      <IoMdSunny color="#ffaa00" className="my-auto" size={12} />
-    ) : (
-      <FaCanadianMapleLeaf className="my-auto" size={12} />
-    );
+  const { icon, tagClassName } = getSeasonTagParts(season, 12);
 
   return (
     <OverlayTrigger
       placement="top"
       overlay={(props) => (
-        <Tooltip id={`season-tag-${season}-tooltip`} {...props}>
+        <Tooltip id="season-tooltip" {...props}>
           <small>{toSeasonString(season)}</small>
         </Tooltip>
       )}
     >
-      <div
-        className={clsx(
-          styles.seasonTag,
-          {
-            [styles.spring!]: seasonNum === 1,
-            [styles.summer!]: seasonNum === 2,
-            [styles.fall!]: seasonNum === 3,
-          },
-          className,
-        )}
-      >
+      <div className={clsx(tagClassName, className)}>
         {icon}&nbsp;'{year}
       </div>
     </OverlayTrigger>
