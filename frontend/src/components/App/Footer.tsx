@@ -2,10 +2,10 @@ import { NavLink } from 'react-router-dom';
 import clsx from 'clsx';
 import { Container } from 'react-bootstrap';
 
-import Logo from './Navbar/Logo';
-import { TextComponent } from './Typography';
-import { scrollToTop } from '../utilities/display';
-import { createCatalogLink } from '../utilities/navigation';
+import { scrollToTop } from '../../utilities/display';
+import { createCatalogLink } from '../../utilities/navigation';
+import Logo from '../Navbar/Logo';
+import { TextComponent } from '../Typography';
 import styles from './Footer.module.css';
 
 const links = [

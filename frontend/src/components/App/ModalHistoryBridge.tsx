@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import type { CourseModalPrefetchListingDataFragment } from '../generated/graphql-types';
-import { useFerry } from '../hooks/useFerry';
-import { useCourseModalFromUrlQuery } from '../queries/graphql-queries';
-import { useStore } from '../store';
-import { parseCourseModalQuery } from '../utilities/modalHistoryUrl';
+import type { CourseModalPrefetchListingDataFragment } from '../../generated/graphql-types';
+import { useFerry } from '../../hooks/useFerry';
+import { useCourseModalFromUrlQuery } from '../../queries/graphql-queries';
+import { useStore } from '../../store';
+import { parseCourseModalQuery } from '../../utilities/modalHistoryUrl';
 
 function useCourseInfoFromURL(
   isInitial: boolean,

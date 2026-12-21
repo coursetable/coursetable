@@ -16,10 +16,10 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'core-js/proposals/array-grouping-v2';
 import 'core-js/proposals/change-array-by-copy-stage-4';
 
-import ErrorPage from './components/ErrorPage';
-import { GapiLoader } from './components/GapiLoader';
+import { GapiLoader } from './components/App/GapiLoader';
 import { components } from './components/markdown';
 import { isDev, API_ENDPOINT } from './config';
+import ErrorPage from './pages/ErrorPage';
 import { SearchBootstrap } from './search/SearchBootstrap';
 
 import './index.css';

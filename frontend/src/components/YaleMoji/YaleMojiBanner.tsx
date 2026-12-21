@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
-import YaleMojiLink from './Navbar/YaleMojiLink';
-import { subscribeYaleMojiBanner } from '../hooks/yalemojiCache';
-import { useStore } from '../store';
-import { useLocalStorageState } from '../utilities/browserStorage';
+import YaleMojiLink from './YaleMojiLink';
+import { subscribeYaleMojiBanner } from '../../hooks/yalemojiCache';
+import { useStore } from '../../store';
+import { useLocalStorageState } from '../../utilities/browserStorage';
 import styles from './YaleMojiBanner.module.css';
 
 const BANNER_ID = 1;

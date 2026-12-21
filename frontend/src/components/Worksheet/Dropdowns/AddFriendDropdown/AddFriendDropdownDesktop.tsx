@@ -7,9 +7,9 @@ import type { OptionType } from './addFriendTypes';
 import { FriendContext } from './FriendContext';
 import { searchProfiles } from '../../../../queries/api';
 import { useStore } from '../../../../store';
-import { PeopleYaleMoji } from '../../../PeopleYaleMoji';
 import { Popout } from '../../../Search/Popout';
 import { PopoutSelect } from '../../../Search/PopoutSelect';
+import { PeopleYaleMoji } from '../../../YaleMoji/PeopleYaleMoji';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the AddFriendDropdown components.
 import styles from './AddFriendDropdown.module.css';

@@ -25,8 +25,8 @@ import { useStore } from '../../store';
 import { getInitials } from '../../utilities/common';
 import { scrollToTop, useComponentVisible } from '../../utilities/display';
 import { createCatalogLink } from '../../utilities/navigation';
-import { YaleMojiImage } from '../PeopleYaleMoji';
 import { SurfaceComponent, TextComponent } from '../Typography';
+import { YaleMojiImage } from '../YaleMoji/PeopleYaleMoji';
 import styles from './MeDropdown.module.css';
 
 const NOOP = () => {};

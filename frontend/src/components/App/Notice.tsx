@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
-import { createLocalStorageSlot } from '../utilities/browserStorage';
+import { createLocalStorageSlot } from '../../utilities/browserStorage';
 import styles from './Notice.module.css';
 
 const storage = createLocalStorageSlot<number>('lastDismissedBanner');

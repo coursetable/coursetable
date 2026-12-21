@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { Card } from 'react-bootstrap';
-import { YaleMojiImage } from '../components/PeopleYaleMoji';
-
 import { TextComponent } from '../components/Typography';
+import { YaleMojiImage } from '../components/YaleMoji/PeopleYaleMoji';
+
 import {
   getSharedProfile,
   isLoadedSharedProfile,

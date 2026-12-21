@@ -10,8 +10,8 @@ import {
 } from 'react-icons/fa';
 import { useShallow } from 'zustand/react/shallow';
 
+import ErrorPage from './ErrorPage';
 import NeedsLogin from './NeedsLogin';
-import ErrorPage from '../components/ErrorPage';
 import Spinner from '../components/Spinner';
 import { SurfaceComponent } from '../components/Typography';
 import CalendarLockSettingsModal from '../components/Worksheet/Calendar/CalendarLockSettingsModal';

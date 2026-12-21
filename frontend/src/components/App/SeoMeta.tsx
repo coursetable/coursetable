@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 
-import { getCanonicalHref, shouldBlockSearchIndexing } from '../utilities/seo';
+import {
+  getCanonicalHref,
+  shouldBlockSearchIndexing,
+} from '../../utilities/seo';
 
 /**
  * Staging: noindex. Modal params → canonical `/catalog?…`; every other route

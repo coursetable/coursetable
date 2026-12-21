@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { subscribePeopleYaleMoji } from '../hooks/peopleYaleMojiCache';
-import type { YaleMojiAvatar } from '../queries/api';
-import { getInitials } from '../utilities/common';
+import { subscribePeopleYaleMoji } from '../../hooks/peopleYaleMojiCache';
+import type { YaleMojiAvatar } from '../../queries/api';
+import { getInitials } from '../../utilities/common';
 import styles from './PeopleYaleMoji.module.css';
 
 const DEFAULT_AVATAR = 'https://www.yalemoji.com/assets/default-avatar.png?v=3';

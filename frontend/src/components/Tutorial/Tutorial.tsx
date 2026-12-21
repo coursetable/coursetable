@@ -4,7 +4,7 @@ import { Button } from 'react-bootstrap';
 import { disableBodyScroll, enableBodyScroll } from 'body-scroll-lock';
 import Tour, { type ReactourStep, type ReactourStepPosition } from 'reactour';
 import { useShallow } from 'zustand/react/shallow';
-import { useStore } from '../store';
+import { useStore } from '../../store';
 import styles from './Tutorial.module.css';
 import './reactour-override.css';
 

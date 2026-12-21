@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { PeopleYaleMoji } from '../../PeopleYaleMoji';
 import { TextComponent } from '../../Typography';
+import { PeopleYaleMoji } from '../../YaleMoji/PeopleYaleMoji';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the profile page components.
 import styles from '../Profile.module.css';

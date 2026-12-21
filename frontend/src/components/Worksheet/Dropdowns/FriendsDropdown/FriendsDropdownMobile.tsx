@@ -2,7 +2,7 @@ import { DropdownButton, Dropdown } from 'react-bootstrap';
 import type { NetId } from '../../../../queries/graphql-types';
 import type { Option } from '../../../../search/searchTypes';
 import { useStore } from '../../../../store';
-import { PeopleYaleMoji } from '../../../PeopleYaleMoji';
+import { PeopleYaleMoji } from '../../../YaleMoji/PeopleYaleMoji';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the FriendsDropdown components.
 import styles from './FriendsDropdown.module.css';

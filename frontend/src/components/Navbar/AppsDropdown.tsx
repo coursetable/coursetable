@@ -1,6 +1,5 @@
 import React from 'react';
 import { Collapse } from 'react-bootstrap';
-import YaleMojiLink from './YaleMojiLink';
 import coursetableLogo from '../../images/apps-panel/coursetable.svg';
 import yaleMenusLogo from '../../images/apps-panel/yale-menus.png';
 import yaleImsLogo from '../../images/apps-panel/yaleims.png';
@@ -11,6 +10,7 @@ import yLabsLogo from '../../images/apps-panel/ylabs.png';
 import yMeetsLogo from '../../images/apps-panel/ymeetslogo.png';
 import { useComponentVisible } from '../../utilities/display';
 import { SurfaceComponent } from '../Typography';
+import YaleMojiLink from '../YaleMoji/YaleMojiLink';
 import styles from './AppsDropdown.module.css';
 
 interface AppLink {

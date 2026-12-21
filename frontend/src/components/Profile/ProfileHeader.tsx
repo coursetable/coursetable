@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from 'react-bootstrap';
-import { UserYaleMoji } from './UserYaleMoji';
 import { useYaleMoji } from '../../hooks/useYaleMoji';
 import type { Store } from '../../store';
-import YaleMojiLink from '../Navbar/YaleMojiLink';
+import { UserYaleMoji } from '../YaleMoji/UserYaleMoji';
+import YaleMojiLink from '../YaleMoji/YaleMojiLink';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the profile page components.
 import styles from './Profile.module.css';
