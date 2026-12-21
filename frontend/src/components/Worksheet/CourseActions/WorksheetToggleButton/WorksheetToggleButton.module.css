@@ -5,7 +5,9 @@
   justify-content: center;
 }
 
-.worksheetDropdown {
+/* Qualified with `button` so it beats Popout's `.button` regardless of bundle
+   order, while `.button:hover` and `.button:active` still win */
+button.worksheetDropdown {
   font-size: 14px;
   font-weight: bold;
   text-wrap: nowrap;
