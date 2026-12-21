@@ -7,28 +7,28 @@ import RCSlider from 'rc-slider';
 import { GlobalHotKeys } from 'react-hotkeys';
 
 import AdvancedPanel from './AdvancedPanel';
-import { Popout } from './Popout';
-import { PopoutSelect } from './PopoutSelect';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
-import { formatSeasonOption } from './SeasonOption';
-import { useSearch } from '../../hooks/useSearch';
+import { useSearch } from '../../../hooks/useSearch';
 import {
   defaultFilters,
   filterLabels,
   skillsAreasOptions,
   subjectsOptions,
   seasonsOptions,
-} from '../../search/searchConstants';
+} from '../../../search/searchConstants';
 import type {
   CategoricalFilters,
   FilterHandle,
   Filters,
   IntersectableFilters,
   NumericFilters,
-} from '../../search/searchTypes';
-import { useStore } from '../../store';
-import { searchSpeed, skillsAreasColors } from '../../utilities/constants';
-import { TextComponent, Input } from '../Typography';
+} from '../../../search/searchTypes';
+import { useStore } from '../../../store';
+import { searchSpeed, skillsAreasColors } from '../../../utilities/constants';
+import { TextComponent, Input } from '../../Typography';
+import { Popout } from '../Controls/Popout';
+import { PopoutSelect } from '../Controls/PopoutSelect';
+import { formatSeasonOption } from '../Controls/SeasonOption';
 import styles from './NavbarCatalogSearch.module.css';
 
 type SelectProps<K extends keyof CategoricalFilters> = {

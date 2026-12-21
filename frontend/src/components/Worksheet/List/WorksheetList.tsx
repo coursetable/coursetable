@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useSearch } from '../../../hooks/useSearch';
 import { useStore } from '../../../store';
 import { sortCourses } from '../../../utilities/course';
-import Results from '../../Search/Results';
+import Results from '../../Search/Results/Results';
 
 function WorksheetList() {
   const { courses, worksheetLoading } = useStore(

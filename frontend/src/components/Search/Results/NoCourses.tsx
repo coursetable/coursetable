@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 
-import NoCoursesFound from '../../images/no_courses_found.svg';
-import { useStore } from '../../store';
-import { toSeasonString } from '../../utilities/course';
-import { createCatalogLink } from '../../utilities/navigation';
+import NoCoursesFound from '../../../images/no_courses_found.svg';
+import { useStore } from '../../../store';
+import { toSeasonString } from '../../../utilities/course';
+import { createCatalogLink } from '../../../utilities/navigation';
 
 function NoCourses() {
   const viewedSeason = useStore((state) => state.viewedSeason);

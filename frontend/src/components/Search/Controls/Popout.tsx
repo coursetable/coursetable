@@ -3,8 +3,8 @@ import clsx from 'clsx';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { IoMdArrowDropdown, IoMdArrowDropup } from 'react-icons/io';
 import { IoClose } from 'react-icons/io5';
-import type { Option } from '../../search/searchTypes';
-import { useComponentVisibleDropdown } from '../../utilities/display';
+import type { Option } from '../../../search/searchTypes';
+import { useComponentVisibleDropdown } from '../../../utilities/display';
 import styles from './Popout.module.css';
 
 type Props = {

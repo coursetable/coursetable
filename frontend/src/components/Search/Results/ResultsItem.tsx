@@ -13,20 +13,20 @@ import {
   CourseCode,
   ratingTypes,
 } from './ResultsItemCommon';
-import { useSearch } from '../../hooks/useSearch';
-import type { CatalogListing } from '../../queries/api';
-import { useStore } from '../../store';
-import { generateRandomColor } from '../../utilities/common';
+import { useSearch } from '../../../hooks/useSearch';
+import type { CatalogListing } from '../../../queries/api';
+import { useStore } from '../../../store';
+import { generateRandomColor } from '../../../utilities/common';
 import {
   getEnrolled,
   isInWorksheet,
   toTimesSummary,
   toLocationsSummary,
-} from '../../utilities/course';
-import { useCourseModalLink } from '../../utilities/display';
-import SkillBadge from '../SkillBadge';
-import { RatingBubble } from '../Typography';
-import WorksheetToggleButton from '../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
+} from '../../../utilities/course';
+import { useCourseModalLink } from '../../../utilities/display';
+import SkillBadge from '../../SkillBadge';
+import { RatingBubble } from '../../Typography';
+import WorksheetToggleButton from '../../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import colStyles from './ResultsCols.module.css';
 import styles from './ResultsItem.module.css';
 

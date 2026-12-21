@@ -6,9 +6,9 @@ import type { Season } from '../../../../queries/graphql-types';
 import type { Option } from '../../../../search/searchTypes';
 import { useStore } from '../../../../store';
 import { toSeasonString } from '../../../../utilities/course';
-import { Popout } from '../../../Search/Popout';
-import { PopoutSelect } from '../../../Search/PopoutSelect';
-import { formatSeasonOption } from '../../../Search/SeasonOption';
+import { Popout } from '../../../Search/Controls/Popout';
+import { PopoutSelect } from '../../../Search/Controls/PopoutSelect';
+import { formatSeasonOption } from '../../../Search/Controls/SeasonOption';
 import styles from './SeasonDropdown.module.css';
 
 function SeasonDropdownDesktop() {

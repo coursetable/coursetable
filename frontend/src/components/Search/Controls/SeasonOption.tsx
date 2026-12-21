@@ -3,8 +3,8 @@ import { FaCanadianMapleLeaf } from 'react-icons/fa';
 import { FcCloseUpMode } from 'react-icons/fc';
 import { IoMdSunny } from 'react-icons/io';
 
-import type { Season } from '../../queries/graphql-types';
-import type { Option } from '../../search/searchTypes';
+import type { Season } from '../../../queries/graphql-types';
+import type { Option } from '../../../search/searchTypes';
 import styles from './SeasonOption.module.css';
 
 export function getSeasonTagParts(season: Season, iconSize: number) {

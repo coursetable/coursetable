@@ -10,20 +10,20 @@ import {
 
 import { useShallow } from 'zustand/react/shallow';
 import FloatingWorksheet from './FloatingWorksheet';
-import LastUpdated from './LastUpdated';
-import RandomButton from './RandomButton';
 import ResultsGridItem from './ResultsGridItem';
 import ResultsHeaders from './ResultsHeaders';
 import ResultsItem from './ResultsItem';
 import WindowScroller from './WindowScroller';
 
-import NoCoursesFound from '../../images/no_courses_found.svg';
-import type { CatalogListing } from '../../queries/api';
-import { useStore } from '../../store';
-import { useSessionStorageState } from '../../utilities/browserStorage';
-import { toSeasonString } from '../../utilities/course';
-import { createCatalogLink } from '../../utilities/navigation';
-import Spinner from '../Spinner';
+import NoCoursesFound from '../../../images/no_courses_found.svg';
+import type { CatalogListing } from '../../../queries/api';
+import { useStore } from '../../../store';
+import { useSessionStorageState } from '../../../utilities/browserStorage';
+import { toSeasonString } from '../../../utilities/course';
+import { createCatalogLink } from '../../../utilities/navigation';
+import Spinner from '../../Spinner';
+import LastUpdated from '../LastUpdated';
+import RandomButton from '../RandomButton';
 import styles from './Results.module.css';
 
 export type ResultItemData = {

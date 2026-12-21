@@ -3,12 +3,8 @@ import clsx from 'clsx';
 import RCSlider from 'rc-slider';
 
 import BooleanAttributeSelect from './BooleanAttributeSelect';
-import CustomSelect from './CustomSelect';
-import { Popout } from './Popout';
-import ResultsColumnSort from './ResultsColumnSort';
-import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
-import { useSearch } from '../../hooks/useSearch';
+import { useSearch } from '../../../hooks/useSearch';
 import {
   filterLabels,
   defaultFilters,
@@ -18,7 +14,7 @@ import {
   seasonsOptions,
   courseInfoAttributesOptions,
   buildingOptions,
-} from '../../search/searchConstants';
+} from '../../../search/searchConstants';
 import {
   sortByOptions,
   type BooleanOptions,
@@ -27,20 +23,24 @@ import {
   type Filters,
   type IntersectableFilters,
   type NumericFilters,
-} from '../../search/searchTypes';
+} from '../../../search/searchTypes';
 
-import { useStore } from '../../store';
+import { useStore } from '../../../store';
 import {
   weekdays,
   credits,
   skillsAreasColors,
-} from '../../utilities/constants';
+} from '../../../utilities/constants';
 import {
   toRealTime,
   to12HourTime,
   toLinear,
   toExponential,
-} from '../../utilities/course';
+} from '../../../utilities/course';
+import CustomSelect from '../Controls/CustomSelect';
+import { Popout } from '../Controls/Popout';
+import { formatSeasonOption } from '../Controls/SeasonOption';
+import ResultsColumnSort from '../Results/ResultsColumnSort';
 import styles from './AdvancedPanel.module.css';
 
 type SelectProps<K extends keyof CategoricalFilters> = {

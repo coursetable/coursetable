@@ -32,8 +32,8 @@ import {
   randomThemeColor,
 } from '../../../../utilities/colorTheme';
 import { isInWorksheet, toSeasonString } from '../../../../utilities/course';
-import { Popout } from '../../../Search/Popout';
-import { PopoutSelect } from '../../../Search/PopoutSelect';
+import { Popout } from '../../../Search/Controls/Popout';
+import { PopoutSelect } from '../../../Search/Controls/PopoutSelect';
 import WorksheetStatusIcon from '../../WorksheetStatusIcon';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetToggleButton components.

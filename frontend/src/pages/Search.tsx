@@ -1,8 +1,8 @@
 import { Element } from 'react-scroll';
 import 'rc-slider/assets/index.css';
 
-import MobileSearchForm from '../components/Search/MobileSearchForm';
-import Results from '../components/Search/Results';
+import Results from '../components/Search/Results/Results';
+import MobileSearchForm from '../components/Search/SearchForm/MobileSearchForm';
 import { useSearch } from '../hooks/useSearch';
 import { useStore } from '../store';
 import styles from './Search.module.css';

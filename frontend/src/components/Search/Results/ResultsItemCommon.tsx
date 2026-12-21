@@ -5,16 +5,15 @@ import type { IconType } from 'react-icons';
 import { AiOutlineStar } from 'react-icons/ai';
 import { BiBookOpen } from 'react-icons/bi';
 import { IoPersonOutline } from 'react-icons/io5';
-import { getSeasonTagParts } from './SeasonOption';
-import { useLastUpdated } from '../../hooks/useLastUpdated';
-import type { CatalogListing } from '../../queries/api';
-import type { Season } from '../../queries/graphql-types';
+import { useLastUpdated } from '../../../hooks/useLastUpdated';
+import type { CatalogListing } from '../../../queries/api';
+import type { Season } from '../../../queries/graphql-types';
 import {
   ratingColormap,
   sectionFullTooltip,
   subjects,
   workloadColormap,
-} from '../../utilities/constants';
+} from '../../../utilities/constants';
 import {
   getOverallRatings,
   type CourseWithOverall,
@@ -25,8 +24,9 @@ import {
   isSectionFull,
   toSeasonString,
   truncatedText,
-} from '../../utilities/course';
-import { InfoPopover, TextComponent } from '../Typography';
+} from '../../../utilities/course';
+import { InfoPopover, TextComponent } from '../../Typography';
+import { getSeasonTagParts } from '../Controls/SeasonOption';
 import styles from './ResultsItemCommon.module.css';
 
 export function SeasonTag({

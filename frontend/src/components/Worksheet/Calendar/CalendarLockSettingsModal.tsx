@@ -3,7 +3,7 @@ import { Modal, Form, Button } from 'react-bootstrap';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useStore } from '../../../store';
-import CustomSelect from '../../Search/CustomSelect';
+import CustomSelect from '../../Search/Controls/CustomSelect';
 import styles from './CalendarLockSettingsModal.module.css';
 
 type HourOption = { value: number; label: string };

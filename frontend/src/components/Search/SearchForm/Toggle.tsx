@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { Form, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { IoFlaskOutline } from 'react-icons/io5';
 import { MdInfoOutline } from 'react-icons/md';
-import { useLastUpdated } from '../../hooks/useLastUpdated';
-import { useSearch } from '../../hooks/useSearch';
-import { filterLabels } from '../../search/searchConstants';
-import type { BooleanOptions } from '../../search/searchTypes';
-import { hideFullTooltip } from '../../utilities/constants';
+import { useLastUpdated } from '../../../hooks/useLastUpdated';
+import { useSearch } from '../../../hooks/useSearch';
+import { filterLabels } from '../../../search/searchConstants';
+import type { BooleanOptions } from '../../../search/searchTypes';
+import { hideFullTooltip } from '../../../utilities/constants';
 import styles from './Toggle.module.css';
 
 export default function Toggle<K extends BooleanOptions>({

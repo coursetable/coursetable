@@ -2,8 +2,8 @@ import MenuListWithAdd from './MenuListWithAdd';
 import WorksheetOption from './WorksheetOption';
 import type { WorksheetNumberOption } from '../../../../slices/WorksheetSlice';
 import { useStore } from '../../../../store';
-import { Popout } from '../../../Search/Popout';
-import { PopoutSelect } from '../../../Search/PopoutSelect';
+import { Popout } from '../../../Search/Controls/Popout';
+import { PopoutSelect } from '../../../Search/Controls/PopoutSelect';
 import WorksheetStatusIcon from '../../WorksheetStatusIcon';
 
 function WorksheetNumDropdownDesktop({

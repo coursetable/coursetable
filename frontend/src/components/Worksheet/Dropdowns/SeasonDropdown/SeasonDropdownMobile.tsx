@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Season } from '../../../../queries/graphql-types';
 import { useStore } from '../../../../store';
 import { toSeasonString } from '../../../../utilities/course';
-import { formatSeasonOption } from '../../../Search/SeasonOption';
+import { formatSeasonOption } from '../../../Search/Controls/SeasonOption';
 import styles from './SeasonDropdown.module.css';
 
 function SeasonDropdownMobile() {

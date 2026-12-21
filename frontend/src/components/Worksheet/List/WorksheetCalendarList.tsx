@@ -38,7 +38,7 @@ import {
 } from '../../../slices/WorksheetSlice';
 import { useStore } from '../../../store';
 import { applyTheme, changedColors } from '../../../utilities/colorTheme';
-import NoCourses from '../../Search/NoCourses';
+import NoCourses from '../../Search/Results/NoCourses';
 import { SurfaceComponent } from '../../Typography';
 import WorksheetStatusIcon from '../WorksheetStatusIcon';
 import styles from './WorksheetCalendarList.module.css';

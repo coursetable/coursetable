@@ -7,8 +7,8 @@ import { useWorksheetInfo } from '../../../hooks/useFerry';
 import type { Option } from '../../../search/searchTypes';
 import { useStore } from '../../../store';
 import { createCourseModalLink } from '../../../utilities/display';
-import { Popout } from '../../Search/Popout';
-import { PopoutSelect } from '../../Search/PopoutSelect';
+import { Popout } from '../../Search/Controls/Popout';
+import { PopoutSelect } from '../../Search/Controls/PopoutSelect';
 import { TextComponent } from '../../Typography';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the profile page components.

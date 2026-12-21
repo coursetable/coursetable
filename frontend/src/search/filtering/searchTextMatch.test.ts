@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { matchesSearchText, searchMatchQuality } from './searchTextMatch';
-import type { CatalogListing } from '../queries/api';
-import type { Crn } from '../queries/graphql-types';
+import type { CatalogListing } from '../../queries/api';
+import type { Crn } from '../../queries/graphql-types';
 
 function makeListing(
   overrides: {

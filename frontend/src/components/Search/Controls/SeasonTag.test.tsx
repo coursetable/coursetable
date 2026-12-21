@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { formatSeasonOption } from './SeasonOption';
-import type { Season } from '../../queries/graphql-types';
+import type { Season } from '../../../queries/graphql-types';
 
 describe('formatSeasonOption', () => {
   it('shows the season icon and full term name in the menu', () => {

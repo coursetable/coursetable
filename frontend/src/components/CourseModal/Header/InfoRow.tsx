@@ -24,8 +24,8 @@ import {
   truncatedText,
 } from '../../../utilities/course';
 import { createCourseModalLink } from '../../../utilities/display';
-import { Popout } from '../../Search/Popout';
-import { PopoutSelect } from '../../Search/PopoutSelect';
+import { Popout } from '../../Search/Controls/Popout';
+import { PopoutSelect } from '../../Search/Controls/PopoutSelect';
 import SkillBadge from '../../SkillBadge';
 import { TextComponent } from '../../Typography';
 import type { ModalNavigationFunction } from '../CourseModal';

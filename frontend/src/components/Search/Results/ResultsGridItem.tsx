@@ -8,18 +8,18 @@ import { useShallow } from 'zustand/react/shallow';
 
 import type { ResultItemData } from './Results';
 import { SeasonTag, CourseCode, ratingTypes } from './ResultsItemCommon';
-import type { CatalogListing } from '../../queries/api';
-import { useStore } from '../../store';
-import { generateRandomColor } from '../../utilities/common';
+import type { CatalogListing } from '../../../queries/api';
+import { useStore } from '../../../store';
+import { generateRandomColor } from '../../../utilities/common';
 import {
   isInWorksheet,
   toTimesSummary,
   toLocationsSummary,
-} from '../../utilities/course';
-import { useCourseModalLink } from '../../utilities/display';
-import SkillBadge from '../SkillBadge';
-import { TextComponent } from '../Typography';
-import WorksheetToggleButton from '../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
+} from '../../../utilities/course';
+import { useCourseModalLink } from '../../../utilities/display';
+import SkillBadge from '../../SkillBadge';
+import { TextComponent } from '../../Typography';
+import WorksheetToggleButton from '../../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './ResultsGridItem.module.css';
 
 function Rating({

@@ -1,5 +1,5 @@
-import type { CatalogListing } from '../queries/api';
-import { subjects } from '../utilities/constants';
+import type { CatalogListing } from '../../queries/api';
+import { subjects } from '../../utilities/constants';
 
 /**
  * Optimal String Alignment distance (transposition-aware edit distance).

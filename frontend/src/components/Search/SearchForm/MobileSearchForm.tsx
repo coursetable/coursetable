@@ -6,12 +6,9 @@ import RCSlider from 'rc-slider';
 import { scroller } from 'react-scroll';
 
 import { AdvancedFilterFields } from './AdvancedPanel';
-import CustomSelect from './CustomSelect';
-import ResultsColumnSort from './ResultsColumnSort';
 import SavedSearchesDropdown from './SavedSearchesDropdown';
-import { formatSeasonOption } from './SeasonOption';
 import Toggle from './Toggle';
-import { useSearch } from '../../hooks/useSearch';
+import { useSearch } from '../../../hooks/useSearch';
 import {
   defaultFilters,
   filterLabels,
@@ -19,7 +16,7 @@ import {
   subjectsOptions,
   schoolsOptions,
   seasonsOptions,
-} from '../../search/searchConstants';
+} from '../../../search/searchConstants';
 import {
   sortByOptions,
   type CategoricalFilters,
@@ -27,13 +24,16 @@ import {
   type Filters,
   type IntersectableFilters,
   type NumericFilters,
-} from '../../search/searchTypes';
-import { useStore } from '../../store';
-import { SurfaceComponent, Input, TextComponent } from '../Typography';
-import styles from './MobileSearchForm.module.css';
+} from '../../../search/searchTypes';
+import { useStore } from '../../../store';
+import { SurfaceComponent, Input, TextComponent } from '../../Typography';
+import CustomSelect from '../Controls/CustomSelect';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Share the desktop dropdown styles.
-import popoutStyles from './Popout.module.css';
+import popoutStyles from '../Controls/Popout.module.css';
+import { formatSeasonOption } from '../Controls/SeasonOption';
+import ResultsColumnSort from '../Results/ResultsColumnSort';
+import styles from './MobileSearchForm.module.css';
 
 type SelectProps<K extends keyof CategoricalFilters> = {
   readonly handle: K;

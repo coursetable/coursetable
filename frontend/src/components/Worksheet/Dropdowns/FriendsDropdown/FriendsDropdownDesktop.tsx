@@ -2,8 +2,8 @@ import FriendOption from './FriendOption';
 import type { NetId } from '../../../../queries/graphql-types';
 import type { Option } from '../../../../search/searchTypes';
 import { useStore } from '../../../../store';
-import { Popout } from '../../../Search/Popout';
-import { PopoutSelect } from '../../../Search/PopoutSelect';
+import { Popout } from '../../../Search/Controls/Popout';
+import { PopoutSelect } from '../../../Search/Controls/PopoutSelect';
 import { PeopleYaleMoji } from '../../../YaleMoji/PeopleYaleMoji';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the FriendsDropdown components.
