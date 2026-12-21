@@ -8,10 +8,10 @@ import {
 } from 'react-bootstrap';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
-import AddFriendDropdown from './AddFriendDropdown';
-import FriendsDropdown from './FriendsDropdown';
-import SeasonDropdown from './SeasonDropdown';
-import WorksheetNumDropdown from './WorksheetNumberDropdown';
+import AddFriendDropdown from './Dropdowns/AddFriendDropdown/AddFriendDropdown';
+import FriendsDropdown from './Dropdowns/FriendsDropdown/FriendsDropdown';
+import SeasonDropdown from './Dropdowns/SeasonDropdown/SeasonDropdown';
+import WorksheetNumDropdown from './Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
 
 import type { NetId } from '../../queries/graphql-types';
 import type { WorksheetView } from '../../slices/WorksheetSlice';

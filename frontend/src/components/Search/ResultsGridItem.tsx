@@ -19,7 +19,7 @@ import {
 import { useCourseModalLink } from '../../utilities/display';
 import SkillBadge from '../SkillBadge';
 import { TextComponent } from '../Typography';
-import WorksheetToggleButton from '../Worksheet/WorksheetToggleButton';
+import WorksheetToggleButton from '../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './ResultsGridItem.module.css';
 
 function Rating({

@@ -4,7 +4,7 @@ import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { FaExpandAlt, FaCalendar } from 'react-icons/fa';
 import { IoClose } from 'react-icons/io5';
 import { useSessionStorageState } from '../../utilities/browserStorage';
-import WorksheetCalendar from '../Worksheet/WorksheetCalendar';
+import WorksheetCalendar from '../Worksheet/Calendar/WorksheetCalendar';
 import styles from './FloatingWorksheet.module.css';
 
 function FloatingWorksheet() {

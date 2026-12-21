@@ -26,7 +26,7 @@ import {
 import { useCourseModalLink } from '../../utilities/display';
 import SkillBadge from '../SkillBadge';
 import { RatingBubble } from '../Typography';
-import WorksheetToggleButton from '../Worksheet/WorksheetToggleButton';
+import WorksheetToggleButton from '../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import colStyles from './ResultsCols.module.css';
 import styles from './ResultsItem.module.css';
 

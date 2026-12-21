@@ -13,7 +13,7 @@ import { PopoutSelect } from '../components/Search/PopoutSelect';
 import { LinkLikeText, TextComponent } from '../components/Typography';
 import { UserYaleMoji } from '../components/UserYaleMoji';
 import WishlistItems from '../components/Wishlist/WishlistItems';
-import AddFriendDropdown from '../components/Worksheet/AddFriendDropdown';
+import AddFriendDropdown from '../components/Worksheet/Dropdowns/AddFriendDropdown/AddFriendDropdown';
 import { resetCatalogCache } from '../ferry/ferryCatalogCache';
 import { useFerry, useWorksheetInfo } from '../hooks/useFerry';
 import { useWishlist } from '../hooks/useWishlist';
