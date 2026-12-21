@@ -4,17 +4,17 @@ import clsx from 'clsx';
 import { Form, ListGroup } from 'react-bootstrap';
 import { MdOpenInNew } from 'react-icons/md';
 
-import { fetchCourseNotes, type CourseNote } from '../../queries/api';
-import { useCourseDataFromSameCourseIdsQuery } from '../../queries/graphql-queries';
-import type { Crn, Season } from '../../queries/graphql-types';
-import { useStore } from '../../store';
-import { toSeasonString } from '../../utilities/course';
-import { createCourseModalLink } from '../../utilities/display';
-import { noteText } from '../CourseModal/NotesPanel/noteContent';
-import NoteEditor from '../CourseModal/NotesPanel/NoteEditor';
-import { whenNotesSaved } from '../CourseModal/NotesPanel/noteSaver';
-import Spinner from '../Spinner';
-import { TextComponent } from '../Typography';
+import { fetchCourseNotes, type CourseNote } from '../../../queries/api';
+import { useCourseDataFromSameCourseIdsQuery } from '../../../queries/graphql-queries';
+import type { Crn, Season } from '../../../queries/graphql-types';
+import { useStore } from '../../../store';
+import { toSeasonString } from '../../../utilities/course';
+import { createCourseModalLink } from '../../../utilities/display';
+import { noteText } from '../../CourseModal/NotesPanel/noteContent';
+import NoteEditor from '../../CourseModal/NotesPanel/NoteEditor';
+import { whenNotesSaved } from '../../CourseModal/NotesPanel/noteSaver';
+import Spinner from '../../Spinner';
+import { TextComponent } from '../../Typography';
 import styles from './MyNotes.module.css';
 
 type CourseInfo = {

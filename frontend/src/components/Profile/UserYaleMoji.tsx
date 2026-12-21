@@ -1,6 +1,6 @@
-import { YaleMojiImage } from './PeopleYaleMoji';
-import { useYaleMoji } from '../hooks/useYaleMoji';
-import type { NetId } from '../queries/graphql-types';
+import { useYaleMoji } from '../../hooks/useYaleMoji';
+import type { NetId } from '../../queries/graphql-types';
+import { YaleMojiImage } from '../PeopleYaleMoji';
 
 export function UserYaleMoji({
   netId,
