@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ApolloError } from '@apollo/client';
 import type { StateCreator } from 'zustand';
-import type { WishlistItem } from '../queries/api';
+import type { WishlistItem } from '../queries/api/worksheets';
 import {
   useCourseDataFromListingIdsQuery,
   useCourseDataFromSameCourseIdsQuery,

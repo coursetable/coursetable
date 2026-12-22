@@ -4,7 +4,10 @@ import clsx from 'clsx';
 import { Form, ListGroup } from 'react-bootstrap';
 import { MdOpenInNew } from 'react-icons/md';
 
-import { fetchCourseNotes, type CourseNote } from '../../../queries/api';
+import {
+  fetchCourseNotes,
+  type CourseNote,
+} from '../../../queries/api/courseNotes';
 import { useCourseDataFromSameCourseIdsQuery } from '../../../queries/graphql-queries';
 import type { Crn, Season } from '../../../queries/graphql-types';
 import { useStore } from '../../../store';

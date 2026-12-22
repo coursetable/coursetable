@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { subscribePeopleYaleMoji } from '../../hooks/peopleYaleMojiCache';
-import type { YaleMojiAvatar } from '../../queries/api';
+import type { YaleMojiAvatar } from '../../queries/api/user';
 import { getInitials } from '../../utilities/common';
 import styles from './PeopleYaleMoji.module.css';
 

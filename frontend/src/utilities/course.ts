@@ -3,11 +3,9 @@ import { weekdays } from './constants';
 import type { PersonalBlock } from './personalBlock';
 import { CUR_YEAR } from '../config';
 import type { Courses, Listings } from '../generated/graphql-types';
-import type {
-  FriendRecord,
-  UserWorksheets,
-  CatalogListing,
-} from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
+import type { FriendRecord } from '../queries/api/friends';
+import type { UserWorksheets } from '../queries/api/worksheets';
 import type { Crn, Season } from '../queries/graphql-types';
 import type { SortKeys } from '../search/searchTypes';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';

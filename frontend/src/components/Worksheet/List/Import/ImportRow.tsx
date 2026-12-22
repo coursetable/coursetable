@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
 import { buildCourseImports } from './courseImports';
-import { updateWorksheetCourses } from '../../../../queries/api';
+import { updateWorksheetCourses } from '../../../../queries/api/worksheets';
 import {
   useWorksheetNumberOptions,
   type WorksheetCourse,

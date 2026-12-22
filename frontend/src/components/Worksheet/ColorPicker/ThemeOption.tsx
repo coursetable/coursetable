@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { MdEdit } from 'react-icons/md';
-import type { ColorTheme } from '../../../queries/api';
+import type { ColorTheme } from '../../../queries/api/colorThemes';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the color picker components.
 import styles from './ColorPickerButton.module.css';

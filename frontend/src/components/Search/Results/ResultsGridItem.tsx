@@ -8,7 +8,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import type { ResultItemData } from './Results';
 import { SeasonTag, CourseCode, ratingTypes } from './ResultsItemCommon';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import { useStore } from '../../../store';
 import { generateRandomColor } from '../../../utilities/common';
 import {

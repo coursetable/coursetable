@@ -1,7 +1,7 @@
 import type { SetStateAction } from 'react';
 import type { StateCreator } from 'zustand';
 
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import { defaultFilters } from '../search/searchConstants';
 import type { Filters } from '../search/searchTypes';
 import type { Store } from '../store';

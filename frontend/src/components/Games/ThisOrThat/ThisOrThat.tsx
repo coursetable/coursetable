@@ -1,27 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Modal } from 'react-bootstrap';
-import confetti from 'canvas-confetti';
 import chroma from 'chroma-js';
 import { toast } from 'sonner';
-import type { CatalogListing } from '../../queries/api';
-import { useStore } from '../../store';
-import { workloadColormap } from '../../utilities/constants';
-import { getWorkloadRatings } from '../../utilities/course';
-import SkillBadge from '../SkillBadge';
-import { RatingBubble, TextComponent } from '../Typography';
+import CourseCard from './CourseCard';
+import {
+  type GamePair,
+  NUM_ROUNDS,
+  getEligibleListings,
+  hasEnoughPairs,
+  selectPairs,
+} from './pairs';
+import { useStore } from '../../../store';
+import { getWorkloadRatings } from '../../../utilities/course';
 import styles from './ThisOrThat.module.css';
 
-const NUM_ROUNDS = 10;
 const ROUND_TIME_MS = 10_000;
 const TIMER_TICK_MS = 100;
 const TIMER_RING_RADIUS = 17;
 const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * TIMER_RING_RADIUS;
 
 const timerColormap = chroma.scale(['#f8696b', '#ffeb84']).domain([0, 0.4]);
-
-type GamePair = [CatalogListing, CatalogListing];
 
 type Phase =
   | { kind: 'guessing'; roundIndex: number; score: number }
@@ -33,205 +33,6 @@ type Phase =
       picked: 0 | 1 | null;
     }
   | { kind: 'finished'; score: number };
-
-// Cross-listed listings share one course, so dedupe by course to avoid
-// pairing a course with itself or counting it twice toward the minimum
-function getEligibleListings(searchData: CatalogListing[]): CatalogListing[] {
-  const seen = new Set<number>();
-  return searchData.filter((l) => {
-    if (l.school !== 'YC' || getWorkloadRatings(l.course, 'stat') === null)
-      return false;
-    if (seen.has(l.course.course_id)) return false;
-    seen.add(l.course.course_id);
-    return true;
-  });
-}
-
-// Cards show workloads rounded to one decimal, so compare at that precision;
-// otherwise e.g. 3.04 vs 2.96 would both show 3.0 but still have a "winner"
-function displayedWorkload(listing: CatalogListing): number {
-  return Number(getWorkloadRatings(listing.course, 'stat')!.toFixed(1));
-}
-
-// At least NUM_ROUNDS pairs with distinct displayed workloads must exist for
-// selectPairs to fill every round without repeats
-function hasEnoughPairs(eligible: CatalogListing[]): boolean {
-  if (eligible.length < 20) return false;
-  const workloads = new Set(eligible.map(displayedWorkload));
-  return workloads.size >= 2;
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const result = [...arr];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j]!, result[i]!];
-  }
-  return result;
-}
-
-function selectPairs(eligible: CatalogListing[]): GamePair[] {
-  const pool = shuffle(eligible).slice(0, 200);
-
-  const pairs: { a: CatalogListing; b: CatalogListing; diff: number }[] = [];
-  for (let i = 0; i < pool.length; i++) {
-    for (let j = i + 1; j < pool.length; j++) {
-      if (displayedWorkload(pool[i]!) === displayedWorkload(pool[j]!)) continue;
-      const wa = getWorkloadRatings(pool[i]!.course, 'stat')!;
-      const wb = getWorkloadRatings(pool[j]!.course, 'stat')!;
-      pairs.push({ a: pool[i]!, b: pool[j]!, diff: Math.abs(wa - wb) });
-    }
-  }
-  if (pairs.length < NUM_ROUNDS) return [];
-
-  pairs.sort((x, y) => y.diff - x.diff);
-
-  // Split the ranked pairs into NUM_ROUNDS equal buckets (easiest first) and
-  // sample one pair uniformly from each, so difficulty rises every round
-  const bucketSize = Math.floor(pairs.length / NUM_ROUNDS);
-  return Array.from({ length: NUM_ROUNDS }, (_, i) => {
-    const idx = i * bucketSize + Math.floor(Math.random() * bucketSize);
-    const { a, b } = pairs[idx]!;
-    return (Math.random() < 0.5 ? [a, b] : [b, a]) as GamePair;
-  });
-}
-
-function CourseCard({
-  listing,
-  revealed,
-  cardState,
-  showConfetti,
-  onClick,
-}: {
-  readonly listing: CatalogListing;
-  readonly revealed: boolean;
-  readonly cardState: 'default' | 'correct' | 'wrong' | 'other';
-  readonly showConfetti: boolean;
-  readonly onClick?: () => void;
-}) {
-  const cardRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!showConfetti || !cardRef.current) return undefined;
-
-    const canvas = document.createElement('canvas');
-    canvas.style.cssText =
-      'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;pointer-events:none';
-    document.body.appendChild(canvas);
-
-    const fire = confetti.create(canvas, { resize: true, useWorker: false });
-    const rect = cardRef.current.getBoundingClientRect();
-
-    const opts = {
-      particleCount: 40,
-      spread: 55,
-      startVelocity: 28,
-      gravity: 1.2,
-      ticks: 80,
-      colors: [
-        '#468ff2',
-        '#f2a046',
-        '#63b37b',
-        '#f26b8a',
-        '#a46bf2',
-        '#f2e046',
-      ],
-    };
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-
-    void Promise.all([
-      fire({
-        ...opts,
-        angle: 135,
-        origin: { x: rect.left / W, y: rect.top / H },
-      }),
-      fire({
-        ...opts,
-        angle: 45,
-        origin: { x: rect.right / W, y: rect.top / H },
-      }),
-    ]).then(() => canvas.remove());
-
-    // Stop the animation and drop the canvas if the round advances or the
-    // game closes mid-burst
-    return () => {
-      fire.reset();
-      canvas.remove();
-    };
-  }, [showConfetti]);
-
-  const workloadStat = getWorkloadRatings(listing.course, 'stat');
-  const workloadDisplay = getWorkloadRatings(listing.course, 'display');
-
-  const professors = listing.course.course_professors
-    .map((cp) => cp.professor.name)
-    .join(', ');
-
-  const description = listing.course.description ?? '';
-  const allSkillsAreas = [...listing.course.skills, ...listing.course.areas];
-  const isClickable = cardState === 'default';
-
-  return (
-    <button
-      type="button"
-      ref={cardRef}
-      className={clsx(
-        styles.courseCard,
-        cardState === 'correct' && styles.correct,
-        cardState === 'wrong' && styles.wrong,
-        cardState === 'other' && styles.other,
-      )}
-      onClick={isClickable ? onClick : undefined}
-      tabIndex={isClickable ? 0 : -1}
-      aria-label={`Select ${listing.course.title} as having the higher workload`}
-    >
-      {(cardState === 'correct' || cardState === 'wrong') && (
-        <div
-          className={clsx(
-            styles.cardBadge,
-            cardState === 'correct'
-              ? styles.cardBadgeCorrect
-              : styles.cardBadgeWrong,
-          )}
-        >
-          {cardState === 'correct' ? '✓' : '✗'}
-        </div>
-      )}
-      <div className={styles.cardBody}>
-        <div className={styles.cardTitle}>{listing.course.title}</div>
-        <div className={styles.cardMeta}>
-          <TextComponent type="tertiary" className={styles.cardCode}>
-            {listing.course_code}
-          </TextComponent>
-          {allSkillsAreas.map((s) => (
-            <SkillBadge key={s} skill={s} />
-          ))}
-        </div>
-        {description && (
-          <div className={styles.cardDescription}>{description}</div>
-        )}
-        {professors && (
-          <TextComponent type="tertiary" className={styles.cardProfessors}>
-            {professors}
-          </TextComponent>
-        )}
-      </div>
-      <div className={styles.workloadRow}>
-        <TextComponent type="tertiary" className={styles.workloadLabel}>
-          Workload
-        </TextComponent>
-        <RatingBubble
-          rating={revealed ? workloadStat : undefined}
-          colorMap={workloadColormap}
-          className={styles.workloadBubble}
-        >
-          {revealed ? workloadDisplay : '?'}
-        </RatingBubble>
-      </div>
-    </button>
-  );
-}
 
 export default function ThisOrThat({
   onClose,

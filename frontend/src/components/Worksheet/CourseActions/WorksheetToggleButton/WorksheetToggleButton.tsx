@@ -19,7 +19,7 @@ import WorksheetToggleOption from './WorksheetToggleOption';
 import { CUR_YEAR } from '../../../../config';
 import { seasons } from '../../../../data/catalogSeasons';
 import type { LatestCurrentOfferingQuery } from '../../../../generated/graphql-types';
-import { updateWorksheetCourses } from '../../../../queries/api';
+import { updateWorksheetCourses } from '../../../../queries/api/worksheets';
 import { LatestCurrentOfferingDocument } from '../../../../queries/graphql-queries';
 import type { Season } from '../../../../queries/graphql-types';
 import {

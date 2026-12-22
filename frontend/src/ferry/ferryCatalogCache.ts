@@ -6,7 +6,7 @@ import {
   fetchEvals,
   type CatalogMetadata,
   type CatalogListing,
-} from '../queries/api';
+} from '../queries/api/catalog';
 import type { Crn, Season } from '../queries/graphql-types';
 
 const courseDataLock = new AsyncLock();

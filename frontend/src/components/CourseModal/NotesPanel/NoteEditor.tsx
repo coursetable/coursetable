@@ -7,7 +7,7 @@ import { isWebLink, parseNoteContent } from './noteContent';
 import { NoteShortcuts } from './noteExtensions';
 import { createNoteSaver, type NoteSaveStatus } from './noteSaver';
 import NoteToolbar from './NoteToolbar';
-import { saveCourseNote } from '../../../queries/api';
+import { saveCourseNote } from '../../../queries/api/courseNotes';
 import styles from './NoteEditor.module.css';
 
 const MAX_NOTE_LENGTH = 5000;

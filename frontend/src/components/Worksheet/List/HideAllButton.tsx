@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BsEye, BsEyeSlash } from 'react-icons/bs';
 
-import { setCourseHidden } from '../../../queries/api';
+import { setCourseHidden } from '../../../queries/api/worksheets';
 import type { WorksheetCourse } from '../../../slices/WorksheetSlice';
 import { useStore } from '../../../store';
 

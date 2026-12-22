@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
-import { updateWorksheetMetadata } from '../../../queries/api';
+import { updateWorksheetMetadata } from '../../../queries/api/worksheets';
 import type { Season } from '../../../queries/graphql-types';
 import { useStore } from '../../../store';
 import {

@@ -9,7 +9,7 @@ import {
   getSharedProfile,
   isLoadedSharedProfile,
   type SharedProfile,
-} from '../queries/api';
+} from '../queries/api/profile';
 import type { NetId } from '../queries/graphql-types';
 import { useStore } from '../store';
 import { suspended } from '../utilities/display';

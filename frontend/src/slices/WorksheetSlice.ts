@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { CUR_SEASON } from '../config';
 import { seasons as allSeasons } from '../data/catalogSeasons';
 import { useWorksheetInfo } from '../hooks/useFerry';
-import type { UserWorksheets } from '../queries/api';
+import type { UserWorksheets } from '../queries/api/worksheets';
 import {
   type Season,
   type Crn,

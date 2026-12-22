@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import NoteEditor from './NoteEditor';
 import { whenNotesSaved } from './noteSaver';
 import type { CourseModalPrefetchListingDataFragment } from '../../../generated/graphql-types';
-import { fetchCourseNote } from '../../../queries/api';
+import { fetchCourseNote } from '../../../queries/api/courseNotes';
 import { useCourseSectionsQuery } from '../../../queries/graphql-queries';
 import Spinner from '../../Spinner';
 import { TextComponent } from '../../Typography';

@@ -10,7 +10,7 @@ import {
   deleteColorTheme,
   updateColorTheme,
   type ColorTheme,
-} from '../../../queries/api';
+} from '../../../queries/api/colorThemes';
 import { Input } from '../../Typography';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the color picker components.

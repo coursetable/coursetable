@@ -2,14 +2,10 @@ import type express from 'express';
 import asyncHandler from 'express-async-handler';
 import z from 'zod';
 
-import {
-  updateWorksheetCourses,
-  getUserInfo,
-  getUserWorksheet,
-  updateWorksheetMetadata,
-  updateWishlistCourses,
-  getUserWishlist,
-} from './user.handlers.js';
+import { getUserInfo, getUserWorksheet } from './user.handlers.js';
+import { updateWishlistCourses, getUserWishlist } from './wishlist.handlers.js';
+import { updateWorksheetCourses } from './worksheet.handlers.js';
+import { updateWorksheetMetadata } from './worksheetMetadata.handlers.js';
 import { getYaleMojiAvatar, getYaleMojiAvatars } from './yalemoji.js';
 import { authBasic } from '../auth/auth.handlers.js';
 

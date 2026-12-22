@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 
 import { getCourseData } from '../ferry/ferryCatalogCache';
-import type { UserWorksheets } from '../queries/api';
+import type { UserWorksheets } from '../queries/api/worksheets';
 import type { Season } from '../queries/graphql-types';
 import { useStore } from '../store';
 import type { WorksheetCourse } from '../types/worksheetCourse';

@@ -5,7 +5,7 @@ import AddFriendOption from './AddFriendOption';
 import AddFriendSingleValue from './AddFriendSingleValue';
 import type { OptionType } from './addFriendTypes';
 import { FriendContext } from './FriendContext';
-import { searchProfiles } from '../../../../queries/api';
+import { searchProfiles } from '../../../../queries/api/profile';
 import { useStore } from '../../../../store';
 import { Popout } from '../../../Search/Controls/Popout';
 import { PopoutSelect } from '../../../Search/Controls/PopoutSelect';

@@ -15,7 +15,7 @@ import ResetColorsModal from './ResetColorsModal';
 import {
   updateWorksheetCourses,
   updateWorksheetMetadata,
-} from '../../../../queries/api';
+} from '../../../../queries/api/worksheets';
 import type { WorksheetCourse } from '../../../../slices/WorksheetSlice';
 import { useStore } from '../../../../store';
 import { applyTheme, changedColors } from '../../../../utilities/colorTheme';

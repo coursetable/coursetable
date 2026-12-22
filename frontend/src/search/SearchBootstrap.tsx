@@ -14,7 +14,7 @@ import { useSearchUrlSync } from './url/useSearchUrlSync';
 import { useFilterState } from './useFilterState';
 import { seasons } from '../data/catalogSeasons';
 import { useCourseData, useWorksheetInfo } from '../hooks/useFerry';
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import type { Season } from '../queries/graphql-types';
 import { useStore } from '../store';
 import { weekdays } from '../utilities/constants';

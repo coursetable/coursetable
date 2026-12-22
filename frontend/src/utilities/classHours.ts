@@ -1,5 +1,5 @@
 import { isDiscussionSection, toRangeTime, toWeekdayStrings } from './course';
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import type { Season } from '../queries/graphql-types';
 
 type Meeting = {

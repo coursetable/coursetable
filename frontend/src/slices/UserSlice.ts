@@ -1,23 +1,23 @@
 import { toast } from 'sonner';
 import type { StateCreator } from 'zustand';
+import { fetchColorThemes, type ColorTheme } from '../queries/api/colorThemes';
 import {
-  getUserInfo,
-  fetchUserWorksheets,
   fetchFriendWorksheets,
   fetchFriendReqs,
   fetchOutgoingFriendReqs,
   addFriend as baseAddFriend,
   requestAddFriend as baseRequestAddFriend,
   removeFriend as baseRemoveFriend,
-  type UserInfo,
-  type WishlistItem,
-  type UserWorksheets,
   type FriendRecord,
   type FriendRequests,
+} from '../queries/api/friends';
+import { getUserInfo, type UserInfo } from '../queries/api/user';
+import {
+  fetchUserWorksheets,
+  type WishlistItem,
+  type UserWorksheets,
   fetchUserWishlist,
-  fetchColorThemes,
-  type ColorTheme,
-} from '../queries/api';
+} from '../queries/api/worksheets';
 import type { NetId } from '../queries/graphql-types';
 import type { Store } from '../store';
 

@@ -8,7 +8,7 @@ import {
   getWorksheetTheme,
   randomSlots,
 } from './colorTheme';
-import type { ColorTheme } from '../queries/api';
+import type { ColorTheme } from '../queries/api/colorThemes';
 import type { Crn } from '../queries/graphql-types';
 
 const theme = (id: number, isDefault = false): ColorTheme => ({
