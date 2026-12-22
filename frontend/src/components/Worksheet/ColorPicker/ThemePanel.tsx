@@ -5,7 +5,10 @@ import { FaPlus } from 'react-icons/fa6';
 import { useShallow } from 'zustand/react/shallow';
 import ThemeEditor, { type ThemeDraft } from './ThemeEditor';
 import ThemeOption from './ThemeOption';
-import { createColorTheme, type ColorTheme } from '../../../queries/api';
+import {
+  createColorTheme,
+  type ColorTheme,
+} from '../../../queries/api/colorThemes';
 import { useStore } from '../../../store';
 import { toSeasonString } from '../../../utilities/course';
 

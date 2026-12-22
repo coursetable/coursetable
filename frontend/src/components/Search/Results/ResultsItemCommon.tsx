@@ -6,7 +6,7 @@ import { AiOutlineStar } from 'react-icons/ai';
 import { BiBookOpen } from 'react-icons/bi';
 import { IoPersonOutline } from 'react-icons/io5';
 import { useLastUpdated } from '../../../hooks/useLastUpdated';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import type { Season } from '../../../queries/graphql-types';
 import {
   ratingColormap,

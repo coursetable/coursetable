@@ -9,7 +9,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { CourseModalPrefetchListingDataFragment } from '../../generated/graphql-types';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { useWishlist } from '../../hooks/useWishlist';
-import { updateWishlistCourses } from '../../queries/api';
+import { updateWishlistCourses } from '../../queries/api/worksheets';
 import type { Crn, Season } from '../../queries/graphql-types';
 import { useStore } from '../../store';
 import { isInWishlist } from '../../utilities/course';

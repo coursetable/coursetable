@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { clearYaleMojiCache, subscribeYaleMoji } from './yalemojiCache';
-import type { YaleMojiAvatar } from '../queries/api';
+import type { YaleMojiAvatar } from '../queries/api/user';
 import type { NetId } from '../queries/graphql-types';
 import { useStore } from '../store';
 

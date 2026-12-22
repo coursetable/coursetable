@@ -9,7 +9,7 @@ import {
   type SimpleDate,
   type SeasonCalendar,
 } from '../config';
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import type { Season } from '../queries/graphql-types';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
 

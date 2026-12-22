@@ -1,4 +1,4 @@
-import { getYaleMojiAvatars, type YaleMojiAvatar } from '../queries/api';
+import { getYaleMojiAvatars, type YaleMojiAvatar } from '../queries/api/user';
 
 type Listener = (avatar: YaleMojiAvatar | null) => void;
 type Entry = {

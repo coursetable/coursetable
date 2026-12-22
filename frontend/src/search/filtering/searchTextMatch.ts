@@ -1,4 +1,4 @@
-import type { CatalogListing } from '../../queries/api';
+import type { CatalogListing } from '../../queries/api/catalog';
 import { subjects } from '../../utilities/constants';
 
 /**

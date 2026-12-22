@@ -1,4 +1,4 @@
-import type { MyProfile } from '../../queries/api';
+import type { MyProfile } from '../../queries/api/profile';
 
 export function nameFieldPlaceholders(
   profile: Pick<

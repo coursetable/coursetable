@@ -11,7 +11,7 @@ import {
   deleteSavedSearch,
   createSavedSearch,
   type SavedSearch,
-} from '../../../queries/api';
+} from '../../../queries/api/savedSearches';
 import { defaultFilters } from '../../../search/searchConstants';
 import { getFilterValues } from '../../../search/searchTypes';
 import {

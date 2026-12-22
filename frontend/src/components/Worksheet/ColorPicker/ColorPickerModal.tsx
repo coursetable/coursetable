@@ -8,7 +8,7 @@ import ThemePanel from './ThemePanel';
 import {
   updateWorksheetCourses,
   updateWorksheetMetadata,
-} from '../../../queries/api';
+} from '../../../queries/api/worksheets';
 import { useColorPickerPreview } from '../../../slices/CalendarSlice';
 import { useStore } from '../../../store';
 import {

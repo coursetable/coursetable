@@ -1,6 +1,6 @@
 import { Modal, Button, DropdownButton, Dropdown } from 'react-bootstrap';
 import { useShallow } from 'zustand/react/shallow';
-import { updateWorksheetCourses } from '../../../queries/api';
+import { updateWorksheetCourses } from '../../../queries/api/worksheets';
 import { useWorksheetNumberOptions } from '../../../slices/WorksheetSlice';
 import { useStore } from '../../../store';
 

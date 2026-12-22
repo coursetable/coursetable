@@ -14,7 +14,7 @@ import {
   ratingTypes,
 } from './ResultsItemCommon';
 import { useSearch } from '../../../hooks/useSearch';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import { useStore } from '../../../store';
 import { generateRandomColor } from '../../../utilities/common';
 import {

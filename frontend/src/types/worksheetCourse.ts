@@ -1,4 +1,4 @@
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import type { Crn } from '../queries/graphql-types';
 
 export interface WorksheetCourse {

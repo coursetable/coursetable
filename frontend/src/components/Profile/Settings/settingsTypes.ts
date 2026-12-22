@@ -1,4 +1,4 @@
-import type { ProfilePrivacy } from '../../../queries/api';
+import type { ProfilePrivacy } from '../../../queries/api/profile';
 
 export type SaveSetting = (patch: {
   profilePageEnabled?: boolean;

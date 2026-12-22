@@ -14,7 +14,7 @@ import {
   requestChallenge,
   verifyChallenge,
   type RequestChallengeResBody,
-} from '../queries/api';
+} from '../queries/api/challenge';
 import { useStore } from '../store';
 import styles from './Challenge.module.css';
 

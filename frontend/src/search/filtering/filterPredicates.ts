@@ -1,4 +1,4 @@
-import type { CatalogListing } from '../../queries/api';
+import type { CatalogListing } from '../../queries/api/catalog';
 import { isDiscussionSection, isGraduate } from '../../utilities/course';
 import type { BooleanAttributes } from '../searchTypes';
 

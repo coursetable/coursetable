@@ -4,7 +4,7 @@ import { ListGroup, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BsExclamationTriangleFill } from 'react-icons/bs';
 import { useShallow } from 'zustand/react/shallow';
 import { useWorksheetCalendarListContext } from './WorksheetCalendarListContext';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import { useStore } from '../../../store';
 import { getPreviewCalendarEvent } from '../../../utilities/calendar';
 import {

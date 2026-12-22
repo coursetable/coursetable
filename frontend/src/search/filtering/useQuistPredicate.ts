@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import * as Sentry from '@sentry/react';
 import { buildEvaluator } from 'quist';
-import type { CatalogListing } from '../../queries/api';
+import type { CatalogListing } from '../../queries/api/catalog';
 import type { Store } from '../../store';
 import type { WorksheetCourse } from '../../types/worksheetCourse';
 import {

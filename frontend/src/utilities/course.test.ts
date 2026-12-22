@@ -12,7 +12,7 @@ import {
   toWeekdayStrings,
 } from './course';
 import { CUR_YEAR } from '../config';
-import type { CatalogListing } from '../queries/api';
+import type { CatalogListing } from '../queries/api/catalog';
 import type { Crn, Season } from '../queries/graphql-types';
 import type { WorksheetCourse } from '../types/worksheetCourse';
 

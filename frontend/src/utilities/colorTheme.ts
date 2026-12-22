@@ -1,5 +1,5 @@
 import { classicColors } from './constants';
-import type { ColorTheme } from '../queries/api';
+import type { ColorTheme } from '../queries/api/colorThemes';
 import type { Crn } from '../queries/graphql-types';
 
 // Stands in for the user's Classic until their themes load, and for worksheets

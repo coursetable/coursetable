@@ -7,12 +7,18 @@ import {
   fetchFriendWorksheets,
   removeFriend,
   requestAddFriend,
-} from '../queries/api';
+} from '../queries/api/friends';
 import type { NetId } from '../queries/graphql-types';
 import type { Store } from '../store';
 
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), error: vi.fn() } }));
-vi.mock('../queries/api', () => ({
+vi.mock('../queries/api/colorThemes', () => ({ fetchColorThemes: vi.fn() }));
+vi.mock('../queries/api/user', () => ({ getUserInfo: vi.fn() }));
+vi.mock('../queries/api/worksheets', () => ({
+  fetchUserWorksheets: vi.fn(),
+  fetchUserWishlist: vi.fn(),
+}));
+vi.mock('../queries/api/friends', () => ({
   fetchFriendReqs: vi.fn(),
   fetchOutgoingFriendReqs: vi.fn(),
   fetchFriendWorksheets: vi.fn(),

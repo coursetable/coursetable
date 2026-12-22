@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 import { resetCatalogCache } from '../../ferry/ferryCatalogCache';
 import { useFerry } from '../../hooks/useFerry';
-import { revokeEvaluationsAccess } from '../../queries/api';
+import { revokeEvaluationsAccess } from '../../queries/api/profile';
 import { useStore, type Store } from '../../store';
 import { bumpCatalogCacheBustToken } from '../../utilities/catalogCache';
 import { createCatalogLink } from '../../utilities/navigation';

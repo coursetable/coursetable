@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import { checkAuth } from '../queries/api';
+import { checkAuth } from '../queries/api/auth';
 import type { Store } from '../store';
 
 type AuthStatus =

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BsEyeSlash, BsEye } from 'react-icons/bs';
 import { useShallow } from 'zustand/react/shallow';
-import { setCourseHidden } from '../../../queries/api';
+import { setCourseHidden } from '../../../queries/api/worksheets';
 import type { Crn } from '../../../queries/graphql-types';
 import { useStore } from '../../../store';
 import styles from './WorksheetHideButton.module.css';

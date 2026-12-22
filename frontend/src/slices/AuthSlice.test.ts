@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createAuthSlice } from './AuthSlice';
-import { checkAuth } from '../queries/api';
+import { checkAuth } from '../queries/api/auth';
 import type { Store } from '../store';
 
-vi.mock('../queries/api', () => ({ checkAuth: vi.fn() }));
+vi.mock('../queries/api/auth', () => ({ checkAuth: vi.fn() }));
 
 function harness(user?: Store['user']) {
   let state = {

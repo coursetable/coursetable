@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import NoStatsTip from './NoStatsTip';
 import StatPill from './StatPill';
 import { formatter } from './statsListFormatter';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import { usePastCourseMeetingsQuery } from '../../../queries/graphql-queries';
 import { useStore } from '../../../store';
 import {

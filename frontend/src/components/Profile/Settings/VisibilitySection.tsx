@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import clsx from 'clsx';
 import { Form } from 'react-bootstrap';
 import type { SaveSetting } from './settingsTypes';
-import type { ProfilePrivacy } from '../../../queries/api';
+import type { ProfilePrivacy } from '../../../queries/api/profile';
 import { TextComponent } from '../../Typography';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the profile page components.

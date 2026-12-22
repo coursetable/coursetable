@@ -16,7 +16,7 @@ import ResultsItem from './ResultsItem';
 import WindowScroller from './WindowScroller';
 
 import NoCoursesFound from '../../../images/no_courses_found.svg';
-import type { CatalogListing } from '../../../queries/api';
+import type { CatalogListing } from '../../../queries/api/catalog';
 import { useStore } from '../../../store';
 import { useSessionStorageState } from '../../../utilities/browserStorage';
 import { toSeasonString } from '../../../utilities/course';

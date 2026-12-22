@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { fetchWorksheetDemand } from '../queries/api';
+import { fetchWorksheetDemand } from '../queries/api/worksheets';
 
 export function useWorksheetDemand(
   crn: number,

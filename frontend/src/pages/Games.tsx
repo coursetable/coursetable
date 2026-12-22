@@ -5,7 +5,9 @@ import { TextComponent } from '../components/Typography';
 import { suspended } from '../utilities/display';
 import styles from './Games.module.css';
 
-const ThisOrThat = suspended(() => import('../components/Games/ThisOrThat'));
+const ThisOrThat = suspended(
+  () => import('../components/Games/ThisOrThat/ThisOrThat'),
+);
 
 type GameCard = {
   readonly id: string;

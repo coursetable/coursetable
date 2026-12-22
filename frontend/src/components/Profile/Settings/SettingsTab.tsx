@@ -10,7 +10,7 @@ import {
   getMyProfile,
   updateMyProfile,
   type ProfilePrivacy,
-} from '../../../queries/api';
+} from '../../../queries/api/profile';
 import { useStore, type Store } from '../../../store';
 import { TextComponent } from '../../Typography';
 

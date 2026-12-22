@@ -2,7 +2,7 @@ import {
   getYaleMojiAvatar,
   yaleMojiAvatarSchema,
   type YaleMojiAvatar,
-} from '../queries/api';
+} from '../queries/api/user';
 import type { NetId } from '../queries/graphql-types';
 
 const STORAGE_KEY = 'coursetable-yalemoji';

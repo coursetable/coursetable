@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { components, type MenuListProps } from 'react-select';
 import { useShallow } from 'zustand/react/shallow';
 import WSNameInput from './WSNameInput';
-import { updateWorksheetMetadata } from '../../../../queries/api';
+import { updateWorksheetMetadata } from '../../../../queries/api/worksheets';
 import type { WorksheetNumberOption } from '../../../../slices/WorksheetSlice';
 import { useStore } from '../../../../store';
 
