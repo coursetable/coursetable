@@ -871,6 +871,27 @@ export function useCourseDataFromListingIdsLazyQuery(
     Types.CourseDataFromListingIdsQueryVariables
   >(CourseDataFromListingIdsDocument, options);
 }
+// @ts-ignore
+export function useCourseDataFromListingIdsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    Types.CourseDataFromListingIdsQuery,
+    Types.CourseDataFromListingIdsQueryVariables
+  >,
+): Apollo.UseSuspenseQueryResult<
+  Types.CourseDataFromListingIdsQuery,
+  Types.CourseDataFromListingIdsQueryVariables
+>;
+export function useCourseDataFromListingIdsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        Types.CourseDataFromListingIdsQuery,
+        Types.CourseDataFromListingIdsQueryVariables
+      >,
+): Apollo.UseSuspenseQueryResult<
+  Types.CourseDataFromListingIdsQuery | undefined,
+  Types.CourseDataFromListingIdsQueryVariables
+>;
 export function useCourseDataFromListingIdsSuspenseQuery(
   baseOptions?:
     | Apollo.SkipToken
@@ -976,6 +997,27 @@ export function useCourseDataFromSameCourseIdsLazyQuery(
     Types.CourseDataFromSameCourseIdsQueryVariables
   >(CourseDataFromSameCourseIdsDocument, options);
 }
+// @ts-ignore
+export function useCourseDataFromSameCourseIdsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    Types.CourseDataFromSameCourseIdsQuery,
+    Types.CourseDataFromSameCourseIdsQueryVariables
+  >,
+): Apollo.UseSuspenseQueryResult<
+  Types.CourseDataFromSameCourseIdsQuery,
+  Types.CourseDataFromSameCourseIdsQueryVariables
+>;
+export function useCourseDataFromSameCourseIdsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        Types.CourseDataFromSameCourseIdsQuery,
+        Types.CourseDataFromSameCourseIdsQueryVariables
+      >,
+): Apollo.UseSuspenseQueryResult<
+  Types.CourseDataFromSameCourseIdsQuery | undefined,
+  Types.CourseDataFromSameCourseIdsQueryVariables
+>;
 export function useCourseDataFromSameCourseIdsSuspenseQuery(
   baseOptions?:
     | Apollo.SkipToken
@@ -1242,4 +1284,116 @@ export type PastCourseMeetingsSuspenseQueryHookResult = ReturnType<
 export type PastCourseMeetingsQueryResult = Apollo.QueryResult<
   Types.PastCourseMeetingsQuery,
   Types.PastCourseMeetingsQueryVariables
+>;
+export const AcademicCalendarEventsDocument = gql`
+  query AcademicCalendarEvents($seasonCode: String!) {
+    academic_calendar_events(
+      where: { season_code: { _eq: $seasonCode } }
+      order_by: { start_date: asc }
+    ) {
+      event_type
+      start_date
+      end_date
+      transfer_day
+    }
+  }
+`;
+
+/**
+ * __useAcademicCalendarEventsQuery__
+ *
+ * To run a query within a React component, call `useAcademicCalendarEventsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAcademicCalendarEventsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAcademicCalendarEventsQuery({
+ *   variables: {
+ *      seasonCode: // value for 'seasonCode'
+ *   },
+ * });
+ */
+export function useAcademicCalendarEventsQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  > &
+    (
+      | {
+          variables: Types.AcademicCalendarEventsQueryVariables;
+          skip?: boolean;
+        }
+      | { skip: boolean }
+    ),
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  >(AcademicCalendarEventsDocument, options);
+}
+export function useAcademicCalendarEventsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  >(AcademicCalendarEventsDocument, options);
+}
+// @ts-ignore
+export function useAcademicCalendarEventsSuspenseQuery(
+  baseOptions?: Apollo.SuspenseQueryHookOptions<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  >,
+): Apollo.UseSuspenseQueryResult<
+  Types.AcademicCalendarEventsQuery,
+  Types.AcademicCalendarEventsQueryVariables
+>;
+export function useAcademicCalendarEventsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        Types.AcademicCalendarEventsQuery,
+        Types.AcademicCalendarEventsQueryVariables
+      >,
+): Apollo.UseSuspenseQueryResult<
+  Types.AcademicCalendarEventsQuery | undefined,
+  Types.AcademicCalendarEventsQueryVariables
+>;
+export function useAcademicCalendarEventsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        Types.AcademicCalendarEventsQuery,
+        Types.AcademicCalendarEventsQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === Apollo.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<
+    Types.AcademicCalendarEventsQuery,
+    Types.AcademicCalendarEventsQueryVariables
+  >(AcademicCalendarEventsDocument, options);
+}
+export type AcademicCalendarEventsQueryHookResult = ReturnType<
+  typeof useAcademicCalendarEventsQuery
+>;
+export type AcademicCalendarEventsLazyQueryHookResult = ReturnType<
+  typeof useAcademicCalendarEventsLazyQuery
+>;
+export type AcademicCalendarEventsSuspenseQueryHookResult = ReturnType<
+  typeof useAcademicCalendarEventsSuspenseQuery
+>;
+export type AcademicCalendarEventsQueryResult = Apollo.QueryResult<
+  Types.AcademicCalendarEventsQuery,
+  Types.AcademicCalendarEventsQueryVariables
 >;

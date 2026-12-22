@@ -289,3 +289,15 @@ query PastCourseMeetings($sameCourseIds: [Int!]!, $seasonCode: String!) {
     }
   }
 }
+
+query AcademicCalendarEvents($seasonCode: String!) {
+  academic_calendar_events(
+    where: { season_code: { _eq: $seasonCode } }
+    order_by: { start_date: asc }
+  ) {
+    event_type
+    start_date
+    end_date
+    transfer_day
+  }
+}

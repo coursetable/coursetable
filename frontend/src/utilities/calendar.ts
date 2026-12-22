@@ -1,14 +1,10 @@
 import { DateLocalizer, type DateLocalizerSpec } from 'react-big-calendar';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
+import type { SeasonCalendar } from './academicCalendar';
 import { weekdays } from './constants';
 import { toRangeTime, toSeasonString } from './course';
 import type { PersonalBlock } from './personalBlock';
-import {
-  academicCalendars,
-  type SimpleDate,
-  type SeasonCalendar,
-} from '../config';
 import type { CatalogListing } from '../queries/api/catalog';
 import type { Season } from '../queries/graphql-types';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
@@ -17,11 +13,9 @@ import type { WorksheetCourse } from '../slices/WorksheetSlice';
  * The string never has the time zone offset, but it should always be Eastern
  * time.
  */
-function isoString(date: Date | SimpleDate, time?: string) {
-  const d = Array.isArray(date)
-    ? new Date(Date.UTC(date[0], date[1] - 1, date[2]))
-    : // Avoid mutations
-      new Date(date);
+function isoString(date: Date | string, time?: string) {
+  // Avoid mutations. Note that (input) date-only strings are parsed as UTC
+  const d = new Date(date);
   if (time) {
     const [hourString, minuteString] = time.split(':') as [string, string];
     const hour = parseInt(hourString, 10);
@@ -43,12 +37,8 @@ function isoString(date: Date | SimpleDate, time?: string) {
  * to the earliest date.
  * @returns The date in question.
  */
-function firstDaySince(reference: Date | SimpleDate, days: number[]) {
-  const referenceDate = new Date(
-    Array.isArray(reference)
-      ? Date.UTC(reference[0], reference[1] - 1, reference[2])
-      : reference,
-  );
+function firstDaySince(reference: string, days: number[]) {
+  const referenceDate = new Date(reference);
   const offsets = days.map(
     (day) => (((day - referenceDate.getUTCDay()) % 7) + 7) % 7, // Positive offset (0–6)
   );
@@ -57,16 +47,13 @@ function firstDaySince(reference: Date | SimpleDate, days: number[]) {
   return referenceDate;
 }
 
-/** Whether `date` is between the first and last day of classes of `season`. */
-export function isSeasonInSession(season: Season, date: Date) {
-  const calendar = academicCalendars[season];
-  if (!calendar) return false;
-  const [startYear, startMonth, startDay] = calendar.start;
-  const [endYear, endMonth, endDay] = calendar.end;
-  return (
-    date >= new Date(startYear, startMonth - 1, startDay) &&
-    date < new Date(endYear, endMonth - 1, endDay + 1)
-  );
+/** Whether `date` is between the first and last day of classes. */
+export function isInSession(calendar: SeasonCalendar, date: Date) {
+  // Without a time zone, date-time strings are parsed as local time
+  const start = new Date(`${calendar.start}T00:00:00`);
+  const end = new Date(`${calendar.end}T00:00:00`);
+  end.setDate(end.getDate() + 1);
+  return date >= start && date < end;
 }
 
 const dayToCode: { [key: number]: string } = {
@@ -85,11 +72,10 @@ function datesInBreak(
   time: string,
 ) {
   return breaks.flatMap((b) => {
-    const start = new Date(Date.UTC(b.start[0], b.start[1] - 1, b.start[2]));
-    const end = Date.UTC(b.end[0], b.end[1] - 1, b.end[2]);
+    const end = new Date(b.end).getTime();
     const dates: string[] = [];
     for (
-      const date = start;
+      const date = new Date(b.start);
       date.getTime() <= end;
       date.setUTCDate(date.getUTCDate() + 1)
     )
@@ -98,16 +84,24 @@ function datesInBreak(
   });
 }
 
-function transferDays(
+/**
+ * On a transfer date, classes of another weekday replace the usual ones. A
+ * class that meets on both weekdays is unaffected: it meets as usual.
+ */
+function transferDates(
   transfers: SeasonCalendar['transfers'],
   days: number[],
   time: string,
 ) {
-  return transfers.map((t) => {
-    const day = new Date(Date.UTC(t.date[0], t.date[1] - 1, t.date[2]));
-    if (days.includes(t.day)) return isoString(day, time);
-    return '';
-  });
+  const added: string[] = [];
+  const removed: string[] = [];
+  for (const { date, day } of transfers) {
+    const meetsUsually = days.includes(new Date(date).getUTCDay());
+    const meetsInstead = days.includes(day);
+    if (meetsInstead && !meetsUsually) added.push(isoString(date, time));
+    if (meetsUsually && !meetsInstead) removed.push(isoString(date, time));
+  }
+  return { added, removed };
 }
 
 /**
@@ -293,11 +287,13 @@ export function getCalendarEvents(
   type: 'gcal',
   courses: WorksheetCourse[],
   viewedSeason: Season,
+  seasonCalendar: SeasonCalendar,
 ): GCalEvent[];
 export function getCalendarEvents(
   type: 'ics',
   courses: WorksheetCourse[],
   viewedSeason: Season,
+  seasonCalendar: SeasonCalendar,
 ): ICSEvent[];
 export function getCalendarEvents(
   type: 'rbc',
@@ -308,17 +304,10 @@ export function getCalendarEvents(
   type: 'gcal' | 'ics' | 'rbc',
   courses: WorksheetCourse[],
   viewedSeason: Season,
+  // Irrelevant for rbc, because it always uses the current week
+  seasonCalendar?: SeasonCalendar,
 ) {
   const seasonString = toSeasonString(viewedSeason);
-  const semester = academicCalendars[viewedSeason] as
-    | SeasonCalendar
-    | undefined;
-  if (!semester && type !== 'rbc') {
-    toast.error(
-      `Can't construct calendar events for ${seasonString} because there is no academic calendar available.`,
-    );
-    return [];
-  }
   const visibleCourses = courses.filter((course) => !course.hidden);
   if (visibleCourses.length === 0) {
     if (type !== 'rbc') toast.error(`No courses in ${seasonString} to export!`);
@@ -327,8 +316,8 @@ export function getCalendarEvents(
   const toEvent =
     type === 'gcal' ? toGCalEvent : type === 'ics' ? toICSEvent : toRBCEvent;
   const events = visibleCourses.flatMap(({ listing: l, color }) => {
-    const endRepeat = semester
-      ? isoString(semester.end, '23:59').replace(/[:-]/gu, '')
+    const endRepeat = seasonCalendar
+      ? isoString(seasonCalendar.end, '23:59').replace(/[:-]/gu, '')
       : // Irrelevant for rbc
         '';
     return l.course.course_meetings.flatMap<
@@ -343,23 +332,24 @@ export function getCalendarEvents(
         const days = Object.values(weekdays).filter(
           (day) => daysOfWeek & (1 << day),
         );
-        const firstMeetingDay = semester
-          ? firstDaySince(semester.start, days)
+        const firstMeetingDay = seasonCalendar
+          ? firstDaySince(seasonCalendar.start, days)
           : // Irrelevant for rbc, because it always uses the current date
             new Date();
         const byDay = days.map((day) => dayToCode[day]).join(',');
-        const exDate = semester
-          ? datesInBreak(semester.breaks, days, startTime)
-              .map((s) => s.replace(/[:-]/gu, ''))
-              .join(',')
-          : // Irrelevant for rbc
-            '';
-        const rDate = semester
-          ? transferDays(semester.transfers, days, startTime)
-              .map((s) => s.replace(/[:-]/gu, ''))
-              .join(',')
-          : // Irrelevant for rbc
-            '';
+        // Breaks and transfers are irrelevant for rbc
+        const { added, removed } = transferDates(
+          seasonCalendar?.transfers ?? [],
+          days,
+          startTime,
+        );
+        const exDate = [
+          ...datesInBreak(seasonCalendar?.breaks ?? [], days, startTime),
+          ...removed,
+        ]
+          .map((s) => s.replace(/[:-]/gu, ''))
+          .join(',');
+        const rDate = added.map((s) => s.replace(/[:-]/gu, '')).join(',');
 
         return toEvent({
           summary: l.course_code,
@@ -367,7 +357,7 @@ export function getCalendarEvents(
           end: isoString(firstMeetingDay, endTime),
           recurrence: [
             `RRULE:FREQ=WEEKLY;BYDAY=${byDay};UNTIL=${endRepeat}Z`,
-            `EXDATE;TZID=America/New_York:${exDate}`,
+            ...(exDate ? [`EXDATE;TZID=America/New_York:${exDate}`] : []),
             ...(rDate ? [`RDATE;TZID=America/New_York:${rDate}`] : []),
           ],
           description: `${l.course.title}\nInstructor: ${l.course.course_professors.map((p) => p.professor.name).join(', ')}`,

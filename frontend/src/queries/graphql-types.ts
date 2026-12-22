@@ -17,5 +17,17 @@ export type ExtraInfo =
   | 'MOVED_TO_FALL_TERM'
   | 'CLOSED'
   | 'NUMBER_CHANGED';
+// All event types are documented in the ferry repo: ferry/database/models.py
+export type AcademicCalendarEventType =
+  | 'classes'
+  | 'reading_period'
+  | 'final_exams'
+  | 'transfer'
+  | 'labor_day'
+  | 'mlk_day'
+  | 'october_recess'
+  | 'november_recess'
+  | 'spring_recess'
+  | 'no_classes';
 export type StringArr = string[];
 export type NumberArr = number[];
