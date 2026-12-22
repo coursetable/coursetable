@@ -1,34 +1,22 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type SetStateAction,
-} from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
-import * as Sentry from '@sentry/react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import debounce from 'lodash.debounce';
-import { buildEvaluator } from 'quist';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  defaultFilters,
-  emptyFilters,
-  SEARCH_FILTER_KEYS,
-} from './searchConstants';
-import { searchMatchQuality } from './searchTextMatch';
-import type {
-  BooleanAttributes,
-  FilterHandle,
-  Filters,
-  Option,
-} from './searchTypes';
+  applyBooleanAttributes,
+  applyIntersectableFilter,
+} from './filtering/filterPredicates';
+import { searchMatchQuality } from './filtering/searchTextMatch';
+import { useQuistPredicate } from './filtering/useQuistPredicate';
+import { defaultFilters } from './searchConstants';
+import type { Option } from './searchTypes';
+import { useSearchUrlHydration } from './url/useSearchUrlHydration';
+import { useSearchUrlSync } from './url/useSearchUrlSync';
+import { useFilterState } from './useFilterState';
 import { seasons } from '../data/catalogSeasons';
 import { useCourseData, useWorksheetInfo } from '../hooks/useFerry';
 import type { CatalogListing } from '../queries/api';
 import type { Season } from '../queries/graphql-types';
 import { useStore } from '../store';
-import { isEqual } from '../utilities/common';
 import { weekdays } from '../utilities/constants';
 import {
   isInWorksheet,
@@ -39,216 +27,10 @@ import {
   getOverallRatings,
   getWorkloadRatings,
   getProfessorRatings,
-  isGraduate,
-  isDiscussionSection,
   isSectionFull,
   sortCourses,
-  toLocationsSummary,
   toRangeTime,
-  toWeekdayStrings,
 } from '../utilities/course';
-import { saveCatalogSearch } from '../utilities/navigation';
-import {
-  buildCatalogSearchParams,
-  getFilterFromParams,
-} from '../utilities/params';
-
-type PendingUrlHydration = {
-  search: string;
-  updates: Partial<Filters>;
-};
-
-function hasAppliedHydration(
-  searchFilters: Filters,
-  updates: Partial<Filters>,
-) {
-  return (Object.keys(updates) as (keyof Filters)[]).every((key) => {
-    const value = updates[key];
-    return value === undefined || isEqual(searchFilters[key], value);
-  });
-}
-
-function useSearchUrlHydration() {
-  const location = useLocation();
-  const patchSearchFilters = useStore((s) => s.patchSearchFilters);
-  const pendingHydrationRef = useRef<PendingUrlHydration | null>(null);
-  const clearPendingHydration = useCallback(() => {
-    pendingHydrationRef.current = null;
-  }, []);
-
-  useLayoutEffect(() => {
-    if (location.pathname !== '/catalog') return;
-    const { searchFilters } = useStore.getState();
-    const searchParams = new URLSearchParams(location.search);
-    const updates = SEARCH_FILTER_KEYS.reduce<Partial<Filters>>((acc, key) => {
-      const urlValue = searchParams.get(key);
-      if (urlValue === null && key === 'selectSeasons') return acc;
-      try {
-        const next =
-          urlValue === null
-            ? defaultFilters[key]
-            : getFilterFromParams(key, urlValue, defaultFilters[key]);
-        if (isEqual(searchFilters[key], next)) return acc;
-        return { ...acc, [key]: next };
-      } catch {
-        return acc;
-      }
-    }, {});
-    if (Object.keys(updates).length > 0) {
-      pendingHydrationRef.current = {
-        search: location.search,
-        updates,
-      };
-      patchSearchFilters(updates);
-    } else {
-      pendingHydrationRef.current = null;
-    }
-  }, [location.pathname, location.search, patchSearchFilters]);
-
-  return { clearPendingHydration, pendingHydrationRef };
-}
-
-function useFilterState<K extends keyof Filters>(key: K): FilterHandle<K> {
-  const value = useStore((s) => s.searchFilters[key]);
-  const setSearchFilter = useStore((s) => s.setSearchFilter);
-
-  return useMemo(
-    () => ({
-      value,
-      set(v: SetStateAction<Filters[K]>) {
-        setSearchFilter(key, v);
-      },
-      isDefault: isEqual(value, defaultFilters[key]),
-      isNonEmpty: !isEqual(value, emptyFilters[key]),
-      resetToDefault() {
-        setSearchFilter(key, defaultFilters[key]);
-      },
-      resetToEmpty() {
-        setSearchFilter(key, emptyFilters[key]);
-      },
-    }),
-    [value, key, setSearchFilter],
-  );
-}
-
-function useSearchUrlSync(
-  pendingHydrationRef: React.RefObject<PendingUrlHydration | null>,
-  clearPendingHydration: () => void,
-) {
-  const location = useLocation();
-  const [, setSearchParams] = useSearchParams();
-  const searchFilters = useStore((s) => s.searchFilters);
-
-  useEffect(() => {
-    if (location.pathname !== '/catalog') return;
-    const pendingHydration = pendingHydrationRef.current;
-    if (
-      pendingHydration?.search === location.search &&
-      !hasAppliedHydration(searchFilters, pendingHydration.updates)
-    )
-      return;
-    if (pendingHydration?.search === location.search) clearPendingHydration();
-
-    const searchParams = new URLSearchParams(location.search);
-    const nextParams = buildCatalogSearchParams(
-      searchFilters,
-      defaultFilters,
-      searchParams,
-    );
-    if (nextParams.toString() === searchParams.toString()) return;
-
-    saveCatalogSearch(nextParams);
-    setSearchParams(nextParams);
-  }, [
-    location.pathname,
-    location.search,
-    clearPendingHydration,
-    pendingHydrationRef,
-    searchFilters,
-    setSearchParams,
-  ]);
-}
-
-const targetTypes = {
-  categorical: new Set([
-    'school',
-    'season',
-    'type',
-    'subject',
-    'course-code',
-  ] as const),
-  numeric: new Set([
-    'rating',
-    'workload',
-    'professor-rating',
-    'number',
-    'enrollment',
-    'credits',
-  ] as const),
-  set: new Set([
-    'skills',
-    'areas',
-    'days',
-    'info-attributes',
-    'subjects',
-    'professor-names',
-    'building-codes',
-    'listings.subjects',
-    'listings.course-codes',
-    'listings.schools',
-  ] as const),
-  boolean: new Set([
-    'cancelled',
-    'conflicting',
-    'grad',
-    'discussion',
-    'fysem',
-    'colsem',
-  ] as const),
-  text: new Set([
-    'title',
-    'description',
-    'location',
-    'added',
-    'last_modified',
-  ] as const),
-};
-
-function applyIntersectableFilter<T extends string | number>(
-  filterValue: T[],
-  value: T[],
-  isIntersecting: boolean,
-) {
-  if (isIntersecting)
-    return filterValue.every((option) => value.includes(option));
-  return filterValue.some((option) => value.includes(option));
-}
-
-function applyBooleanAttributes(
-  course: CatalogListing,
-  includeAttributes: BooleanAttributes[],
-  excludeAttributes: BooleanAttributes[],
-) {
-  const courseAttributes: BooleanAttributes[] = [];
-  if (isGraduate(course)) courseAttributes.push('graduate');
-  if (isDiscussionSection(course.course)) courseAttributes.push('discussion');
-  if (course.course.fysem) courseAttributes.push('fysem');
-  if (course.course.colsem) courseAttributes.push('colsem');
-  if (course.course.sysem) courseAttributes.push('sysem');
-  // If non-zero attributes should be included, we join them with OR
-  if (
-    includeAttributes.length > 0 &&
-    !includeAttributes.some((attr) => courseAttributes.includes(attr))
-  )
-    return false;
-  // If non-zero attributes should be excluded, we join them with AND
-  if (
-    excludeAttributes.length > 0 &&
-    excludeAttributes.some((attr) => courseAttributes.includes(attr))
-  )
-    return false;
-  return true;
-}
 
 export function SearchBootstrap({
   children,
@@ -352,142 +134,14 @@ export function SearchBootstrap({
     getRelevantWorksheetNumber,
   );
 
-  const queryEvaluator = useMemo(
-    () =>
-      buildEvaluator(targetTypes, (listing: CatalogListing, key) => {
-        switch (key) {
-          case 'added':
-            return listing.course.time_added as string;
-          case 'last_modified':
-            return listing.course.last_updated as string;
-          case 'rating':
-            return getOverallRatings(listing.course, 'stat');
-          case 'workload':
-            return getWorkloadRatings(listing.course, 'stat');
-          case 'professor-rating':
-            return getProfessorRatings(listing.course, 'stat');
-          case 'enrollment':
-            return getEnrolled(listing.course, 'stat');
-          case 'days':
-            return toWeekdayStrings(
-              listing.course.course_meetings.reduce(
-                // Each days_of_week is a bitmask. Join them to get all days.
-                (acc, m) => acc | m.days_of_week,
-                0,
-              ),
-            );
-          case 'info-attributes':
-            return listing.course.course_flags.map((f) => f.flag.flag_text);
-          case 'skills':
-            return listing.course.skills.some((s) => s.startsWith('L'))
-              ? [...listing.course.skills, 'L']
-              : listing.course.skills;
-          case 'subjects':
-            return listing.course.listings.map(
-              (l) => l.course_code.split(' ')[0],
-            );
-          case 'cancelled':
-            return listing.course.extra_info !== 'ACTIVE';
-          case 'conflicting':
-            return (
-              listing.course.course_meetings.length > 0 &&
-              !isInWorksheet(
-                listing,
-                getRelevantWorksheetNumber(listing.course.season_code),
-                worksheets,
-              ) &&
-              (checkConflict(worksheetInfo, listing).length > 0 ||
-                getPersonalBlockConflicts(
-                  worksheets
-                    ?.get(listing.course.season_code)
-                    ?.get(
-                      getRelevantWorksheetNumber(listing.course.season_code),
-                    )?.personalBlocks,
-                  listing,
-                ).length > 0)
-            );
-          case 'grad':
-            return isGraduate(listing);
-          case 'discussion':
-            return isDiscussionSection(listing.course);
-          case 'fysem':
-            return listing.course.fysem;
-          case 'colsem':
-            return listing.course.colsem;
-          case 'location':
-            return toLocationsSummary(listing.course);
-          case 'season':
-            return listing.course.season_code;
-          case 'professor-names':
-            // "No processors" is displayed in catalog as "TBA"
-            // so it seems easiest to make Quist reflect this reality, although
-            // "TBA" is not a real value
-            // TODO: we should make something like "professor-names:empty"
-            if (!listing.course.course_professors.length) return ['TBA'];
-            return listing.course.course_professors.map(
-              (p) => p.professor.name,
-            );
-          case 'building-codes':
-            return listing.course.course_meetings
-              .map((m) => m.location?.building.code)
-              .filter((x) => x !== undefined);
-          case 'course-code':
-            return listing.course_code;
-          case 'type':
-            return 'lecture'; // TODO: add other types like fysem, discussion, etc.
-          case 'number': {
-            const numString = listing.number.replace(/\D/gu, '');
-
-            let number = Number(numString);
-            if (numString.length === 3) number *= 10;
-
-            return number;
-          }
-          case 'listings.subjects':
-            return listing.course.listings.map((l) => l.subject);
-          case 'listings.course-codes':
-            return listing.course.listings.map((l) => l.course_code);
-          case 'listings.schools':
-            return listing.course.listings.map((l) => l.school);
-          case 'subject':
-          case 'school':
-            return listing[key];
-          case '*': {
-            const base = `${listing.subject} ${listing.number} ${listing.course.title} ${listing.course.course_professors.map((p) => p.professor.name).join(' ')}`;
-            if (searchDescription.value && listing.course.description)
-              return `${base} ${listing.course.description}`;
-            return base;
-          }
-          case 'title':
-          case 'areas':
-          case 'description':
-          case 'credits':
-          default:
-            return listing.course[key];
-        }
-      }),
-    [
-      searchDescription.value,
-      worksheetInfo,
-      getRelevantWorksheetNumber,
-      worksheets,
-    ],
-  );
-
-  const quistPredicate = useMemo(() => {
-    if (!enableQuist.value) return null;
-    try {
-      return queryEvaluator(searchText.value);
-    } catch {
-      Sentry.addBreadcrumb({
-        category: 'quist',
-        message: `Parsing quist query "${searchText.value}"`,
-        level: 'info',
-      });
-      Sentry.captureException(new Error('Quist query failed to parse'));
-      return null;
-    }
-  }, [enableQuist.value, queryEvaluator, searchText.value]);
+  const quistPredicate = useQuistPredicate({
+    searchText,
+    enableQuist,
+    searchDescription,
+    worksheetInfo,
+    getRelevantWorksheetNumber,
+    worksheets,
+  });
 
   const searchDataPredictate = useCallback(
     (processedSearchTextParam: typeof processedSearchText) => {

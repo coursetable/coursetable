@@ -12,16 +12,16 @@ import PullToRefresh from 'pulltorefreshjs';
 import { Helmet } from 'react-helmet';
 
 import { useShallow } from 'zustand/react/shallow';
+import Footer from './components/App/Footer';
+import ModalHistoryBridge from './components/App/ModalHistoryBridge';
+import Notice from './components/App/Notice';
+import SeoMeta from './components/App/SeoMeta';
 import CourseModal from './components/CourseModal/CourseModal';
-import Footer from './components/Footer';
-import ModalHistoryBridge from './components/ModalHistoryBridge';
 import Navbar from './components/Navbar/Navbar';
-import Notice from './components/Notice';
 import ProfModal from './components/ProfModal/ProfModal';
-import SeoMeta from './components/SeoMeta';
 import Spinner from './components/Spinner';
-import Tutorial from './components/Tutorial';
-import YaleMojiBanner from './components/YaleMojiBanner';
+import Tutorial from './components/Tutorial/Tutorial';
+import YaleMojiBanner from './components/YaleMoji/YaleMojiBanner';
 
 // Popular pages are eagerly fetched
 import Search from './pages/Search';

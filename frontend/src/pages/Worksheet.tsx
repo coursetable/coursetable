@@ -10,20 +10,20 @@ import {
 } from 'react-icons/fa';
 import { useShallow } from 'zustand/react/shallow';
 
+import ErrorPage from './ErrorPage';
 import NeedsLogin from './NeedsLogin';
-import ErrorPage from '../components/ErrorPage';
 import Spinner from '../components/Spinner';
 import { SurfaceComponent } from '../components/Typography';
-import CalendarLockSettingsModal from '../components/Worksheet/CalendarLockSettingsModal';
-import FriendsDropdown from '../components/Worksheet/FriendsDropdown';
-import PersonalBlockModal from '../components/Worksheet/PersonalBlockModal';
-import SeasonDropdown from '../components/Worksheet/SeasonDropdown';
-import WorksheetCalendar from '../components/Worksheet/WorksheetCalendar';
-import WorksheetCalendarList from '../components/Worksheet/WorksheetCalendarList';
-import WorksheetList from '../components/Worksheet/WorksheetList';
-import WorksheetMap from '../components/Worksheet/WorksheetMap';
-import WorksheetNumDropdown from '../components/Worksheet/WorksheetNumberDropdown';
-import WorksheetStats from '../components/Worksheet/WorksheetStats';
+import CalendarLockSettingsModal from '../components/Worksheet/Calendar/CalendarLockSettingsModal';
+import PersonalBlockModal from '../components/Worksheet/Calendar/PersonalBlockModal';
+import WorksheetCalendar from '../components/Worksheet/Calendar/WorksheetCalendar';
+import FriendsDropdown from '../components/Worksheet/Dropdowns/FriendsDropdown/FriendsDropdown';
+import SeasonDropdown from '../components/Worksheet/Dropdowns/SeasonDropdown/SeasonDropdown';
+import WorksheetNumDropdown from '../components/Worksheet/Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
+import WorksheetCalendarList from '../components/Worksheet/List/WorksheetCalendarList';
+import WorksheetList from '../components/Worksheet/List/WorksheetList';
+import WorksheetMap from '../components/Worksheet/Map/WorksheetMap';
+import WorksheetStats from '../components/Worksheet/Stats/WorksheetStats';
 
 import { parseCoursesFromURL } from '../slices/WorksheetSlice';
 import { useStore } from '../store';

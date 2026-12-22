@@ -13,8 +13,8 @@ import { useStore } from '../../store';
 import { scrollToTop } from '../../utilities/display';
 import { createCatalogLink } from '../../utilities/navigation';
 import LastUpdated from '../Search/LastUpdated';
-import { NavbarCatalogSearch } from '../Search/NavbarCatalogSearch';
 import RandomButton from '../Search/RandomButton';
+import { NavbarCatalogSearch } from '../Search/SearchForm/NavbarCatalogSearch';
 import { SurfaceComponent } from '../Typography';
 import { NavbarWorksheetSearch } from '../Worksheet/NavbarWorksheetSearch';
 

@@ -24,7 +24,7 @@ import {
   groupCoursesByBuilding,
   type MarkerGroup,
 } from '../../../utilities/map';
-import { getMarkerIcon } from '../../Worksheet/mapMarkerIcon';
+import { getMarkerIcon } from '../../Worksheet/Map/mapMarkerIcon';
 import styles from './BuildingMapPreview.module.css';
 
 const MAX_FIT_ZOOM = 17;

@@ -15,7 +15,7 @@ import type { CourseModalPrefetchListingDataFragment } from '../../../generated/
 import { useModalHistory } from '../../../hooks/useModalHistory';
 import { useStore } from '../../../store';
 import WishlistToggleButton from '../../Wishlist/WishlistToggleButton';
-import WorksheetToggleButton from '../../Worksheet/WorksheetToggleButton';
+import WorksheetToggleButton from '../../Worksheet/CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './ControlsRow.module.css';
 
 function copyToClipboard(text: string, successMessage: string) {

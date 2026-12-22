@@ -1,7 +1,7 @@
 import { Row, Col } from 'react-bootstrap';
 import { MdWarning } from 'react-icons/md';
 
-import OverviewInfo from './OverviewInfo';
+import OverviewInfo from './OverviewInfo/OverviewInfo';
 import OverviewRatings from './OverviewRatings';
 
 import type { CourseModalPrefetchListingDataFragment } from '../../../generated/graphql-types';
