@@ -84,14 +84,24 @@ function datesInBreak(
   });
 }
 
-function transferDays(
+/**
+ * On a transfer date, classes of another weekday replace the usual ones. A
+ * class that meets on both weekdays is unaffected: it meets as usual.
+ */
+function transferDates(
   transfers: SeasonCalendar['transfers'],
   days: number[],
   time: string,
 ) {
-  return transfers
-    .filter((t) => days.includes(t.day))
-    .map((t) => isoString(t.date, time));
+  const added: string[] = [];
+  const removed: string[] = [];
+  for (const { date, day } of transfers) {
+    const meetsUsually = days.includes(new Date(date).getUTCDay());
+    const meetsInstead = days.includes(day);
+    if (meetsInstead && !meetsUsually) added.push(isoString(date, time));
+    if (meetsUsually && !meetsInstead) removed.push(isoString(date, time));
+  }
+  return { added, removed };
 }
 
 /**
@@ -327,18 +337,19 @@ export function getCalendarEvents(
           : // Irrelevant for rbc, because it always uses the current date
             new Date();
         const byDay = days.map((day) => dayToCode[day]).join(',');
-        const exDate = seasonCalendar
-          ? datesInBreak(seasonCalendar.breaks, days, startTime)
-              .map((s) => s.replace(/[:-]/gu, ''))
-              .join(',')
-          : // Irrelevant for rbc
-            '';
-        const rDate = seasonCalendar
-          ? transferDays(seasonCalendar.transfers, days, startTime)
-              .map((s) => s.replace(/[:-]/gu, ''))
-              .join(',')
-          : // Irrelevant for rbc
-            '';
+        // Breaks and transfers are irrelevant for rbc
+        const { added, removed } = transferDates(
+          seasonCalendar?.transfers ?? [],
+          days,
+          startTime,
+        );
+        const exDate = [
+          ...datesInBreak(seasonCalendar?.breaks ?? [], days, startTime),
+          ...removed,
+        ]
+          .map((s) => s.replace(/[:-]/gu, ''))
+          .join(',');
+        const rDate = added.map((s) => s.replace(/[:-]/gu, '')).join(',');
 
         return toEvent({
           summary: l.course_code,

@@ -69,6 +69,24 @@ describe('getCalendarEvents', () => {
     ]);
   });
 
+  it('removes the usual classes on transfer days', () => {
+    const [event] = exportCourse(1 << 5, { ...spring, breaks: [] });
+    expect(event!.recurrence).toEqual([
+      'RRULE:FREQ=WEEKLY;BYDAY=FR;UNTIL=20270430T235900Z',
+      'EXDATE;TZID=America/New_York:20270129T090000',
+    ]);
+  });
+
+  it('keeps classes that meet on both weekdays of a transfer', () => {
+    const [event] = exportCourse((1 << 1) | (1 << 5), {
+      ...spring,
+      breaks: [],
+    });
+    expect(event!.recurrence).toEqual([
+      'RRULE:FREQ=WEEKLY;BYDAY=MO,FR;UNTIL=20270430T235900Z',
+    ]);
+  });
+
   it('omits exceptions that do not apply to the course', () => {
     const [event] = exportCourse(1 << 2, { ...spring, breaks: [] });
     expect(event!.recurrence).toEqual([
