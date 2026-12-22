@@ -31,6 +31,7 @@ const config: CodegenConfig = {
           'Season',
           'Crn',
           'ExtraInfo',
+          'AcademicCalendarEventType',
           'StringArr',
           'NumberArr',
           'ProfessorInfo',

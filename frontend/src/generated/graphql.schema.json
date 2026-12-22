@@ -12,6 +12,17 @@
     "types": [
       {
         "kind": "SCALAR",
+        "name": "AcademicCalendarEventType",
+        "description": null,
+        "isOneOf": null,
+        "fields": null,
+        "inputFields": null,
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "SCALAR",
         "name": "Boolean",
         "description": "The `Boolean` scalar type represents `true` or `false`.",
         "isOneOf": null,
@@ -1584,7 +1595,7 @@
               "name": null,
               "ofType": {
                 "kind": "SCALAR",
-                "name": "String",
+                "name": "AcademicCalendarEventType",
                 "ofType": null
               }
             },

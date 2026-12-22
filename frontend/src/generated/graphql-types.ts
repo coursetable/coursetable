@@ -1,3 +1,4 @@
+import { AcademicCalendarEventType } from '../queries/graphql-types';
 import { Crn } from '../queries/graphql-types';
 import { ExtraInfo } from '../queries/graphql-types';
 import { NumberArr } from '../queries/graphql-types';
@@ -30,6 +31,10 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean };
   Int: { input: number; output: number };
   Float: { input: number; output: number };
+  AcademicCalendarEventType: {
+    input: AcademicCalendarEventType;
+    output: AcademicCalendarEventType;
+  };
   Crn: { input: Crn; output: Crn };
   ExtraInfo: { input: ExtraInfo; output: ExtraInfo };
   NumberArr: { input: NumberArr; output: NumberArr };
@@ -104,7 +109,7 @@ export type StringComparisonExp = {
 export type AcademicCalendarEvents = {
   __typename?: 'academic_calendar_events';
   end_date: Scalars['date']['output'];
-  event_type: Scalars['String']['output'];
+  event_type: Scalars['AcademicCalendarEventType']['output'];
   id: Scalars['Int']['output'];
   season_code: Scalars['Season']['output'];
   start_date: Scalars['date']['output'];
@@ -4398,7 +4403,7 @@ export type AcademicCalendarEventsQuery = {
   __typename?: 'query_root';
   academic_calendar_events: Array<{
     __typename?: 'academic_calendar_events';
-    event_type: string;
+    event_type: AcademicCalendarEventType;
     start_date: string;
     end_date: string;
     transfer_day: number | null;
