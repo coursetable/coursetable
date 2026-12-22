@@ -15,5 +15,6 @@ export const CUR_SEASON = '202701' as Season;
 
 // Courses in the current year have no evaluations yet. Also: if both the
 // listing and the API "latest" term are in this set, we skip the worksheet
-// "add latest offering?" modal (avoids false "past semester" across that window).
+// "add latest offering?" modal (avoids false "past semester" across that
+// window).
 export const CUR_YEAR = ['202602', '202603', '202701'] as Season[];
