@@ -30,3 +30,7 @@ type evaluation_questions {
 type evaluation_ratings {
   rating: NumberArr!
 }
+
+type academic_calendar_events {
+  season_code: Season!
+}
