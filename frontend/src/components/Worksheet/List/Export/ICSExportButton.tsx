@@ -1,5 +1,6 @@
 import saveFile from 'file-saver';
 import { useShallow } from 'zustand/react/shallow';
+import { useFetchAcademicCalendar } from '../../../../hooks/useAcademicCalendar';
 import ICSIcon from '../../../../images/ics.svg';
 import { useStore } from '../../../../store';
 import { getCalendarEvents } from '../../../../utilities/calendar';
@@ -12,8 +13,18 @@ export default function ICSExportButton() {
     })),
   );
 
-  const exportICS = () => {
-    const events = getCalendarEvents('ics', courses, viewedSeason);
+  const fetchAcademicCalendar = useFetchAcademicCalendar();
+
+  const exportICS = async () => {
+    const seasonCalendar = await fetchAcademicCalendar(viewedSeason);
+    // Error already reported
+    if (!seasonCalendar) return;
+    const events = getCalendarEvents(
+      'ics',
+      courses,
+      viewedSeason,
+      seasonCalendar,
+    );
     // Error already reported
     if (events.length === 0) return;
     const value = `BEGIN:VCALENDAR
@@ -44,7 +55,12 @@ END:VCALENDAR`;
   };
 
   return (
-    <button type="button" onClick={exportICS}>
+    <button
+      type="button"
+      onClick={() => {
+        void exportICS();
+      }}
+    >
       <img style={{ height: '2rem' }} src={ICSIcon} alt="" />
       &nbsp;&nbsp;Download as ICS
     </button>
