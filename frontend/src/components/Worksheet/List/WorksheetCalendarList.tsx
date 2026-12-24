@@ -119,9 +119,9 @@ function WorksheetCalendarList({
   );
 
   return (
-    <div>
+    <div className={clsx(showControls && styles.listWithControls)}>
       {showControls && (
-        <SurfaceComponent elevated className={styles.container}>
+        <SurfaceComponent elevated className={styles.controlsContainer}>
           <div className="shadow-sm p-2">
             <ButtonGroup className="w-100">
               {showHideButton && !isReadonlyWorksheet && (
