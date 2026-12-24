@@ -1,7 +1,26 @@
-.container {
+.listWithControls {
+  --gap: var(--sticky-gap, 0px);
+  --cover-height: 4.5rem;
+}
+
+/* Hides the list and its shadow as they scroll behind and above the controls */
+.listWithControls::before {
+  content: '';
+  display: block;
   position: sticky;
   top: var(--height-navbar);
+  z-index: 1;
+  height: calc(var(--gap) + var(--cover-height));
+  margin: calc(-1 * var(--gap)) -8px 0;
+  background-color: var(--color-bg);
+  transition: background-color var(--trans-dur);
+}
+
+.controlsContainer {
+  position: sticky;
+  top: calc(var(--height-navbar) + var(--gap));
   z-index: 2;
+  margin-top: calc(-1 * var(--cover-height));
   background-color: var(--color-bg);
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
@@ -151,6 +170,8 @@
 }
 
 .courseList {
+  /* Keep the color tabs below the controls' cover */
+  isolation: isolate;
   overflow-x: hidden;
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
