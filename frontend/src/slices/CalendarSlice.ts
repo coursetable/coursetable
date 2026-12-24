@@ -42,6 +42,7 @@ interface CalendarSliceActions {
   setCalendarLockRange: (start: number, end: number) => void;
   setCalendarLockSettingsOpen: (open: boolean) => void;
   toggleExpandedDay: (day: number) => void;
+  resetExpandedDays: () => void;
 }
 
 export interface CalendarSlice
@@ -81,6 +82,9 @@ export const createCalendarSlice: StateCreator<Store, [], [], CalendarSlice> = (
   expandedDays: [],
   toggleExpandedDay(day) {
     set((state) => ({ expandedDays: toggleDay(state.expandedDays, day) }));
+  },
+  resetExpandedDays() {
+    set({ expandedDays: [] });
   },
 });
 
