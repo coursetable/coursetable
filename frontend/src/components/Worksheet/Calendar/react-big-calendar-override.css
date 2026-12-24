@@ -86,6 +86,17 @@
   line-height: 1.4 !important;
 }
 
+/* PNG exports always show the whole week */
+body:not(.exporting-png) .day-collapsed {
+  flex: 0 0 calc(2rem + 8px);
+  min-width: 0;
+}
+
+/* A minimized day keeps its courses as thin color strips */
+body:not(.exporting-png) .day-collapsed .rbc-event-content {
+  visibility: hidden;
+}
+
 .rbc-header a:hover {
   color: black !important;
   text-decoration: none !important;

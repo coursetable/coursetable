@@ -3,7 +3,7 @@ import type { StateCreator } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import type { Crn } from '../queries/graphql-types';
 import { useStore, type Store } from '../store';
-import type { CourseRBCEvent } from '../utilities/calendar';
+import { toggleDay, type CourseRBCEvent } from '../utilities/calendar';
 import {
   applyColorDraft,
   applyThemeEdit,
@@ -31,6 +31,7 @@ interface CalendarSliceState {
   calendarLockStart: number;
   calendarLockEnd: number;
   isCalendarLockSettingsOpen: boolean;
+  expandedDays: number[];
 }
 
 interface CalendarSliceActions {
@@ -40,6 +41,7 @@ interface CalendarSliceActions {
   setCalendarViewLocked: (locked: boolean) => void;
   setCalendarLockRange: (start: number, end: number) => void;
   setCalendarLockSettingsOpen: (open: boolean) => void;
+  toggleExpandedDay: (day: number) => void;
 }
 
 export interface CalendarSlice
@@ -75,6 +77,10 @@ export const createCalendarSlice: StateCreator<Store, [], [], CalendarSlice> = (
   },
   setCalendarLockSettingsOpen(open) {
     set({ isCalendarLockSettingsOpen: open });
+  },
+  expandedDays: [],
+  toggleExpandedDay(day) {
+    set((state) => ({ expandedDays: toggleDay(state.expandedDays, day) }));
   },
 });
 
