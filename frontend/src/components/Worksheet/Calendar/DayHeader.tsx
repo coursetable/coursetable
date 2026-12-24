@@ -1,4 +1,3 @@
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import type { HeaderProps } from 'react-big-calendar';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../../../store';
@@ -13,23 +12,14 @@ function DayHeader({ date, label }: HeaderProps) {
     })),
   );
   return (
-    <OverlayTrigger
-      placement="top"
-      overlay={(props) => (
-        <Tooltip id={`day-header-tooltip-${day}`} {...props}>
-          {expanded ? 'Minimize' : 'Expand'}
-        </Tooltip>
-      )}
+    <button
+      type="button"
+      className={styles.button}
+      aria-pressed={expanded}
+      onClick={() => toggleExpandedDay(day)}
     >
-      <button
-        type="button"
-        className={styles.button}
-        aria-pressed={expanded}
-        onClick={() => toggleExpandedDay(day)}
-      >
-        {label}
-      </button>
-    </OverlayTrigger>
+      {label}
+    </button>
   );
 }
 

@@ -1,5 +1,7 @@
 .button {
-  width: 100%;
+  /* Cover the cell's 3px side padding */
+  width: calc(100% + 6px);
+  margin: 0 -3px;
   padding: 0;
   border: none;
   background: none;
@@ -8,4 +10,9 @@
   font-weight: normal;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+.button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
 }
