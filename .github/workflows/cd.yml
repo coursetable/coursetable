@@ -56,7 +56,7 @@ jobs:
 
   frontend-build-and-deploy:
     needs: changes
-    if: ${{ needs.changes.outputs.frontend == 'true' || inputs.frontend}}
+    if: ${{ inputs.frontend || (needs.changes.outputs.frontend == 'true' && needs.changes.outputs.db == 'false') }}
     environment:
       name: Production
       url: https://coursetable.com
@@ -88,7 +88,7 @@ jobs:
 
   api-build-and-deploy:
     needs: changes
-    if: ${{ ( needs.changes.outputs.api == 'true' || inputs.api ) && needs.changes.outputs.db == 'false'}}
+    if: ${{ inputs.api || (needs.changes.outputs.api == 'true' && needs.changes.outputs.db == 'false') }}
     environment:
       name: Production
       url: https://coursetable.com
