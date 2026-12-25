@@ -103,3 +103,4 @@ export const COURSETABLE_ORIGINS = [
   /^https:\/\/.+\.coursetable\.com$/u,
   /^https:\/\/.+\.coursetable\.pages\.dev$/u,
 ];
+export const { TETHER_PUBLIC_KEY } = process.env;
