@@ -67,13 +67,12 @@ function WorksheetCalendarList({
     })),
   );
 
-  const isCalendarView = worksheetView === 'calendar';
   const showHideAll = !isReadonlyWorksheet;
   const showSettings = !isReadonlyWorksheet;
-  const showExport = isCalendarView;
-  const showImport = isCalendarView && isExoticWorksheet;
+  // Export button always shown
+  const showImport = isExoticWorksheet;
   const showWalkTimesSetting =
-    isCalendarView && Boolean(onShowWalkingTimesChange);
+    worksheetView === 'calendar' && Boolean(onShowWalkingTimesChange);
 
   const [showImportRow, setShowImportRow] = useState(false);
   const [importTargetWorksheet, setImportTargetWorksheet] = useState(0);
@@ -143,7 +142,7 @@ function WorksheetCalendarList({
               </OverlayTrigger>
             )}
 
-            {showExport && <ExportDropdown />}
+            <ExportDropdown />
 
             {showImport && (
               <OverlayTrigger
