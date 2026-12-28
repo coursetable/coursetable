@@ -1,6 +1,7 @@
 .listWithControls {
   --gap: var(--sticky-gap, 0px);
-  --cover-height: 4.5rem;
+  --button-height: 46px;
+  --cover-height: calc(1rem + var(--button-height) + 5px);
 }
 
 /* Hides the list and its shadow as they scroll behind and above the controls */
@@ -35,11 +36,8 @@
   transition: transform 0.3s !important;
 }
 
-.calendarIcon {
-  color: var(--color-text);
-}
-
 .button {
+  height: var(--button-height);
   padding: 5px;
   text-align: center;
   border: solid 2px var(--color-border-control);
@@ -82,6 +80,21 @@
 
 .button:hover .icon {
   transform: scale(1.15);
+}
+
+.controlsContainer .button:global(.btn) {
+  flex: 1;
+}
+
+.exportCalendarDropdown > :global(.dropdown-toggle) {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  transition: none;
 }
 
 .exportCalendarDropdown :global(.dropdown-menu) {

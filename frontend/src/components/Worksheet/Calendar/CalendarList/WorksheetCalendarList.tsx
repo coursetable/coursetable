@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import clsx from 'clsx';
 import {
   Button,
   ButtonGroup,
@@ -7,8 +6,7 @@ import {
   OverlayTrigger,
   Tooltip,
 } from 'react-bootstrap';
-import { CiSettings } from 'react-icons/ci';
-import { TbCalendarUp } from 'react-icons/tb';
+import { TbCalendarUp, TbSettings } from 'react-icons/tb';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -134,10 +132,14 @@ function WorksheetCalendarList({
                     setSettingsModalOpen(true);
                   }}
                   variant="none"
-                  className={clsx(styles.button, 'px-3 w-100')}
+                  className={styles.button}
                   aria-label="Worksheet Settings"
                 >
-                  <CiSettings className={clsx(styles.icon)} size={32} />
+                  <TbSettings
+                    className={styles.icon}
+                    size={28}
+                    strokeWidth={1.7}
+                  />
                 </Button>
               </OverlayTrigger>
             )}
@@ -159,7 +161,7 @@ function WorksheetCalendarList({
               >
                 <Button
                   variant="none"
-                  className={clsx(styles.button, 'px-3 w-100')}
+                  className={styles.button}
                   aria-label="Import courses"
                   aria-expanded={showImportRow}
                   onClick={() => {
@@ -170,10 +172,7 @@ function WorksheetCalendarList({
                     setShowImportRow(!showImportRow);
                   }}
                 >
-                  <TbCalendarUp
-                    className={clsx(styles.icon, styles.calendarIcon)}
-                    size={22}
-                  />
+                  <TbCalendarUp className={styles.icon} size={24} />
                 </Button>
               </OverlayTrigger>
             )}

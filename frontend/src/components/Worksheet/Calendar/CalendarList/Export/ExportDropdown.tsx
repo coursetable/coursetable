@@ -34,18 +34,9 @@ function ExportDropdown() {
         as="div"
         drop="down"
         align="end"
-        title={
-          <TbCalendarDown
-            className={clsx(styles.icon, styles.calendarIcon)}
-            size={22}
-          />
-        }
+        title={<TbCalendarDown className={styles.icon} size={24} />}
         variant="none"
-        className={clsx(
-          styles.button,
-          styles.exportCalendarDropdown,
-          'w-100 btn',
-        )}
+        className={clsx(styles.button, styles.exportCalendarDropdown, 'btn')}
       >
         {isCalendarView && (
           <>
