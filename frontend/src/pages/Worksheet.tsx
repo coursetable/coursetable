@@ -217,7 +217,6 @@ function Worksheet() {
             highlightBuilding={null}
             showLocation={false}
             showMissingLocationIcon={false}
-            controlsMode="full"
             missingBuildingCodes={emptyMissingBuildingCodes}
             hideTooltipContext="calendar"
             showWalkingTimes={showWalkingTimes}

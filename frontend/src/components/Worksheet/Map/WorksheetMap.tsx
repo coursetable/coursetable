@@ -241,7 +241,6 @@ function WorksheetMap() {
           showLocation
           showMissingLocationIcon
           highlightBuilding={highlightedCode}
-          controlsMode="map"
           hideTooltipContext="map"
           missingBuildingCodes={missingBuildingCodes}
         />

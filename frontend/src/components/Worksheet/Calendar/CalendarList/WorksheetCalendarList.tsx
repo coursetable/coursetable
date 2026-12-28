@@ -30,7 +30,6 @@ type WorksheetCalendarListProps = {
   readonly highlightBuilding: string | null;
   readonly showLocation: boolean;
   readonly showMissingLocationIcon: boolean;
-  readonly controlsMode: 'full' | 'hide-only' | 'none' | 'map';
   readonly missingBuildingCodes: Set<string>;
   readonly hideTooltipContext: 'calendar' | 'map';
   readonly showWalkingTimes?: boolean;
@@ -41,7 +40,6 @@ function WorksheetCalendarList({
   highlightBuilding,
   showLocation,
   showMissingLocationIcon,
-  controlsMode,
   missingBuildingCodes,
   hideTooltipContext,
   showWalkingTimes = true,
@@ -55,7 +53,6 @@ function WorksheetCalendarList({
     isReadonlyWorksheet,
     isExoticWorksheet,
     worksheetView,
-    viewedPerson,
     worksheets,
     user,
   } = useStore(
@@ -65,22 +62,18 @@ function WorksheetCalendarList({
       isReadonlyWorksheet: state.worksheetMemo.getIsReadonlyWorksheet(state),
       isExoticWorksheet: state.worksheetMemo.getIsExoticWorksheet(state),
       worksheetView: state.worksheetView,
-      viewedPerson: state.viewedPerson,
       worksheets: state.worksheets,
       user: state.user,
     })),
   );
 
-  const showControls = controlsMode !== 'none';
-  const showHideButton = controlsMode !== 'none';
-  const showSettings =
-    (controlsMode === 'full' || controlsMode === 'map') &&
-    !isExoticWorksheet &&
-    viewedPerson === 'me';
+  const isCalendarView = worksheetView === 'calendar';
+  const showHideAll = !isReadonlyWorksheet;
+  const showSettings = !isReadonlyWorksheet;
+  const showExport = isCalendarView;
+  const showImport = isCalendarView && isExoticWorksheet;
   const showWalkTimesSetting =
-    worksheetView === 'calendar' && Boolean(onShowWalkingTimesChange);
-  const showExport = controlsMode === 'full';
-  const showImport = controlsMode === 'full' && isExoticWorksheet;
+    isCalendarView && Boolean(onShowWalkingTimesChange);
 
   const [showImportRow, setShowImportRow] = useState(false);
   const [importTargetWorksheet, setImportTargetWorksheet] = useState(0);
@@ -120,89 +113,82 @@ function WorksheetCalendarList({
 
   return (
     <div>
-      {showControls && (
-        <SurfaceComponent elevated className={styles.container}>
-          <div className="shadow-sm p-2">
-            <ButtonGroup className="w-100">
-              {showHideButton && !isReadonlyWorksheet && (
-                <HideAllButton courses={courses} />
-              )}
+      <SurfaceComponent elevated className={styles.container}>
+        <div className="shadow-sm p-2">
+          <ButtonGroup className="w-100">
+            {showHideAll && <HideAllButton courses={courses} />}
 
-              {showSettings && (
-                <OverlayTrigger
-                  placement="top"
-                  overlay={(props) => (
-                    <Tooltip
-                      id="worksheet-calendar-settings-tooltip"
-                      {...props}
-                    >
-                      <span>Worksheet Settings</span>
-                    </Tooltip>
-                  )}
+            {showSettings && (
+              <OverlayTrigger
+                placement="top"
+                overlay={(props) => (
+                  <Tooltip id="worksheet-calendar-settings-tooltip" {...props}>
+                    <span>Worksheet Settings</span>
+                  </Tooltip>
+                )}
+              >
+                <Button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setLockState(savedLockCustomColors);
+                    setSettingsModalOpen(true);
+                  }}
+                  variant="none"
+                  className={clsx(styles.button, 'px-3 w-100')}
+                  aria-label="Worksheet Settings"
                 >
-                  <Button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      setLockState(savedLockCustomColors);
-                      setSettingsModalOpen(true);
-                    }}
-                    variant="none"
-                    className={clsx(styles.button, 'px-3 w-100')}
-                    aria-label="Worksheet Settings"
-                  >
-                    <CiSettings className={clsx(styles.icon)} size={32} />
-                  </Button>
-                </OverlayTrigger>
-              )}
+                  <CiSettings className={clsx(styles.icon)} size={32} />
+                </Button>
+              </OverlayTrigger>
+            )}
 
-              {showExport && <ExportDropdown />}
+            {showExport && <ExportDropdown />}
 
-              {showImport && (
-                <OverlayTrigger
-                  placement="top"
-                  overlay={(props) => (
-                    <Tooltip id="worksheet-calendar-import-tooltip" {...props}>
-                      <span>
-                        {user
-                          ? 'Import courses into your worksheet'
-                          : 'Sign in to import courses into your worksheets'}
-                      </span>
-                    </Tooltip>
-                  )}
+            {showImport && (
+              <OverlayTrigger
+                placement="top"
+                overlay={(props) => (
+                  <Tooltip id="worksheet-calendar-import-tooltip" {...props}>
+                    <span>
+                      {user
+                        ? 'Import courses into your worksheet'
+                        : 'Sign in to import courses into your worksheets'}
+                    </span>
+                  </Tooltip>
+                )}
+              >
+                <Button
+                  variant="none"
+                  className={clsx(styles.button, 'px-3 w-100')}
+                  aria-label="Import courses"
+                  aria-expanded={showImportRow}
+                  onClick={() => {
+                    if (!user) {
+                      toast.info('Sign in to import courses');
+                      return;
+                    }
+                    setShowImportRow(!showImportRow);
+                  }}
                 >
-                  <Button
-                    variant="none"
-                    className={clsx(styles.button, 'px-3 w-100')}
-                    aria-label="Import courses"
-                    aria-expanded={showImportRow}
-                    onClick={() => {
-                      if (!user) {
-                        toast.info('Sign in to import courses');
-                        return;
-                      }
-                      setShowImportRow(!showImportRow);
-                    }}
-                  >
-                    <TbCalendarUp
-                      className={clsx(styles.icon, styles.calendarIcon)}
-                      size={22}
-                    />
-                  </Button>
-                </OverlayTrigger>
-              )}
-            </ButtonGroup>
+                  <TbCalendarUp
+                    className={clsx(styles.icon, styles.calendarIcon)}
+                    size={22}
+                  />
+                </Button>
+              </OverlayTrigger>
+            )}
+          </ButtonGroup>
 
-            <ImportRow
-              courses={courses}
-              showImportRow={showImportRow}
-              setShowImportRow={setShowImportRow}
-              importTargetWorksheet={importTargetWorksheet}
-              setImportTargetWorksheet={setImportTargetWorksheet}
-            />
-          </div>
-        </SurfaceComponent>
-      )}
+          <ImportRow
+            courses={courses}
+            showImportRow={showImportRow}
+            setShowImportRow={setShowImportRow}
+            importTargetWorksheet={importTargetWorksheet}
+            setImportTargetWorksheet={setImportTargetWorksheet}
+          />
+        </div>
+      </SurfaceComponent>
 
       <SurfaceComponent className={styles.courseList}>
         <WorksheetCalendarListContext.Provider value={contextValue}>
