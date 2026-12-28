@@ -37,6 +37,7 @@
   .calendar {
     position: sticky;
     top: calc(1rem + 56px);
+    z-index: 2;
     min-width: calc(75% - 1rem);
     flex-grow: 1;
   }
@@ -168,6 +169,9 @@
 
 @media (min-width: 768px) {
   .calendarSidebar {
+    /* Line the list's controls up with the sticky calendar */
+    --sticky-gap: calc(1rem + 56px - var(--height-navbar));
+
     max-width: calc(25% - 1rem);
   }
 }

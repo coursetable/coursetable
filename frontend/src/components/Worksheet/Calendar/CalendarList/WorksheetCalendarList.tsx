@@ -111,8 +111,8 @@ function WorksheetCalendarList({
   );
 
   return (
-    <div>
-      <SurfaceComponent elevated className={styles.container}>
+    <div className={styles.listWithControls}>
+      <SurfaceComponent elevated className={styles.controlsContainer}>
         <div className="shadow-sm p-2">
           <ButtonGroup className="w-100">
             {showHideAll && <HideAllButton courses={courses} />}
