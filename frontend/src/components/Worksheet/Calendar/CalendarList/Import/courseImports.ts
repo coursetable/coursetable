@@ -1,5 +1,5 @@
-import type { Crn, Season } from '../../../../queries/graphql-types';
-import type { WorksheetCourse } from '../../../../slices/WorksheetSlice';
+import type { Crn, Season } from '../../../../../queries/graphql-types';
+import type { WorksheetCourse } from '../../../../../slices/WorksheetSlice';
 
 type CourseImportAction = {
   season: Season;

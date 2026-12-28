@@ -19,11 +19,11 @@ import {
   groupCoursesByBuilding,
 } from '../../../utilities/map';
 import { SurfaceComponent } from '../../Typography';
+import WorksheetCalendarList from '../Calendar/CalendarList/WorksheetCalendarList';
 import { ColorPickerModal } from '../ColorPicker/ColorPickerModal';
 import FriendsDropdown from '../Dropdowns/FriendsDropdown/FriendsDropdown';
 import SeasonDropdown from '../Dropdowns/SeasonDropdown/SeasonDropdown';
 import WorksheetNumDropdown from '../Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
-import WorksheetCalendarList from '../List/WorksheetCalendarList';
 import WorksheetStats from '../Stats/WorksheetStats';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetMap components.

@@ -3,9 +3,9 @@ import clsx from 'clsx';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BsEye, BsEyeSlash } from 'react-icons/bs';
 
-import { setCourseHidden } from '../../../queries/api/worksheets';
-import type { WorksheetCourse } from '../../../slices/WorksheetSlice';
-import { useStore } from '../../../store';
+import { setCourseHidden } from '../../../../queries/api/worksheets';
+import type { WorksheetCourse } from '../../../../slices/WorksheetSlice';
+import { useStore } from '../../../../store';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetCalendarList components.
 import styles from './WorksheetCalendarList.module.css';

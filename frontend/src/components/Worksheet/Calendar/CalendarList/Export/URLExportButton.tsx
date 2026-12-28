@@ -2,8 +2,8 @@ import { FaRegClipboard } from 'react-icons/fa';
 import { compressToEncodedURIComponent } from 'lz-string';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
-import type { ExoticWorksheet } from '../../../../slices/WorksheetSlice';
-import { useStore } from '../../../../store';
+import type { ExoticWorksheet } from '../../../../../slices/WorksheetSlice';
+import { useStore } from '../../../../../store';
 
 export default function URLExportButton() {
   const {

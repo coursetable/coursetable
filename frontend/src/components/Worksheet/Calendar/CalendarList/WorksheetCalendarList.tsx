@@ -18,10 +18,10 @@ import ImportRow from './Import/ImportRow';
 import WorksheetSettingsModal from './Settings/WorksheetSettingsModal';
 import WorksheetCalendarListContext from './WorksheetCalendarListContext';
 import WorksheetCalendarListItem from './WorksheetCalendarListItem';
-import { useColorPickerPreview } from '../../../slices/CalendarSlice';
-import { useStore } from '../../../store';
-import NoCourses from '../../Search/Results/NoCourses';
-import { SurfaceComponent } from '../../Typography';
+import { useColorPickerPreview } from '../../../../slices/CalendarSlice';
+import { useStore } from '../../../../store';
+import NoCourses from '../../../Search/Results/NoCourses';
+import { SurfaceComponent } from '../../../Typography';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetCalendarList components.
 import styles from './WorksheetCalendarList.module.css';
