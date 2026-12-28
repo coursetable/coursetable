@@ -26,7 +26,7 @@
 
 .mapWrapper {
   width: 100%;
-  height: calc(100vh - var(--height-navbar));
+  height: calc(100vh - var(--height-navbar) - 2rem);
   min-height: 520px;
   border-radius: 12px;
   overflow: hidden;
@@ -138,7 +138,7 @@
 
   .mapCard {
     position: sticky;
-    top: calc(var(--height-navbar));
+    top: calc(var(--height-navbar) + 1rem);
     min-width: calc(75% - 1rem);
     flex-grow: 1;
     align-self: flex-start;

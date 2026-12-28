@@ -1,7 +1,13 @@
 .listWithControls {
-  --gap: var(--sticky-gap, 0px);
+  --gap: 0px;
   --button-height: 46px;
   --cover-height: calc(1rem + var(--button-height) + 5px);
+}
+
+@media (min-width: 768px) {
+  .listWithControls {
+    --gap: 1rem;
+  }
 }
 
 /* Hides the list and its shadow as they scroll behind and above the controls */
