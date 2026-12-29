@@ -1,7 +1,7 @@
 .listWithControls {
   --gap: 0px;
   --button-height: 46px;
-  --cover-height: calc(1rem + var(--button-height) + 5px);
+  --cover-height: calc(1rem + var(--button-height));
 }
 
 @media (min-width: 768px) {
@@ -52,7 +52,6 @@
   justify-content: center;
   align-items: center;
   user-select: none;
-  margin-bottom: 5px;
   background-color: var(--color-select);
   color: var(--color-text);
   transition:
