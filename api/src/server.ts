@@ -36,6 +36,7 @@ import winston from './logging/winston.js';
 import notes from './notes/notes.routes.js';
 import profile from './profile/profile.routes.js';
 import savedSearches from './savedSearches/savedSearches.routes.js';
+import tether from './tether/tether.routes.js';
 import user from './user/user.routes.js';
 
 const app = express();
@@ -151,6 +152,7 @@ linkPreview(app);
 savedSearches(app);
 colorThemes(app);
 notes(app);
+tether(app);
 
 app.get('/api/ping', (req, res) => {
   res.json('pong');
