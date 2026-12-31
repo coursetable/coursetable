@@ -6,13 +6,14 @@ import { useEventStyle } from './CalendarEvent/useEventStyle';
 import CalendarEventWrapper from './CalendarEventWrapper';
 import { useCalendarEventSelection } from './useCalendarEventSelection';
 import { buildWalkBeforeMap, eventKey } from './walkTimes';
+import { useAcademicCalendar } from '../../../hooks/useAcademicCalendar';
 import { useColorPickerPreview } from '../../../slices/CalendarSlice';
 import { useStore } from '../../../store';
 import {
   localizer,
   getCalendarEvents,
   getPersonalBlockEvents,
-  isSeasonInSession,
+  isInSession,
   type WorksheetRBCEvent,
   type CourseRBCEvent,
   type WalkBefore,
@@ -63,7 +64,10 @@ function WorksheetCalendar({
             ?.get(state.viewedWorksheetNumber)?.personalBlocks,
     })),
   );
+
+  const { calendar: academicCalendar } = useAcademicCalendar(viewedSeason);
   const eventStyleGetter = useEventStyle();
+
   const allEvents = useMemo((): WorksheetRBCEvent[] => {
     // Hovering a hidden course in the list previews it on the calendar
     const previewCrn = isMobile ? null : hoverCourse;
@@ -79,6 +83,7 @@ function WorksheetCalendar({
       ...getPersonalBlockEvents(personalBlocks ?? []),
     ];
   }, [courses, viewedSeason, personalBlocks, hoverCourse, isMobile]);
+
   const { earliest, latest, parsedEvents } = useMemo(() => {
     if (isCalendarViewLocked) {
       const filteredEvents = allEvents.filter((event) => {
@@ -182,7 +187,7 @@ function WorksheetCalendar({
         toolbar={false}
         // The library has no prop to turn off the current time line
         className={
-          isSeasonInSession(viewedSeason, new Date())
+          academicCalendar && isInSession(academicCalendar, new Date())
             ? undefined
             : 'hide-current-time'
         }

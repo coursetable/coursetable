@@ -1,3 +1,4 @@
+import { AcademicCalendarEventType } from '../queries/graphql-types';
 import { Crn } from '../queries/graphql-types';
 import { ExtraInfo } from '../queries/graphql-types';
 import { NumberArr } from '../queries/graphql-types';
@@ -30,11 +31,16 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean };
   Int: { input: number; output: number };
   Float: { input: number; output: number };
+  AcademicCalendarEventType: {
+    input: AcademicCalendarEventType;
+    output: AcademicCalendarEventType;
+  };
   Crn: { input: Crn; output: Crn };
   ExtraInfo: { input: ExtraInfo; output: ExtraInfo };
   NumberArr: { input: NumberArr; output: NumberArr };
   Season: { input: Season; output: Season };
   StringArr: { input: StringArr; output: StringArr };
+  date: { input: string; output: string };
   float8: { input: number; output: number };
   jsonb: { input: object; output: object };
   timestamp: { input: any; output: any };
@@ -97,6 +103,74 @@ export type StringComparisonExp = {
   _regex: InputMaybe<Scalars['String']['input']>;
   /** does the column match the given SQL regular expression */
   _similar: InputMaybe<Scalars['String']['input']>;
+};
+
+/** columns and relationships of "academic_calendar_events" */
+export type AcademicCalendarEvents = {
+  __typename?: 'academic_calendar_events';
+  end_date: Scalars['date']['output'];
+  event_type: Scalars['AcademicCalendarEventType']['output'];
+  id: Scalars['Int']['output'];
+  season_code: Scalars['Season']['output'];
+  start_date: Scalars['date']['output'];
+  transfer_day: Maybe<Scalars['Int']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "academic_calendar_events". All fields are combined with a logical 'AND'. */
+export type AcademicCalendarEventsBoolExp = {
+  _and: InputMaybe<Array<AcademicCalendarEventsBoolExp>>;
+  _not: InputMaybe<AcademicCalendarEventsBoolExp>;
+  _or: InputMaybe<Array<AcademicCalendarEventsBoolExp>>;
+  end_date: InputMaybe<DateComparisonExp>;
+  event_type: InputMaybe<StringComparisonExp>;
+  id: InputMaybe<IntComparisonExp>;
+  season_code: InputMaybe<StringComparisonExp>;
+  start_date: InputMaybe<DateComparisonExp>;
+  transfer_day: InputMaybe<IntComparisonExp>;
+};
+
+/** Ordering options when selecting data from "academic_calendar_events". */
+export type AcademicCalendarEventsOrderBy = {
+  end_date: InputMaybe<OrderBy>;
+  event_type: InputMaybe<OrderBy>;
+  id: InputMaybe<OrderBy>;
+  season_code: InputMaybe<OrderBy>;
+  start_date: InputMaybe<OrderBy>;
+  transfer_day: InputMaybe<OrderBy>;
+};
+
+/** select columns of table "academic_calendar_events" */
+export enum AcademicCalendarEventsSelectColumn {
+  /** column name */
+  EndDate = 'end_date',
+  /** column name */
+  EventType = 'event_type',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  SeasonCode = 'season_code',
+  /** column name */
+  StartDate = 'start_date',
+  /** column name */
+  TransferDay = 'transfer_day',
+}
+
+/** Streaming cursor of the table "academic_calendar_events" */
+export type AcademicCalendarEventsStreamCursorInput = {
+  /** Stream column input with initial value */
+  initial_value: AcademicCalendarEventsStreamCursorValueInput;
+  /** cursor ordering */
+  ordering: InputMaybe<CursorOrdering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type AcademicCalendarEventsStreamCursorValueInput = {
+  end_date: InputMaybe<Scalars['date']['input']>;
+  event_type: InputMaybe<Scalars['String']['input']>;
+  id: InputMaybe<Scalars['Int']['input']>;
+  season_code: InputMaybe<Scalars['String']['input']>;
+  start_date: InputMaybe<Scalars['date']['input']>;
+  transfer_day: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** columns and relationships of "buildings" */
@@ -1541,6 +1615,19 @@ export enum CursorOrdering {
   /** descending ordering of the cursor */
   Desc = 'DESC',
 }
+
+/** Boolean expression to compare columns of type "date". All fields are combined with logical 'AND'. */
+export type DateComparisonExp = {
+  _eq: InputMaybe<Scalars['date']['input']>;
+  _gt: InputMaybe<Scalars['date']['input']>;
+  _gte: InputMaybe<Scalars['date']['input']>;
+  _in: InputMaybe<Array<Scalars['date']['input']>>;
+  _is_null: InputMaybe<Scalars['Boolean']['input']>;
+  _lt: InputMaybe<Scalars['date']['input']>;
+  _lte: InputMaybe<Scalars['date']['input']>;
+  _neq: InputMaybe<Scalars['date']['input']>;
+  _nin: InputMaybe<Array<Scalars['date']['input']>>;
+};
 
 /** columns and relationships of "evaluation_narrative_summaries" */
 export type EvaluationNarrativeSummaries = {
@@ -3062,6 +3149,10 @@ export type ProfessorsStreamCursorValueInput = {
 
 export type QueryRoot = {
   __typename?: 'query_root';
+  /** fetch data from the table: "academic_calendar_events" */
+  academic_calendar_events: Array<AcademicCalendarEvents>;
+  /** fetch data from the table: "academic_calendar_events" using primary key columns */
+  academic_calendar_events_by_pk: Maybe<AcademicCalendarEvents>;
   /** fetch data from the table: "buildings" */
   buildings: Array<Buildings>;
   /** fetch data from the table: "buildings" using primary key columns */
@@ -3124,6 +3215,18 @@ export type QueryRoot = {
   seasons: Array<Seasons>;
   /** fetch data from the table: "seasons" using primary key columns */
   seasons_by_pk: Maybe<Seasons>;
+};
+
+export type QueryRootAcademicCalendarEventsArgs = {
+  distinct_on: InputMaybe<Array<AcademicCalendarEventsSelectColumn>>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+  order_by: InputMaybe<Array<AcademicCalendarEventsOrderBy>>;
+  where: InputMaybe<AcademicCalendarEventsBoolExp>;
+};
+
+export type QueryRootAcademicCalendarEventsByPkArgs = {
+  id: Scalars['Int']['input'];
 };
 
 export type QueryRootBuildingsArgs = {
@@ -3413,6 +3516,12 @@ export type SeasonsStreamCursorValueInput = {
 
 export type SubscriptionRoot = {
   __typename?: 'subscription_root';
+  /** fetch data from the table: "academic_calendar_events" */
+  academic_calendar_events: Array<AcademicCalendarEvents>;
+  /** fetch data from the table: "academic_calendar_events" using primary key columns */
+  academic_calendar_events_by_pk: Maybe<AcademicCalendarEvents>;
+  /** fetch data from the table in a streaming manner: "academic_calendar_events" */
+  academic_calendar_events_stream: Array<AcademicCalendarEvents>;
   /** fetch data from the table: "buildings" */
   buildings: Array<Buildings>;
   /** fetch data from the table: "buildings" using primary key columns */
@@ -3507,6 +3616,24 @@ export type SubscriptionRoot = {
   seasons_by_pk: Maybe<Seasons>;
   /** fetch data from the table in a streaming manner: "seasons" */
   seasons_stream: Array<Seasons>;
+};
+
+export type SubscriptionRootAcademicCalendarEventsArgs = {
+  distinct_on: InputMaybe<Array<AcademicCalendarEventsSelectColumn>>;
+  limit: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+  order_by: InputMaybe<Array<AcademicCalendarEventsOrderBy>>;
+  where: InputMaybe<AcademicCalendarEventsBoolExp>;
+};
+
+export type SubscriptionRootAcademicCalendarEventsByPkArgs = {
+  id: Scalars['Int']['input'];
+};
+
+export type SubscriptionRootAcademicCalendarEventsStreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<AcademicCalendarEventsStreamCursorInput>>;
+  where: InputMaybe<AcademicCalendarEventsBoolExp>;
 };
 
 export type SubscriptionRootBuildingsArgs = {
@@ -4265,5 +4392,20 @@ export type PastCourseMeetingsQuery = {
       start_time: string;
       end_time: string;
     }>;
+  }>;
+};
+
+export type AcademicCalendarEventsQueryVariables = Exact<{
+  seasonCode: Scalars['String']['input'];
+}>;
+
+export type AcademicCalendarEventsQuery = {
+  __typename?: 'query_root';
+  academic_calendar_events: Array<{
+    __typename?: 'academic_calendar_events';
+    event_type: AcademicCalendarEventType;
+    start_date: string;
+    end_date: string;
+    transfer_day: number | null;
   }>;
 };
