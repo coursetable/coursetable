@@ -6,6 +6,7 @@ import type { Store } from '../store';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('../store', () => ({ useStore: vi.fn() }));
+vi.mock('../hooks/useFerry', () => ({ useWorksheetInfo: vi.fn() }));
 
 const slice = createWorksheetSlice(
   vi.fn(),
