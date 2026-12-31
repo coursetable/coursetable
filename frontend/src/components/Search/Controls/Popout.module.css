@@ -3,6 +3,7 @@
 }
 
 .arrowIcon {
+  order: 1;
   color: var(--color-icon-focus);
   transition: color var(--trans-dur);
 }
@@ -88,10 +89,7 @@
 }
 
 .notificationIcon {
-  position: absolute;
-  top: 0;
-  right: 10px;
-  z-index: 2;
+  margin-left: 0.25rem;
 }
 
 .notificationIcon span {
@@ -110,13 +108,6 @@
   padding: 1px 1px 0 0;
 }
 
-/* Full-width triggers: keep the badge beside the label, not over the arrow */
 .buttonFullWidth .notificationIcon {
-  position: static;
-  margin-left: 0.25rem;
   margin-right: auto;
-}
-
-.buttonFullWidth .arrowIcon {
-  order: 1;
 }
