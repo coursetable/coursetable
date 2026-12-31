@@ -4,9 +4,9 @@ import saveFile from 'file-saver';
 import html2canvas from 'html2canvas';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
-import ctWhite from '../../../../images/brand/ct_white.svg';
-import wordmarkOutlines from '../../../../images/brand/wordmark_outlines.svg';
-import { useStore } from '../../../../store';
+import ctWhite from '../../../../../images/brand/ct_white.svg';
+import wordmarkOutlines from '../../../../../images/brand/wordmark_outlines.svg';
+import { useStore } from '../../../../../store';
 
 const EXPORT_WIDTH = 1600;
 const EXPORT_HEIGHT = 1000;

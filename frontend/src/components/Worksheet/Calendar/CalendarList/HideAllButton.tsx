@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
-import clsx from 'clsx';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { BsEye, BsEyeSlash } from 'react-icons/bs';
+import { LuEye, LuEyeOff } from 'react-icons/lu';
 
-import { setCourseHidden } from '../../../queries/api/worksheets';
-import type { WorksheetCourse } from '../../../slices/WorksheetSlice';
-import { useStore } from '../../../store';
+import { setCourseHidden } from '../../../../queries/api/worksheets';
+import type { WorksheetCourse } from '../../../../slices/WorksheetSlice';
+import { useStore } from '../../../../store';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetCalendarList components.
 import styles from './WorksheetCalendarList.module.css';
@@ -26,7 +25,7 @@ function HideAllButton({
     [courses],
   );
 
-  const HideShowIcon = areHidden ? BsEyeSlash : BsEye;
+  const HideShowIcon = areHidden ? LuEyeOff : LuEye;
 
   return (
     <OverlayTrigger
@@ -48,10 +47,10 @@ function HideAllButton({
           await worksheetsRefresh();
         }}
         variant="none"
-        className={clsx(styles.button, 'px-3 w-100')}
+        className={styles.button}
         aria-label={`${areHidden ? 'Show' : 'Hide'} all`}
       >
-        <HideShowIcon className={clsx(styles.icon, 'my-auto pe-2')} size={32} />
+        <HideShowIcon className={styles.icon} size={28} strokeWidth={1.7} />
       </Button>
     </OverlayTrigger>
   );

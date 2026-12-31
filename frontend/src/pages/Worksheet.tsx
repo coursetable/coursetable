@@ -14,13 +14,13 @@ import ErrorPage from './ErrorPage';
 import NeedsLogin from './NeedsLogin';
 import Spinner from '../components/Spinner';
 import { SurfaceComponent } from '../components/Typography';
+import WorksheetCalendarList from '../components/Worksheet/Calendar/CalendarList/WorksheetCalendarList';
 import CalendarLockSettingsModal from '../components/Worksheet/Calendar/CalendarLockSettingsModal';
 import PersonalBlockModal from '../components/Worksheet/Calendar/PersonalBlockModal';
 import WorksheetCalendar from '../components/Worksheet/Calendar/WorksheetCalendar';
 import FriendsDropdown from '../components/Worksheet/Dropdowns/FriendsDropdown/FriendsDropdown';
 import SeasonDropdown from '../components/Worksheet/Dropdowns/SeasonDropdown/SeasonDropdown';
 import WorksheetNumDropdown from '../components/Worksheet/Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
-import WorksheetCalendarList from '../components/Worksheet/List/WorksheetCalendarList';
 import WorksheetList from '../components/Worksheet/List/WorksheetList';
 import WorksheetMap from '../components/Worksheet/Map/WorksheetMap';
 import WorksheetStats from '../components/Worksheet/Stats/WorksheetStats';
@@ -217,7 +217,6 @@ function Worksheet() {
             highlightBuilding={null}
             showLocation={false}
             showMissingLocationIcon={false}
-            controlsMode="full"
             missingBuildingCodes={emptyMissingBuildingCodes}
             hideTooltipContext="calendar"
             showWalkingTimes={showWalkingTimes}

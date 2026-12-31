@@ -15,10 +15,10 @@ import ResetColorsModal from './ResetColorsModal';
 import {
   updateWorksheetCourses,
   updateWorksheetMetadata,
-} from '../../../../queries/api/worksheets';
-import type { WorksheetCourse } from '../../../../slices/WorksheetSlice';
-import { useStore } from '../../../../store';
-import { applyTheme, changedColors } from '../../../../utilities/colorTheme';
+} from '../../../../../queries/api/worksheets';
+import type { WorksheetCourse } from '../../../../../slices/WorksheetSlice';
+import { useStore } from '../../../../../store';
+import { applyTheme, changedColors } from '../../../../../utilities/colorTheme';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetCalendarList components.
 import styles from '../WorksheetCalendarList.module.css';

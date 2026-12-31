@@ -36,7 +36,8 @@
 @media (min-width: 768px) {
   .calendar {
     position: sticky;
-    top: calc(1rem + 56px);
+    top: calc(var(--height-navbar) + 1rem);
+    z-index: 2;
     min-width: calc(75% - 1rem);
     flex-grow: 1;
   }

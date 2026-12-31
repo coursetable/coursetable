@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { BsEyeSlash, BsEye } from 'react-icons/bs';
+import { LuEye, LuEyeOff } from 'react-icons/lu';
 import { useShallow } from 'zustand/react/shallow';
 import { setCourseHidden } from '../../../queries/api/worksheets';
 import type { Crn } from '../../../queries/graphql-types';
@@ -69,9 +69,9 @@ export default function WorksheetHideButton({
         aria-label={buttonLabel}
       >
         {hidden ? (
-          <BsEyeSlash color="var(--color-hidden)" size={18} />
+          <LuEyeOff color="var(--color-hidden)" size={18} />
         ) : (
-          <BsEye color={color} size={18} />
+          <LuEye color={color} size={18} />
         )}
       </Button>
     </OverlayTrigger>

@@ -1,9 +1,9 @@
 import saveFile from 'file-saver';
 import { useShallow } from 'zustand/react/shallow';
-import { useFetchAcademicCalendar } from '../../../../hooks/useAcademicCalendar';
-import ICSIcon from '../../../../images/ics.svg';
-import { useStore } from '../../../../store';
-import { getCalendarEvents } from '../../../../utilities/calendar';
+import { useFetchAcademicCalendar } from '../../../../../hooks/useAcademicCalendar';
+import ICSIcon from '../../../../../images/ics.svg';
+import { useStore } from '../../../../../store';
+import { getCalendarEvents } from '../../../../../utilities/calendar';
 
 export default function ICSExportButton() {
   const { viewedSeason, courses } = useStore(

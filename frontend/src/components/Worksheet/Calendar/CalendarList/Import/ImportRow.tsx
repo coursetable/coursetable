@@ -4,13 +4,13 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
 import { buildCourseImports } from './courseImports';
-import { updateWorksheetCourses } from '../../../../queries/api/worksheets';
+import { updateWorksheetCourses } from '../../../../../queries/api/worksheets';
 import {
   useWorksheetNumberOptions,
   type WorksheetCourse,
-} from '../../../../slices/WorksheetSlice';
-import { useStore } from '../../../../store';
-import WorksheetStatusIcon from '../../WorksheetStatusIcon';
+} from '../../../../../slices/WorksheetSlice';
+import { useStore } from '../../../../../store';
+import WorksheetStatusIcon from '../../../WorksheetStatusIcon';
 
 // eslint-disable-next-line css-modules/no-unused-class -- Shared by the WorksheetCalendarList components.
 import styles from '../WorksheetCalendarList.module.css';

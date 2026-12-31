@@ -3,11 +3,11 @@ import * as Sentry from '@sentry/react';
 import { hasGrantedAnyScopeGoogle, useGoogleLogin } from '@react-oauth/google';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
-import Spinner from '../../../../components/Spinner';
-import { useFetchAcademicCalendar } from '../../../../hooks/useAcademicCalendar';
-import GCalIcon from '../../../../images/gcal.svg';
-import { useStore } from '../../../../store';
-import { getCalendarEvents } from '../../../../utilities/calendar';
+import { useFetchAcademicCalendar } from '../../../../../hooks/useAcademicCalendar';
+import GCalIcon from '../../../../../images/gcal.svg';
+import { useStore } from '../../../../../store';
+import { getCalendarEvents } from '../../../../../utilities/calendar';
+import Spinner from '../../../../Spinner';
 
 const RATE_LIMIT_RETRIES = 4;
 const RATE_LIMIT_BASE_DELAY_MS = 400;

@@ -4,16 +4,16 @@ import { ListGroup, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BsExclamationTriangleFill } from 'react-icons/bs';
 import { useShallow } from 'zustand/react/shallow';
 import { useWorksheetCalendarListContext } from './WorksheetCalendarListContext';
-import type { CatalogListing } from '../../../queries/api/catalog';
-import { useStore } from '../../../store';
-import { getPreviewCalendarEvent } from '../../../utilities/calendar';
+import type { CatalogListing } from '../../../../queries/api/catalog';
+import { useStore } from '../../../../store';
+import { getPreviewCalendarEvent } from '../../../../utilities/calendar';
 import {
   formatSectionSuffix,
   toLocationsSummary,
-} from '../../../utilities/course';
-import { useCourseModalLink } from '../../../utilities/display';
-import WorksheetHideButton from '../CourseActions/WorksheetHideButton';
-import WorksheetToggleButton from '../CourseActions/WorksheetToggleButton/WorksheetToggleButton';
+} from '../../../../utilities/course';
+import { useCourseModalLink } from '../../../../utilities/display';
+import WorksheetHideButton from '../../CourseActions/WorksheetHideButton';
+import WorksheetToggleButton from '../../CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './WorksheetCalendarListItem.module.css';
 
 // Popper anchors left-placed overlays to the right edge of the page by
