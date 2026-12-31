@@ -7,6 +7,7 @@ import {
   FaCog,
   FaExpandAlt,
   FaCompressAlt,
+  FaUndo,
 } from 'react-icons/fa';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -43,6 +44,8 @@ function Worksheet() {
     isCalendarViewLocked,
     setCalendarViewLocked,
     setCalendarLockSettingsOpen,
+    hasExpandedDays,
+    resetExpandedDays,
     isReadonlyWorksheet,
     personalBlocks,
     viewedSeason,
@@ -60,6 +63,8 @@ function Worksheet() {
       isCalendarViewLocked: state.isCalendarViewLocked,
       setCalendarViewLocked: state.setCalendarViewLocked,
       setCalendarLockSettingsOpen: state.setCalendarLockSettingsOpen,
+      hasExpandedDays: state.expandedDays.length > 0,
+      resetExpandedDays: state.resetExpandedDays,
       isReadonlyWorksheet: state.worksheetMemo.getIsReadonlyWorksheet(state),
       personalBlocks: state.worksheetMemo.getIsReadonlyWorksheet(state)
         ? undefined
@@ -196,6 +201,18 @@ function Worksheet() {
               >
                 <LockIcon size={11} />
               </button>
+
+              {hasExpandedDays && (
+                <button
+                  type="button"
+                  className={styles.controlBtn}
+                  onClick={resetExpandedDays}
+                  aria-label="Reset expanded days"
+                  title="Reset expanded days"
+                >
+                  <FaUndo size={11} />
+                </button>
+              )}
 
               <button
                 type="button"

@@ -109,6 +109,25 @@
   display: none !important;
 }
 
+/* PNG exports always show the whole week */
+body:not(.exporting-png) .day-collapsed {
+  flex: 0 0 calc(2rem + 8px);
+  min-width: 0;
+}
+
+body:not(.exporting-png) .day-collapsed .rbc-event-content {
+  visibility: hidden;
+}
+
+body:not(.exporting-png) .day-collapsed .rbc-events-container {
+  overflow: hidden;
+}
+
+body:not(.exporting-png) .day-collapsed .rbc-event {
+  min-width: 0;
+  padding: 0;
+}
+
 @media (max-width: calc(768px - 0.5px)) {
   .rbc-calendar {
     margin: 0 0 0.5rem;

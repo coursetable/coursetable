@@ -448,3 +448,14 @@ export const localizer = new DateLocalizer({
   DateLocalizerSpec,
   'firstOfWeek' | 'format' | 'formats'
 > as unknown as DateLocalizerSpec);
+
+/**
+ * Expands a day, or undoes that. Expanding every day shows the whole week
+ * as usual
+ */
+export function toggleDay(expanded: number[], day: number): number[] {
+  if (expanded.includes(day)) return expanded.filter((d) => d !== day);
+  const next = [...expanded, day];
+  // The calendar only shows Mon-Fri
+  return next.length === 5 ? [] : next;
+}

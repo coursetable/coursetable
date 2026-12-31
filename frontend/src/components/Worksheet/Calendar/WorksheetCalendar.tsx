@@ -4,6 +4,7 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { useShallow } from 'zustand/react/shallow';
 import { useEventStyle } from './CalendarEvent/useEventStyle';
 import CalendarEventWrapper from './CalendarEventWrapper';
+import DayHeader from './DayHeader';
 import { useCalendarEventSelection } from './useCalendarEventSelection';
 import { buildWalkBeforeMap, eventKey } from './walkTimes';
 import { useColorPickerPreview } from '../../../slices/CalendarSlice';
@@ -41,6 +42,7 @@ function WorksheetCalendar({
     isCalendarViewLocked,
     calendarLockStart,
     calendarLockEnd,
+    expandedDays,
     personalBlocks,
     hoverCourse,
     isMobile,
@@ -55,6 +57,7 @@ function WorksheetCalendar({
       isCalendarViewLocked: state.isCalendarViewLocked,
       calendarLockStart: state.calendarLockStart,
       calendarLockEnd: state.calendarLockEnd,
+      expandedDays: state.expandedDays,
       personalBlocks: state.worksheetMemo.getIsReadonlyWorksheet(state)
         ? undefined
         : state.worksheetMemo
@@ -161,6 +164,7 @@ function WorksheetCalendar({
           suppressCalendarEventSelection={suppressCalendarEventSelection}
         />
       ),
+      header: DayHeader,
     }),
     [
       suppressCalendarEventSelection,
@@ -175,6 +179,7 @@ function WorksheetCalendar({
         // Show Mon-Fri
         defaultView="work_week"
         views={['work_week']}
+        drilldownView={null}
         events={displayEvents}
         min={earliest}
         max={latest}
@@ -189,6 +194,11 @@ function WorksheetCalendar({
         selected={selectedEvent}
         onSelectEvent={handleSelectEvent}
         components={calendarComponents}
+        dayPropGetter={(date) =>
+          expandedDays.length > 0 && !expandedDays.includes(date.getDay())
+            ? { className: 'day-collapsed' }
+            : {}
+        }
         eventPropGetter={(event) =>
           event.kind === 'course'
             ? eventStyleGetter(event)
