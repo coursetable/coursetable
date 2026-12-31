@@ -83,9 +83,9 @@ async function withRateLimitRetry<T>(
 function GoogleCalendarButton(): React.JSX.Element {
   const [exporting, setExporting] = useState(false);
   const gapi = useStore((s) => s.gapi);
-  const { viewedSeason, courses } = useStore(
+  const { worksheetSeason, courses } = useStore(
     useShallow((state) => ({
-      viewedSeason: state.viewedSeason,
+      worksheetSeason: state.worksheetMemo.getWorksheetSeason(state),
       courses: state.courses,
     })),
   );
@@ -148,7 +148,7 @@ function GoogleCalendarButton(): React.JSX.Element {
     setExporting(true);
 
     try {
-      const seasonCalendar = await fetchAcademicCalendar(viewedSeason);
+      const seasonCalendar = await fetchAcademicCalendar(worksheetSeason);
       // Error already reported
       if (!seasonCalendar) return;
 
@@ -190,7 +190,7 @@ function GoogleCalendarButton(): React.JSX.Element {
       const events = getCalendarEvents(
         'gcal',
         courses,
-        viewedSeason,
+        worksheetSeason,
         seasonCalendar,
       );
       let failedCount = 0;
@@ -245,7 +245,7 @@ function GoogleCalendarButton(): React.JSX.Element {
   }, [
     courses,
     gapi,
-    viewedSeason,
+    worksheetSeason,
     loginAndExportEvents,
     fetchAcademicCalendar,
   ]);

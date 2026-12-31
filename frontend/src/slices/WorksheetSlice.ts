@@ -107,6 +107,7 @@ interface WorksheetSliceMemo {
     getSeasonCodes: (state: Store) => Season[];
     getIsExoticWorksheet: (state: Store) => boolean;
     getIsReadonlyWorksheet: (state: Store) => boolean;
+    getWorksheetSeason: (state: Store) => Season;
     getViewedWorksheetName: (state: Store) => string;
     getIsViewedWorksheetPrivate: (state: Store) => boolean;
   };
@@ -225,6 +226,11 @@ export const createWorksheetSlice: StateCreator<
       (state: Store) =>
         state.worksheetMemo.getIsExoticWorksheet(state) ||
         state.viewedPerson !== 'me',
+    ),
+    // Opening an exotic worksheet doesn't change viewedSeason
+    getWorksheetSeason: memoize(
+      (state: Store) =>
+        state.exoticWorksheet?.data.season ?? state.viewedSeason,
     ),
     getViewedWorksheetName: memoize(
       (state: Store) =>

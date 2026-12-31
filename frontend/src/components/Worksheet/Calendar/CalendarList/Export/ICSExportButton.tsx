@@ -6,9 +6,9 @@ import { useStore } from '../../../../../store';
 import { getCalendarEvents } from '../../../../../utilities/calendar';
 
 export default function ICSExportButton() {
-  const { viewedSeason, courses } = useStore(
+  const { worksheetSeason, courses } = useStore(
     useShallow((state) => ({
-      viewedSeason: state.viewedSeason,
+      worksheetSeason: state.worksheetMemo.getWorksheetSeason(state),
       courses: state.courses,
     })),
   );
@@ -16,13 +16,13 @@ export default function ICSExportButton() {
   const fetchAcademicCalendar = useFetchAcademicCalendar();
 
   const exportICS = async () => {
-    const seasonCalendar = await fetchAcademicCalendar(viewedSeason);
+    const seasonCalendar = await fetchAcademicCalendar(worksheetSeason);
     // Error already reported
     if (!seasonCalendar) return;
     const events = getCalendarEvents(
       'ics',
       courses,
-      viewedSeason,
+      worksheetSeason,
       seasonCalendar,
     );
     // Error already reported
@@ -51,7 +51,7 @@ ${events.join('\n')}
 END:VCALENDAR`;
     // Download to user's computer
     const blob = new Blob([value], { type: 'text/calendar;charset=utf-8' });
-    saveFile(blob, `${viewedSeason}_worksheet.ics`);
+    saveFile(blob, `${worksheetSeason}_worksheet.ics`);
   };
 
   return (

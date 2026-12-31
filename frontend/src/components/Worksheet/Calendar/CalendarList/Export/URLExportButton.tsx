@@ -7,7 +7,7 @@ import { useStore } from '../../../../../store';
 
 export default function URLExportButton() {
   const {
-    viewedSeason,
+    worksheetSeason,
     viewedWorksheetName,
     courses,
     user,
@@ -16,7 +16,7 @@ export default function URLExportButton() {
     friends,
   } = useStore(
     useShallow((state) => ({
-      viewedSeason: state.viewedSeason,
+      worksheetSeason: state.worksheetMemo.getWorksheetSeason(state),
       viewedWorksheetName: state.worksheetMemo.getViewedWorksheetName(state),
       courses: state.courses,
       user: state.user,
@@ -43,7 +43,7 @@ export default function URLExportButton() {
         : userDisplayName);
 
     const payload: ExoticWorksheet = {
-      season: viewedSeason,
+      season: worksheetSeason,
       name: viewedWorksheetName,
       creatorName,
       courses: courses.map((c) => ({
