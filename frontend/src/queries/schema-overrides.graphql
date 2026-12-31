@@ -5,6 +5,7 @@
 scalar Season
 scalar Crn
 scalar ExtraInfo
+scalar AcademicCalendarEventType
 scalar StringArr
 scalar NumberArr
 
@@ -29,4 +30,9 @@ type evaluation_questions {
 
 type evaluation_ratings {
   rating: NumberArr!
+}
+
+type academic_calendar_events {
+  season_code: Season!
+  event_type: AcademicCalendarEventType!
 }

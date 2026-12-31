@@ -4,11 +4,10 @@ import { hasGrantedAnyScopeGoogle, useGoogleLogin } from '@react-oauth/google';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 import Spinner from '../../../../components/Spinner';
-import { academicCalendars } from '../../../../config';
+import { useFetchAcademicCalendar } from '../../../../hooks/useAcademicCalendar';
 import GCalIcon from '../../../../images/gcal.svg';
 import { useStore } from '../../../../store';
 import { getCalendarEvents } from '../../../../utilities/calendar';
-import { toSeasonString } from '../../../../utilities/course';
 
 const RATE_LIMIT_RETRIES = 4;
 const RATE_LIMIT_BASE_DELAY_MS = 400;
@@ -90,6 +89,7 @@ function GoogleCalendarButton(): React.JSX.Element {
       courses: state.courses,
     })),
   );
+  const fetchAcademicCalendar = useFetchAcademicCalendar();
   const exportEventsRef = useRef<(() => Promise<void>) | null>(null);
 
   const loginAndExportEvents = useGoogleLogin({
@@ -145,33 +145,21 @@ function GoogleCalendarButton(): React.JSX.Element {
       return;
     }
 
-    const seasonString = toSeasonString(viewedSeason);
-    const semester = academicCalendars[viewedSeason];
-    if (!semester) {
-      toast.error(
-        `Can't construct calendar events for ${seasonString} because there is no academic calendar available.`,
-      );
-      return;
-    }
     setExporting(true);
 
     try {
+      const seasonCalendar = await fetchAcademicCalendar(viewedSeason);
+      // Error already reported
+      if (!seasonCalendar) return;
+
       // Get all previously added classes
       const eventList = await withRateLimitRetry(() =>
         gapi.client.calendar.events.list({
           calendarId: 'primary',
           // TODO: this is UTC date, which shouldn't matter, but we want
           // America/New_York. This is easily fixable once we use Temporal
-          timeMin: new Date(
-            Date.UTC(
-              semester.start[0],
-              semester.start[1] - 1,
-              semester.start[2],
-            ),
-          ).toISOString(),
-          timeMax: new Date(
-            Date.UTC(semester.end[0], semester.end[1] - 1, semester.end[2]),
-          ).toISOString(),
+          timeMin: new Date(seasonCalendar.start).toISOString(),
+          timeMax: new Date(seasonCalendar.end).toISOString(),
           singleEvents: true,
           orderBy: 'startTime',
         }),
@@ -199,7 +187,12 @@ function GoogleCalendarButton(): React.JSX.Element {
         }
       }
 
-      const events = getCalendarEvents('gcal', courses, viewedSeason);
+      const events = getCalendarEvents(
+        'gcal',
+        courses,
+        viewedSeason,
+        seasonCalendar,
+      );
       let failedCount = 0;
       for (const event of events) {
         try {
@@ -249,7 +242,13 @@ function GoogleCalendarButton(): React.JSX.Element {
     } finally {
       setExporting(false);
     }
-  }, [courses, gapi, viewedSeason, loginAndExportEvents]);
+  }, [
+    courses,
+    gapi,
+    viewedSeason,
+    loginAndExportEvents,
+    fetchAcademicCalendar,
+  ]);
 
   // Store exportEvents in ref so loginAndExportEvents can call it
   exportEventsRef.current = exportEvents;

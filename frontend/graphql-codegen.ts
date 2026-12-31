@@ -22,6 +22,7 @@ const config: CodegenConfig = {
       transformUnderscore: true,
     },
     scalars: {
+      date: 'string', //YYYY-MM-DD
       float8: 'number',
       json: 'object',
       jsonb: 'object',
@@ -30,6 +31,7 @@ const config: CodegenConfig = {
           'Season',
           'Crn',
           'ExtraInfo',
+          'AcademicCalendarEventType',
           'StringArr',
           'NumberArr',
           'ProfessorInfo',
