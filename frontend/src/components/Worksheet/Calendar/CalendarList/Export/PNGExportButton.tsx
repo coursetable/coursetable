@@ -161,9 +161,9 @@ const retryWatermark = async (
 };
 
 export default function PNGExportButton() {
-  const { viewedSeason, theme } = useStore(
+  const { worksheetSeason, theme } = useStore(
     useShallow((state) => ({
-      viewedSeason: state.viewedSeason,
+      worksheetSeason: state.worksheetMemo.getWorksheetSeason(state),
       theme: state.theme,
     })),
   );
@@ -205,7 +205,7 @@ export default function PNGExportButton() {
       await new Promise<void>((resolve, reject) => {
         finalCanvas.toBlob((blob) => {
           if (blob) {
-            saveFile(blob, `${viewedSeason}_worksheet.png`);
+            saveFile(blob, `${worksheetSeason}_worksheet.png`);
             toast.success('Calendar exported as PNG!');
             resolve();
           } else {

@@ -55,7 +55,9 @@ function Results({
     true,
   );
 
-  const viewedSeason = useStore((state) => state.viewedSeason);
+  const worksheetSeason = useStore((state) =>
+    state.worksheetMemo.getWorksheetSeason(state),
+  );
 
   // eslint-disable-next-line no-useless-assignment
   let resultsListing: React.JSX.Element | undefined = undefined;
@@ -81,7 +83,7 @@ function Results({
           </>
         ) : (
           <>
-            <h3>No courses found for {toSeasonString(viewedSeason)}</h3>
+            <h3>No courses found for {toSeasonString(worksheetSeason)}</h3>
             <div>
               Add some courses on the{' '}
               <Link to={createCatalogLink()}>Catalog</Link>.

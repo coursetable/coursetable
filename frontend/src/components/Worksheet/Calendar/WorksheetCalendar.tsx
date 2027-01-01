@@ -35,7 +35,7 @@ function WorksheetCalendar({
   // Shows the color picker's unsaved changes
   const { courses } = useColorPickerPreview();
   const {
-    viewedSeason,
+    worksheetSeason,
     setOpenColorPickerEvent,
     setOpenWorksheetMoveEvent,
     setCalendarHoverCourse,
@@ -49,7 +49,7 @@ function WorksheetCalendar({
     useShallow((state) => ({
       hoverCourse: state.hoverCourse,
       isMobile: state.isMobile,
-      viewedSeason: state.viewedSeason,
+      worksheetSeason: state.worksheetMemo.getWorksheetSeason(state),
       setOpenColorPickerEvent: state.setOpenColorPickerEvent,
       setOpenWorksheetMoveEvent: state.setOpenWorksheetMoveEvent,
       setCalendarHoverCourse: state.setCalendarHoverCourse,
@@ -65,7 +65,7 @@ function WorksheetCalendar({
     })),
   );
 
-  const { calendar: academicCalendar } = useAcademicCalendar(viewedSeason);
+  const { calendar: academicCalendar } = useAcademicCalendar(worksheetSeason);
   const eventStyleGetter = useEventStyle();
 
   const allEvents = useMemo((): WorksheetRBCEvent[] => {
@@ -79,10 +79,10 @@ function WorksheetCalendar({
         )
       : courses;
     return [
-      ...getCalendarEvents('rbc', calendarCourses, viewedSeason),
+      ...getCalendarEvents('rbc', calendarCourses, worksheetSeason),
       ...getPersonalBlockEvents(personalBlocks ?? []),
     ];
-  }, [courses, viewedSeason, personalBlocks, hoverCourse, isMobile]);
+  }, [courses, worksheetSeason, personalBlocks, hoverCourse, isMobile]);
 
   const { earliest, latest, parsedEvents } = useMemo(() => {
     if (isCalendarViewLocked) {
