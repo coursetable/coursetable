@@ -19,18 +19,18 @@
   <line x1="258" y1="64" x2="284" y2="64" stroke="#999" stroke-width="1.6" marker-end="url(#rArrGray)"/>
 
   <rect x="284" y="36" width="112" height="56" rx="7" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="5 4"/>
-  <text x="340" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#666">writes course</text>
-  <text x="340" y="76" text-anchor="middle" font-size="10" fill="#888">data to Postgres</text>
+  <text x="340" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#666">Write course data</text>
+  <text x="340" y="76" text-anchor="middle" font-size="10" fill="#888">to Postgres</text>
 
   <line x1="396" y1="64" x2="422" y2="64" stroke="#999" stroke-width="1.6" marker-end="url(#rArrGray)"/>
 
   <rect x="422" y="36" width="112" height="56" rx="7" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="5 4"/>
-  <text x="478" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#666">pings server</text>
+  <text x="478" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#666">Ping server</text>
   <text x="478" y="76" text-anchor="middle" font-size="10" fill="#888">to refresh</text>
 
   <line x1="534" y1="64" x2="560" y2="64" stroke="#999" stroke-width="1.6" marker-end="url(#rArrGray)"/>
 
   <rect x="560" y="36" width="112" height="56" rx="7" fill="#E58A3C" fill-opacity="0.12" stroke="#E58A3C" stroke-width="1.4"/>
-  <text x="616" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">server rewrites</text>
+  <text x="616" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">Server rewrites</text>
   <text x="616" y="76" text-anchor="middle" font-size="10" fill="#B05E1C">static files</text>
 </svg>
