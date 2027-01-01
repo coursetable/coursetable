@@ -10,15 +10,6 @@ In this article, I'll give a high-level overview of our architecture, and explai
 
 Every semester, Yale has a _shopping period_: a few days where students begin picking courses for the next term. During shopping period, nearly every undergrad opens CourseTable at once to search for courses, read evaluations, and build worksheets. This is when CourseTable faces the biggest load, and also an inconvenient time for us to be firefighting (since we want to plan our courses too). In addition, we have no autoscaling, no on-call rotation, and only use one self-managed server, which means our architectural choices are especially important.
 
-<figure>
-  <img
-    src="/images/release_notes/shopping-period/stats.svg"
-    alt="Key statistics: 21M+ requests per month, 6,500+ undergraduates served, 4,449 courses this semester, a 1.21 MB gzipped catalog payload, and one self-managed server"
-    width={680}
-  />
-  <figcaption>Statistics regarding recent CourseTable traffic.</figcaption>
-</figure>
-
 ## The tech stack
 
 At its core, our frontend is a React SPA (single page application) built with Vite and statically served with Cloudflare Pages. Cloudflare also sits in front of our API, where we use its redirect rules to serve custom link previews to crawler bots (as covered in [a previous post](/releases/link-preview)). Everything else lives on a self-managed box behind Traefik, including our Express API in Docker, our Hasura instance exposing the course database as GraphQL, our two Postgres databases for course and user data, and our Redis store for sessions. The course data itself is produced by [Ferry](https://github.com/coursetable/ferry), a separate Python crawler that runs on GitHub Actions.
@@ -29,10 +20,6 @@ At its core, our frontend is a React SPA (single page application) built with Vi
     alt="CourseTable's stack in layers: a React SPA on Cloudflare Pages; Traefik as the edge proxy; an Express API in Docker alongside Hasura; Postgres with separate course and user databases plus Redis for sessions; and Ferry, a Python crawler on GitHub Actions, as the data pipeline"
     width={680}
   />
-  <figcaption>
-    Visualizing our tech stack. Everything below the client layer runs on a
-    single self-managed server, and Ferry runs offline on GitHub Actions.
-  </figcaption>
 </figure>
 
 ## A basic architecture
@@ -49,10 +36,6 @@ A standard fix here might involve horizontal scaling with a load balancer, or im
     alt="The conventional search architecture: many browsers each send a GET /search request per keystroke to the server, which runs a SQL query against the database for every one"
     width={640}
   />
-  <figcaption>
-    A basic design, where every keystroke from every student becomes a database
-    query. This easily overwhelms a single machine.
-  </figcaption>
 </figure>
 
 ## Design optimizations
@@ -69,9 +52,6 @@ Now, since our data is small, public, and read-mostly, we don't need to query a 
     alt="CourseTable architecture: a hot path where the browser fetches static catalog JSON from the API server, a live path where the browser queries Hasura and Postgres through a proxy for course details, and an offline path where the Ferry crawler ingests Yale data nightly and triggers a rewrite of the static files"
     width={680}
   />
-  <figcaption>
-    Our three paths. During shopping period, the orange one is most active.
-  </figcaption>
 </figure>
 
 ### Searching in the browser
@@ -84,7 +64,6 @@ Once a semester's data is downloaded, we execute all searches for it through the
     alt="Sequence diagram of CourseTable's search: the browser fetches the course data (a 1.21 MB JSON file) once, then keystrokes are debounced and filter courses in memory, rendering without any server requests"
     width={640}
   />
-  <figcaption>The full lifecycle of a search session.</figcaption>
 </figure>
 
 ### Keeping the payload small
@@ -99,9 +78,6 @@ Originally, we keyed this file by _listing_, which duplicated all of a course's 
     alt="Before and after of the payload schema: keyed by listing, MATH 101 and STAT 101 each store a full copy of the same course data; keyed by course, one course object is stored once and both listings point to it by ID"
     width={680}
   />
-  <figcaption>
-    Rekeying our payloads so that cross-listings share course objects.
-  </figcaption>
 </figure>
 
 ### Serving the tail via GraphQL
@@ -118,7 +94,6 @@ As mentioned previously, the course data is owned by Ferry. Every night around 3
     alt="The nightly refresh pipeline: a GitHub Actions workflow starts, Ferry crawls Yale's APIs, writes course data to Postgres, pings the server to refresh, and the server rewrites the static files"
     width={680}
   />
-  <figcaption>The nightly offline refresh to keep our data recent.</figcaption>
 </figure>
 
 Since Yale focuses its updates on recent classes, we only need to regenerate data for the four latest semesters. Everything older than that was already generated in a backfill, and sits on disk as static files. It's extremely rare for Yale to edit prehistoric courses, but if they do, our refresh endpoint allows us to regenerate semesters manually.
@@ -137,10 +112,6 @@ To see how our optimized design compares to a naive one, we load-tested both aga
     alt="Plot of p99 latency versus concurrent connections: the naive search API's latency climbs steadily, crossing one second past 250 connections and approaching two seconds at 500, while the static catalog path stays nearly flat, peaking at 103 ms"
     width={680}
   />
-  <figcaption>
-    Measured p99 latency under load. Our optimized design handles shopping
-    period with ease when compared to a naive implementation.
-  </figcaption>
 </figure>
 
 ## Conclusion
