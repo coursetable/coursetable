@@ -23,21 +23,19 @@
   <line x1="170" y1="72" x2="470" y2="72" stroke="#E58A3C" stroke-width="1.8" marker-end="url(#sArrOrange)"/>
   <text x="320" y="64" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#B05E1C">GET /api/catalog/public/202601.json</text>
   <line x1="470" y1="98" x2="170" y2="98" stroke="#E58A3C" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sArrOrangeOpen)"/>
-  <text x="320" y="90" text-anchor="middle" font-size="10.5" fill="#C6873F">fetches the course data (a 1.21 MB JSON file)</text>
+  <text x="320" y="90" text-anchor="middle" font-size="10.5" fill="#C6873F">Fetches the course data (a 1.21 MB JSON file)</text>
 
   <!-- local search block centered on browser lifeline -->
-  <rect x="88" y="122" width="164" height="98" rx="7" fill="#E58A3C" fill-opacity="0.10" stroke="#E58A3C" stroke-width="1.4"/>
-  <text x="170" y="142" text-anchor="middle" font-size="10.5" fill="#B05E1C">types &#8220;m&#8221;, &#8220;ma&#8221;, &#8220;mat&#8221;, &#8230;</text>
-  <text x="170" y="161" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">debounce 300 ms</text>
-  <text x="170" y="180" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">filter 4,449 courses in memory</text>
-  <text x="170" y="199" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">render without needing</text>
-  <text x="170" y="213" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">any server-side requests</text>
+  <rect x="56" y="122" width="228" height="98" rx="7" fill="#E58A3C" fill-opacity="0.10" stroke="#E58A3C" stroke-width="1.4"/>
+  <text x="170" y="153" text-anchor="middle" font-size="10.5" fill="#B05E1C">Types "m", "ma", "mat", &#8230;</text>
+  <text x="170" y="175" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">Debounce and filter courses in memory</text>
+  <text x="170" y="197" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B05E1C">Render without any server requests</text>
   <!-- self-loop on right edge of block -->
-  <path d="M 252 152 C 278 156, 278 184, 252 188" fill="none" stroke="#E58A3C" stroke-width="1.6" marker-end="url(#sArrOrange)"/>
+  <path d="M 284 152 C 310 156, 310 184, 284 188" fill="none" stroke="#E58A3C" stroke-width="1.6" marker-end="url(#sArrOrange)"/>
 
   <!-- revalidation an hour later -->
   <line x1="170" y1="246" x2="470" y2="246" stroke="#E58A3C" stroke-width="1.8" marker-end="url(#sArrOrange)"/>
-  <text x="320" y="238" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#B05E1C">an hour later: GET + If-None-Match</text>
+  <text x="320" y="238" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#B05E1C">An hour later: GET + If-None-Match</text>
   <line x1="470" y1="272" x2="170" y2="272" stroke="#E58A3C" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sArrOrangeOpen)"/>
   <text x="320" y="264" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#C6873F">304 Not Modified</text>
 

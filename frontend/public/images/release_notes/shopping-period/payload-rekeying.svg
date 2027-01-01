@@ -34,6 +34,6 @@
 
   <line x1="430" y1="156" x2="480" y2="106" stroke="#E58A3C" stroke-width="1.8" marker-end="url(#pArrOrange)"/>
   <line x1="590" y1="156" x2="540" y2="106" stroke="#E58A3C" stroke-width="1.8" marker-end="url(#pArrOrange)"/>
-  <text x="510" y="138" text-anchor="middle" font-size="10" fill="#B05E1C">by ID</text>
+  <text x="510" y="138" text-anchor="middle" font-size="10" fill="#B05E1C">By ID</text>
 
 </svg>
