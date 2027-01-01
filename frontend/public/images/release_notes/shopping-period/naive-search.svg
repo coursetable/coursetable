@@ -10,8 +10,8 @@
   <rect x="42" y="52" width="110" height="80" rx="8" fill="#FFFFFF" fill-opacity="0" stroke="#BBB" stroke-width="1.3"/>
   <rect x="35" y="58" width="110" height="80" rx="8" fill="#FFFFFF" fill-opacity="0" stroke="#888" stroke-width="1.3"/>
   <rect x="28" y="64" width="110" height="80" rx="8" fill="#FDFDFC" stroke="#444" stroke-width="1.5"/>
-  <text x="83" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Browsers</text>
-  <text x="83" y="118" text-anchor="middle" font-size="10.5" fill="#666">every student</text>
+  <text x="83" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Student</text>
+  <text x="83" y="117" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">browsers</text>
 
   <!-- server -->
   <rect x="260" y="74" width="110" height="60" rx="8" fill="none" stroke="#444" stroke-width="1.5"/>

@@ -39,7 +39,7 @@ At its core, our frontend is a React SPA (single page application) built with Vi
 
 The easiest way to serve our course catalog is to build a search endpoint where the browser sends the query and filters, the server translates them into SQL, and the database returns a page of results. Most catalog sites initially work this way.
 
-But if we use such an architecture in shopping period, the thousands of students searching simultaneously will overload our backend. Since search is interactive, each user produces a stream of requests as they type, toggle filters, and re-sort, and every one of those requests becomes a database query on our singular machine.
+But if we use such an architecture in shopping period, the thousands of students searching simultaneously will overload our backend. Since search is interactive, each user produces a stream of requests as they type, toggle filters, and re-sort, and every one of those requests becomes a database query on our single machine.
 
 A standard fix here might involve horizontal scaling with a load balancer, or implementing a search cluster, or even utilizing read replicas. However, we want to minimize the need for unnecessary infrastructure, since it's expensive, and more importantly, maintaining it requires a lot of effort.
 
@@ -57,11 +57,11 @@ A standard fix here might involve horizontal scaling with a load balancer, or im
 
 ## Design optimizations
 
-First, when taking a closer look at our data, we find that it's actually quite small. Semesters only have a few thousand courses: the current one has 4,449, and treating cross-listed courses as duplicates (e.g., a class offered as both MATH 101 and STAT 101 counts twice) gets us to 5,937 total course listings. This is only 6.2 MB of JSON, and 1.2 MB when gzipped. In addition to being small, this data is public, because every student sees the same catalog. Finally, it's read-mostly: in the average day, a course's metadata might only be written to a few times, but could receive millions of reads.
+First, when taking a closer look at our data, we find that it's actually quite small. Semesters only have a few thousand courses: the current one has 4,449, and treating cross-listed courses as duplicates (e.g., a class offered as both MATH 101 and STAT 101 counts twice) gets us to 5,937 total course listings. This is only 6.2 MB of JSON, and 1.2 MB when gzipped. In addition to being small, this data is public, because every student sees the same catalog. Finally, it's read-mostly: on an average day, a course's metadata might only be written to a few times, but could receive millions of reads.
 
 ### Keeping the catalog static
 
-Now, since our data is small, public, and read-mostly, we don't need to query a database on every request. Instead, we can pre-generate each semester's entire catalog as one JSON file and serve it with a one-hour cache lifetime. When a user opens the catalog, their browser downloads the semester once, and for the next hour, it only checks whether the file changed. Since our evaluation data is gated behind an eligibility check, we ship it as a second, auth-gated file (which is 148 KB gzipped), and allow the client to merge it into our pre-existing course objects. Together, these allow us to serve our catalog without GraphQL or SQL.
+Now, since our data is small, public, and read-mostly, we don't need to query a database on every request. Instead, we can pre-generate each semester's entire catalog as one JSON file and serve it with a one-hour cache lifetime. When a user opens the catalog, their browser downloads the semester once, and for the next hour, it reuses that copy. After that, it only re-downloads the file if it changed. Since our evaluation data is gated behind an eligibility check, we ship it as a second, auth-gated file (which is 148 KB gzipped), and allow the client to merge it into our pre-existing course objects. Together, these allow us to serve our catalog without GraphQL or SQL.
 
 <figure>
   <img
@@ -81,7 +81,7 @@ Once a semester's data is downloaded, we execute all searches for it through the
 <figure>
   <img
     src="/images/release_notes/shopping-period/search-flow.svg"
-    alt="Sequence diagram of CourseTable's search: the browser fetches the course data (a 1.21 MB JSON file) once, then every keystroke is debounced 300 ms and filters 4,449 courses in memory, rendering without any server-side requests"
+    alt="Sequence diagram of CourseTable's search: the browser fetches the course data (a 1.21 MB JSON file) once, then keystrokes are debounced and filter courses in memory, rendering without any server requests"
     width={640}
   />
   <figcaption>The full lifecycle of a search session.</figcaption>
@@ -106,16 +106,16 @@ Originally, we keyed this file by _listing_, which duplicated all of a course's 
 
 ### Serving the tail via GraphQL
 
-Above, I described how we only statically carry the fields that are essential to the catalog view. But when we click on a course's modal, we need to view its full description, past offerings of the same course, professor history, and various other info. This data is the long tail: it's far rarer than catalog browsing, and it needs data our static payload deliberately omits. To fetch it, queries go through a thin proxy to [Hasura](https://hasura.io), which compiles a nested GraphQL query into a single SQL statement with joins. That way, our live path only costs one database round-trip, rather than the [N+1 issue](https://www.apollographql.com/docs/graphos/schema-design/guides/handling-n-plus-one) which hand-written resolvers tend to produce. Essentially, we're making the bet that users will scroll through a catalog a lot more than they'll click on random courses.
+Above, I described how we only statically carry the fields that are essential to the catalog view. But when we click on a course's modal, we need to view its full description, past offerings of the same course, professor history, and various other info. These requests are the long tail: they're far rarer than catalog browsing, and they need data our static payload deliberately omits. To fetch it, queries go through a thin proxy to [Hasura](https://hasura.io), which compiles a nested GraphQL query into a single SQL statement with joins. That way, our live path only costs one database round-trip, rather than the [N+1 issue](https://www.apollographql.com/docs/graphos/schema-design/guides/handling-n-plus-one) which hand-written resolvers tend to produce. Essentially, we're making the bet that users will scroll through a catalog a lot more than they'll click on random courses.
 
 ### Refreshing data at 3 AM
 
-As mentioned previously, the course data is owned by Ferry. Every night around 3 AM, a GitHub action triggers Ferry to pull from Yale's course API and the evaluations system, reconcile cross-listings, and write to Postgres. The action then pings our API server's refresh endpoint with the semesters that actually changed, after which our server re-queries Hasura and rewrites the relevant static files in the background.
+As mentioned previously, the course data is owned by Ferry. Every night around 3 AM, a GitHub Actions workflow triggers Ferry to pull from Yale's course API and the evaluations system, reconcile cross-listings, and write to Postgres. The workflow then pings our API server's refresh endpoint with the semesters that actually changed, after which our server re-queries Hasura and rewrites the relevant static files in the background.
 
 <figure>
   <img
     src="/images/release_notes/shopping-period/refresh-pipeline.svg"
-    alt="The nightly refresh pipeline: a GitHub Action fires around 3 AM, Ferry crawls Yale's APIs, writes course data to Postgres, pings the refresh endpoint with the changed semesters, and the server rewrites the static files"
+    alt="The nightly refresh pipeline: a GitHub Actions workflow starts, Ferry crawls Yale's APIs, writes course data to Postgres, pings the server to refresh, and the server rewrites the static files"
     width={680}
   />
   <figcaption>The nightly offline refresh to keep our data recent.</figcaption>
@@ -125,11 +125,11 @@ Since Yale focuses its updates on recent classes, we only need to regenerate dat
 
 ### Handling user data
 
-Finally, the last thing our server has to do during shopping period is handle user data (e.g., logins, friends, profiles). These are just small authenticated reads and writes against our user database, but since the catalog path is static, this is where we feel most of our load. Nevertheless, we don't do anything special here, and just follow standard system design practices, like batching writes and deduplicating requests that are being processed. This is because user data traffic is a small fraction of what our non-optimized catalog would have generated, so we don't worry about it too much.
+Finally, the last thing our server has to do during shopping period is handle user data (e.g., logins, friends, profiles). These are just small authenticated reads and writes against our user database, but since the catalog path is static, this is most of our leftover load. Nevertheless, we don't do anything special here, and just follow standard system design practices, like batching writes and deduplicating requests that are being processed. This is because user data traffic is a small fraction of what our non-optimized catalog would have generated, so we don't worry about it too much.
 
 ## Benchmarking
 
-To see how our optimized design compares to a naive one, we load-tested both against our dev stack. When simulating a shopping period, we found that a naive endpoint peaks at ~650 requests per second while pinning most of our Postgres cores, supporting only ~130 simultaneous searchers at 5 keystrokes per search (about 2% of our users). Our static design, on the other hand, keeps the database fully idle, supporting the full system load with ease.
+To see how our optimized design compares to a naive one, we load-tested both against our dev stack. When simulating a shopping period, we found that a naive endpoint peaks at ~650 requests per second while pinning most of our Postgres cores, supporting only ~130 simultaneous searchers at 5 keystrokes per second (about 2% of our users). Our static design, on the other hand, keeps the database fully idle, supporting the full system load with ease.
 
 <figure>
   <img
