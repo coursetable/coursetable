@@ -21,6 +21,7 @@ import WorksheetCalendar from '../components/Worksheet/Calendar/WorksheetCalenda
 import FriendsDropdown from '../components/Worksheet/Dropdowns/FriendsDropdown/FriendsDropdown';
 import SeasonDropdown from '../components/Worksheet/Dropdowns/SeasonDropdown/SeasonDropdown';
 import WorksheetNumDropdown from '../components/Worksheet/Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
+import FinalsSchedule from '../components/Worksheet/Finals/FinalsSchedule';
 import WorksheetList from '../components/Worksheet/List/WorksheetList';
 import WorksheetMap from '../components/Worksheet/Map/WorksheetMap';
 import WorksheetStats from '../components/Worksheet/Stats/WorksheetStats';
@@ -120,6 +121,7 @@ function Worksheet() {
     return <NeedsLogin redirect="/worksheet" message="your worksheet" />;
   if (worksheetView === 'map') return <WorksheetMap />;
   if (worksheetView === 'list' && !isMobile) return <WorksheetList />;
+  const isFinalsView = worksheetView === 'finals';
   const LockIcon = isCalendarViewLocked ? FaLock : FaUnlock;
   const lockLabel = isCalendarViewLocked ? 'Unlock view' : 'Lock view';
 
@@ -144,7 +146,7 @@ function Worksheet() {
     );
   }
 
-  // Calendar view (default)
+  // Calendar view (default) or finals view
   return (
     <div className={styles.container}>
       {isMobile && !isExoticWorksheet && (
@@ -157,21 +159,26 @@ function Worksheet() {
         </div>
       )}
       <SurfaceComponent className={styles.calendar}>
-        <WorksheetCalendar
-          showWalkingTimes={showWalkingTimes}
-          onEditCommitment={
-            canEditCommitments
-              ? (block) => setEditor({ worksheetKey, block })
-              : undefined
-          }
-        />
+        {isFinalsView ? (
+          <FinalsSchedule />
+        ) : (
+          <WorksheetCalendar
+            showWalkingTimes={showWalkingTimes}
+            onEditCommitment={
+              canEditCommitments
+                ? (block) => setEditor({ worksheetKey, block })
+                : undefined
+            }
+          />
+        )}
         {!isMobile && (
           <div className={styles.calendarControls}>
             <OverlayTrigger
               placement="top"
               overlay={
                 <Tooltip id="worksheet-fullscreen-tooltip">
-                  {fullScreenLabel} + new buttons! (beta)
+                  {fullScreenLabel}
+                  {!isFinalsView && ' + new buttons! (beta)'}
                 </Tooltip>
               }
             >
@@ -182,31 +189,35 @@ function Worksheet() {
                 aria-label={fullScreenLabel}
               >
                 <FullScreenIcon className={styles.triggerIcon} size={11} />
-                <span className={styles.betaIndicator} aria-hidden="true" />
+                {!isFinalsView && (
+                  <span className={styles.betaIndicator} aria-hidden="true" />
+                )}
               </button>
             </OverlayTrigger>
 
-            <div className={styles.controlsMenu}>
-              <button
-                type="button"
-                className={styles.controlBtn}
-                onClick={() => setCalendarViewLocked(!isCalendarViewLocked)}
-                aria-label={lockLabel}
-                title={lockLabel}
-              >
-                <LockIcon size={11} />
-              </button>
+            {!isFinalsView && (
+              <div className={styles.controlsMenu}>
+                <button
+                  type="button"
+                  className={styles.controlBtn}
+                  onClick={() => setCalendarViewLocked(!isCalendarViewLocked)}
+                  aria-label={lockLabel}
+                  title={lockLabel}
+                >
+                  <LockIcon size={11} />
+                </button>
 
-              <button
-                type="button"
-                className={styles.controlBtn}
-                onClick={() => setCalendarLockSettingsOpen(true)}
-                aria-label="Calendar time range settings"
-                title="Calendar time range settings"
-              >
-                <FaCog size={11} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className={styles.controlBtn}
+                  onClick={() => setCalendarLockSettingsOpen(true)}
+                  aria-label="Calendar time range settings"
+                  title="Calendar time range settings"
+                >
+                  <FaCog size={11} />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </SurfaceComponent>
@@ -222,7 +233,7 @@ function Worksheet() {
             showWalkingTimes={showWalkingTimes}
             onShowWalkingTimesChange={setShowWalkingTimes}
           />
-          {canEditCommitments && (
+          {canEditCommitments && !isFinalsView && (
             <Button onClick={() => setEditor({ worksheetKey })}>
               Add commitment
             </Button>

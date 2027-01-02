@@ -20,7 +20,7 @@ import { type Store, useStore } from '../store';
 import type { WorksheetCourse } from '../types/worksheetCourse';
 
 // Utility Types
-export type WorksheetView = 'calendar' | 'list' | 'map';
+export type WorksheetView = 'calendar' | 'list' | 'map' | 'finals';
 
 export type { WorksheetCourse };
 

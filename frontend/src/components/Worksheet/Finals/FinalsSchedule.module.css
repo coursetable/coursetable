@@ -1,0 +1,48 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* The weeks share the height, and scroll once they'd be too short to read */
+.container .week {
+  flex: 1 0 20rem;
+  height: auto;
+  min-height: 0;
+}
+
+/* The header has two lines */
+@media (max-width: calc(768px - 0.5px)) {
+  .container .week {
+    flex-basis: 24rem;
+  }
+}
+
+.week + .week {
+  border-top: 2px solid var(--color-border);
+}
+
+.week :global(.rbc-timeslot-group) {
+  min-height: 0;
+}
+
+.week .outsideFinals {
+  background-color: var(--color-surface-active);
+}
+
+.unscheduled {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+}
