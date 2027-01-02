@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 type WorksheetCalendarListContextValue = {
   readonly showLocation: boolean;
+  readonly showFinalExam: boolean;
   readonly showMissingLocationIcon: boolean;
   readonly highlightBuilding: string | null;
   readonly missingBuildingCodes: Set<string>;

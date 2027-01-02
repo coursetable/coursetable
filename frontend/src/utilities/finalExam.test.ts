@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatFinalExam,
   getFinalExams,
   getFinalsDays,
   isInFinals,
@@ -37,6 +38,18 @@ describe('parseFinalExam', () => {
       expect(parseFinalExam(text)).toBeUndefined();
     },
   );
+});
+
+describe('formatFinalExam', () => {
+  it.each([
+    ['Tuesday, December 15, 2026 at 2pm', 'Tue, Dec 15 at 2pm'],
+    ['Wednesday, May 5, 2027 at 2:30pm', 'Wed, May 5 at 2:30pm'],
+    ['No regular final examination', 'No final exam'],
+    ['HTBA', 'Exam not announced'],
+    [null, 'Exam not announced'],
+  ])('formats %s', (text, expected) => {
+    expect(formatFinalExam(text)).toBe(expected);
+  });
 });
 
 describe('getFinalExams', () => {

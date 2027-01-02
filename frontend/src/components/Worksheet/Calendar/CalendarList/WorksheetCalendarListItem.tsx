@@ -12,6 +12,7 @@ import {
   toLocationsSummary,
 } from '../../../../utilities/course';
 import { useCourseModalLink } from '../../../../utilities/display';
+import { formatFinalExam } from '../../../../utilities/finalExam';
 import WorksheetHideButton from '../../CourseActions/WorksheetHideButton';
 import WorksheetToggleButton from '../../CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './WorksheetCalendarListItem.module.css';
@@ -36,6 +37,7 @@ export default function WorksheetCalendarListItem({
 }: WorksheetCalendarListItemProps) {
   const {
     showLocation,
+    showFinalExam,
     showMissingLocationIcon,
     highlightBuilding,
     missingBuildingCodes,
@@ -145,7 +147,7 @@ export default function WorksheetCalendarListItem({
         <br />
         <span className={styles.courseTitle}>{listing.course.title}</span>
         {showLocation && (
-          <span className={styles.courseLocation}>
+          <span className={styles.courseDetail}>
             {locationDisplay}
             {showMissingLocationIcon && missingLocation && (
               <OverlayTrigger
@@ -166,6 +168,11 @@ export default function WorksheetCalendarListItem({
                 </span>
               </OverlayTrigger>
             )}
+          </span>
+        )}
+        {showFinalExam && (
+          <span className={styles.courseDetail}>
+            {formatFinalExam(listing.course.final_exam)}
           </span>
         )}
       </Link>

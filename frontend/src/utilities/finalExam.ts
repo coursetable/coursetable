@@ -1,5 +1,5 @@
 import type { SeasonCalendar } from './academicCalendar';
-import type { CourseRBCEvent } from './calendar';
+import { formatTime, type CourseRBCEvent } from './calendar';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
 
 const NO_EXAM = 'No regular final examination';
@@ -47,6 +47,21 @@ export function parseFinalExam(text: string | null): Date | undefined {
     hour,
     Number(groups.minute ?? 0),
   );
+}
+
+/**
+ * @param text `final_exam` of a course.
+ * @returns Ex. "Tue, Dec 15 at 2pm"
+ */
+export function formatFinalExam(text: string | null): string {
+  const start = parseFinalExam(text);
+  if (!start) return text === NO_EXAM ? 'No final exam' : 'Exam not announced';
+  const date = start.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+  return `${date} at ${formatTime(start)}`;
 }
 
 /** Sorts visible courses by whether they have an exam. */

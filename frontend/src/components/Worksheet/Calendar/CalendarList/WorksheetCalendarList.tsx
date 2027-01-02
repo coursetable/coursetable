@@ -27,6 +27,7 @@ import styles from './WorksheetCalendarList.module.css';
 type WorksheetCalendarListProps = {
   readonly highlightBuilding: string | null;
   readonly showLocation: boolean;
+  readonly showFinalExam?: boolean;
   readonly showMissingLocationIcon: boolean;
   readonly missingBuildingCodes: Set<string>;
   readonly hideTooltipContext: 'calendar' | 'map';
@@ -37,6 +38,7 @@ type WorksheetCalendarListProps = {
 function WorksheetCalendarList({
   highlightBuilding,
   showLocation,
+  showFinalExam = false,
   showMissingLocationIcon,
   missingBuildingCodes,
   hideTooltipContext,
@@ -93,6 +95,7 @@ function WorksheetCalendarList({
   const contextValue = useMemo(
     () => ({
       showLocation,
+      showFinalExam,
       showMissingLocationIcon,
       highlightBuilding,
       missingBuildingCodes,
@@ -100,6 +103,7 @@ function WorksheetCalendarList({
     }),
     [
       showLocation,
+      showFinalExam,
       showMissingLocationIcon,
       highlightBuilding,
       missingBuildingCodes,

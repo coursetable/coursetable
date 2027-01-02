@@ -227,6 +227,7 @@ function Worksheet() {
           <WorksheetCalendarList
             highlightBuilding={null}
             showLocation={false}
+            showFinalExam={isFinalsView}
             showMissingLocationIcon={false}
             missingBuildingCodes={emptyMissingBuildingCodes}
             hideTooltipContext="calendar"

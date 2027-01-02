@@ -407,7 +407,7 @@ export function getPreviewCalendarEvent(
   };
 }
 
-function formatTime(a: Date) {
+export function formatTime(a: Date) {
   const hours = a.getHours();
   const minutes = a.getMinutes();
   return `${((hours - 1) % 12) + 1}${

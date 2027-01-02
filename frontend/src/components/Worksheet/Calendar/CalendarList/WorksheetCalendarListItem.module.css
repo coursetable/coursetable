@@ -105,17 +105,17 @@
   text-overflow: ellipsis;
 }
 
-.courseLocation {
+.courseDetail {
   display: block;
   font-size: 0.8rem;
   color: var(--color-text-tertiary);
 }
 
-.courseCodeHidden .courseLocation {
+.courseCodeHidden .courseDetail {
   color: var(--color-hidden);
 }
 
-.listItem:hover .courseCodeHidden .courseLocation {
+.listItem:hover .courseCodeHidden .courseDetail {
   color: var(--color-text-tertiary);
 }
 
