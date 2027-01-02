@@ -36,6 +36,17 @@ describe('toSeasonCalendar', () => {
     });
   });
 
+  it('has the finals period once it is published', () => {
+    const classes = event('classes', '2027-01-19', '2027-04-30');
+    expect(toSeasonCalendar([classes])?.finals).toBeUndefined();
+    expect(
+      toSeasonCalendar([
+        classes,
+        event('final_exams', '2027-05-05', '2027-05-12'),
+      ])?.finals,
+    ).toEqual({ start: '2027-05-05', end: '2027-05-12' });
+  });
+
   it('does not treat reading period and finals as breaks', () => {
     expect(
       toSeasonCalendar([

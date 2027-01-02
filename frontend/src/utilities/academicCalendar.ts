@@ -8,6 +8,8 @@ type AcademicCalendarEvent =
 export type SeasonCalendar = {
   start: string;
   end: string;
+  /** `undefined` if not published */
+  finals?: { start: string; end: string };
   breaks: { start: string; end: string }[];
   /** On `date`, classes that normally meet on `day` (1–5) are held instead. */
   transfers: { date: string; day: number }[];
@@ -33,9 +35,13 @@ export function toSeasonCalendar(
 ): SeasonCalendar | undefined {
   const classes = events.find((e) => e.event_type === 'classes');
   if (!classes) return undefined;
+
+  const finals = events.find((e) => e.event_type === 'final_exams');
+
   return {
     start: classes.start_date,
     end: classes.end_date,
+    finals: finals && { start: finals.start_date, end: finals.end_date },
     breaks: events
       .filter((e) => breakEventTypes.has(e.event_type))
       .map((e) => ({ start: e.start_date, end: e.end_date })),
