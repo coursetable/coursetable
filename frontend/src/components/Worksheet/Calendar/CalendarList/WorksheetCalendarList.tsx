@@ -16,7 +16,7 @@ import ImportRow from './Import/ImportRow';
 import WorksheetSettingsModal from './Settings/WorksheetSettingsModal';
 import WorksheetCalendarListContext from './WorksheetCalendarListContext';
 import WorksheetCalendarListItem from './WorksheetCalendarListItem';
-import { useColorPickerPreview } from '../../../../slices/CalendarSlice';
+import { useWorksheetCourses } from '../../../../hooks/useWorksheetCourses';
 import { useStore } from '../../../../store';
 import NoCourses from '../../../Search/Results/NoCourses';
 import { SurfaceComponent } from '../../../Typography';
@@ -43,8 +43,7 @@ function WorksheetCalendarList({
   showWalkingTimes = true,
   onShowWalkingTimesChange,
 }: WorksheetCalendarListProps) {
-  // Shows the color picker's unsaved changes
-  const { courses } = useColorPickerPreview();
+  const { courses } = useWorksheetCourses();
   const {
     viewedSeason,
     viewedWorksheetNumber,

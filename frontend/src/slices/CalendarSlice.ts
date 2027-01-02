@@ -1,15 +1,8 @@
-import { useMemo } from 'react';
 import type { StateCreator } from 'zustand';
-import { useShallow } from 'zustand/react/shallow';
 import type { Crn } from '../queries/graphql-types';
-import { useStore, type Store } from '../store';
+import type { Store } from '../store';
 import type { CourseRBCEvent } from '../utilities/calendar';
-import {
-  applyColorDraft,
-  applyThemeEdit,
-  getWorksheetTheme,
-  type CourseColor,
-} from '../utilities/colorTheme';
+import type { CourseColor } from '../utilities/colorTheme';
 
 // The color picker's unsaved changes, previewed on the worksheet until saved
 type ColorPickerDraft = {
@@ -77,69 +70,3 @@ export const createCalendarSlice: StateCreator<Store, [], [], CalendarSlice> = (
     set({ isCalendarLockSettingsOpen: open });
   },
 });
-
-/**
- * The viewed worksheet's courses with the open color picker's unsaved changes
- * applied, plus the theme they use. `toSave` leaves out a theme being edited,
- * since the theme editor saves that itself.
- */
-export function useColorPickerPreview() {
-  const { courses, colorThemes, savedThemeId, lockCustomColors, crn, draft } =
-    useStore(
-      useShallow((state) => ({
-        courses: state.courses,
-        colorThemes: state.colorThemes,
-        savedThemeId: state.worksheets
-          ?.get(state.viewedSeason)
-          ?.get(state.viewedWorksheetNumber)?.colorThemeId,
-        lockCustomColors:
-          state.worksheets
-            ?.get(state.viewedSeason)
-            ?.get(state.viewedWorksheetNumber)?.lockCustomColors ?? false,
-        crn: state.openColorPickerEvent?.listing.crn,
-        draft: state.colorPickerDraft,
-      })),
-    );
-  const selectedTheme = getWorksheetTheme(
-    colorThemes,
-    draft.themeId ?? savedThemeId,
-  );
-  const themeChanged =
-    selectedTheme.id !== getWorksheetTheme(colorThemes, savedThemeId).id;
-  // Memoized so the calendar only rebuilds its events when colors change
-  const toSave = useMemo(
-    () =>
-      crn === undefined
-        ? courses
-        : applyColorDraft(courses, crn, draft.picked, selectedTheme, {
-            themeChanged,
-            randomized: draft.randomized,
-            lockCustomColors,
-          }),
-    [
-      courses,
-      crn,
-      draft.picked,
-      selectedTheme,
-      themeChanged,
-      draft.randomized,
-      lockCustomColors,
-    ],
-  );
-  const edit =
-    draft.editedTheme?.id === selectedTheme.id ? draft.editedTheme : undefined;
-  const previewCourses = useMemo(
-    () => (edit ? applyThemeEdit(toSave, edit.colors) : toSave),
-    [toSave, edit],
-  );
-  return {
-    courses: previewCourses,
-    toSave,
-    picked: draft.picked,
-    lockCustomColors,
-    theme: edit
-      ? { ...selectedTheme, colors: [...edit.colors] }
-      : selectedTheme,
-    themeChanged,
-  };
-}

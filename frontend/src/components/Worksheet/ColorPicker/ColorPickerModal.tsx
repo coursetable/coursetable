@@ -5,11 +5,11 @@ import { useShallow } from 'zustand/react/shallow';
 import ColorPickerPanel from './ColorPickerPanel';
 import ColorPickerPreview from './ColorPickerPreview';
 import ThemePanel from './ThemePanel';
+import { useWorksheetCourses } from '../../../hooks/useWorksheetCourses';
 import {
   updateWorksheetCourses,
   updateWorksheetMetadata,
 } from '../../../queries/api/worksheets';
-import { useColorPickerPreview } from '../../../slices/CalendarSlice';
 import { useStore } from '../../../store';
 import {
   changedColors,
@@ -44,7 +44,7 @@ export function ColorPickerModal({
     })),
   );
   // Unsaved changes live in the store so the worksheet behind can preview them
-  const preview = useColorPickerPreview();
+  const preview = useWorksheetCourses();
   const [themePanelOpen, setThemePanelOpen] = useState(false);
 
   if (!openColorPickerEvent) return null;

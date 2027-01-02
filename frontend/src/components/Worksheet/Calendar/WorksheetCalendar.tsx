@@ -7,7 +7,7 @@ import CalendarEventWrapper from './CalendarEventWrapper';
 import { useCalendarEventSelection } from './useCalendarEventSelection';
 import { buildWalkBeforeMap, eventKey } from './walkTimes';
 import { useAcademicCalendar } from '../../../hooks/useAcademicCalendar';
-import { useColorPickerPreview } from '../../../slices/CalendarSlice';
+import { useWorksheetCourses } from '../../../hooks/useWorksheetCourses';
 import { useStore } from '../../../store';
 import {
   localizer,
@@ -33,7 +33,7 @@ function WorksheetCalendar({
   onEditCommitment,
 }: WorksheetCalendarProps) {
   // Shows the color picker's unsaved changes
-  const { courses } = useColorPickerPreview();
+  const { courses } = useWorksheetCourses();
   const {
     viewedSeason,
     setOpenColorPickerEvent,
