@@ -55,8 +55,8 @@ describe('formatFinalExam', () => {
 });
 
 describe('getFinalExams', () => {
-  it('separates exams, unannounced times, and courses without exams', () => {
-    const { events, unannounced, noExam } = getFinalExams([
+  it('only has visible courses with an exam time', () => {
+    const events = getFinalExams([
       course('A', 'Tuesday, December 15, 2026 at 9am'),
       course('B', 'HTBA'),
       course('C', null),
@@ -66,8 +66,6 @@ describe('getFinalExams', () => {
     expect(events.map((e) => e.title)).toEqual(['A']);
     expect(events[0]!.start).toEqual(new Date(2026, 11, 15, 9));
     expect(events[0]!.end).toEqual(new Date(2026, 11, 15, 12));
-    expect(unannounced.map((c) => c.listing.course_code)).toEqual(['B', 'C']);
-    expect(noExam.map((c) => c.listing.course_code)).toEqual(['D']);
   });
 });
 

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
+import { BsExclamationTriangleFill } from 'react-icons/bs';
 import { Calendar } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { useShallow } from 'zustand/react/shallow';
 import { useFinalsWeekends } from './useFinalsWeekends';
 import { useAcademicCalendar } from '../../../hooks/useAcademicCalendar';
 import { useWorksheetCourses } from '../../../hooks/useWorksheetCourses';
-import type { WorksheetCourse } from '../../../slices/WorksheetSlice';
 import { useStore } from '../../../store';
 import { localizer, type CourseRBCEvent } from '../../../utilities/calendar';
 import {
@@ -44,22 +44,6 @@ function DayHeader({
   );
 }
 
-function CourseCodes({
-  label,
-  courses,
-}: {
-  readonly label: string;
-  readonly courses: WorksheetCourse[];
-}) {
-  if (courses.length === 0) return null;
-  return (
-    <div>
-      <strong>{label}:</strong>{' '}
-      {courses.map((course) => course.listing.course_code).join(', ')}
-    </div>
-  );
-}
-
 function FinalsSchedule() {
   const { season, showWeekends } = useFinalsWeekends();
   const {
@@ -83,7 +67,7 @@ function FinalsSchedule() {
   const { calendar: academicCalendar, loading } = useAcademicCalendar(season);
   const finals = academicCalendar?.finals;
 
-  const { events, unannounced, noExam } = useMemo(() => {
+  const events = useMemo(() => {
     // Hovering a hidden course in the list previews its exam
     const previewCrn = isMobile ? null : hoverCourse;
     return getFinalExams(
@@ -161,12 +145,10 @@ function FinalsSchedule() {
           />
         ))
       )}
-      {unannounced.length + noExam.length > 0 && (
-        <div className={styles.unscheduled}>
-          <CourseCodes label="Exam not announced" courses={unannounced} />
-          <CourseCodes label="No final exam" courses={noExam} />
-        </div>
-      )}
+      <div className={styles.warning}>
+        <BsExclamationTriangleFill className={styles.warningIcon} size={13} />
+        Exam times may be inaccurate. Always double check your syllabus.
+      </div>
       <ColorPickerModal onClose={() => setOpenColorPickerEvent(null)} />
       <WorksheetMoveModal onClose={() => setOpenWorksheetMoveEvent(null)} />
     </div>

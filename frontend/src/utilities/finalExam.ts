@@ -68,11 +68,9 @@ export function formatFinalExam(text: string | null): string {
   return `${date} at ${formatTime(start)}`;
 }
 
-/** Sorts visible courses by whether they have an exam. */
-export function getFinalExams(courses: WorksheetCourse[]) {
+/** @returns Events for the visible courses that have an exam time. */
+export function getFinalExams(courses: WorksheetCourse[]): CourseRBCEvent[] {
   const events: CourseRBCEvent[] = [];
-  const unannounced: WorksheetCourse[] = [];
-  const noExam: WorksheetCourse[] = [];
 
   for (const course of courses) {
     if (course.hidden) continue;
@@ -92,13 +90,9 @@ export function getFinalExams(courses: WorksheetCourse[]) {
         color,
         location: '',
       });
-    } else if (listing.course.final_exam === NO_EXAM) {
-      noExam.push(course);
-    } else {
-      unannounced.push(course);
     }
   }
-  return { events, unannounced, noExam };
+  return events;
 }
 
 /**

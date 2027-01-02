@@ -31,11 +31,19 @@
   background-color: var(--color-surface-active);
 }
 
-.unscheduled {
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   padding: 0.5rem 0.75rem;
   border-top: 1px solid var(--color-border);
   font-size: 14px;
   color: var(--color-text-secondary);
+}
+
+.warningIcon {
+  flex-shrink: 0;
+  color: #ff9d43;
 }
 
 .empty {
