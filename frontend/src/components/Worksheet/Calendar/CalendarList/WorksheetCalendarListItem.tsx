@@ -12,7 +12,10 @@ import {
   toLocationsSummary,
 } from '../../../../utilities/course';
 import { useCourseModalLink } from '../../../../utilities/display';
-import { formatFinalExam } from '../../../../utilities/finalExam';
+import {
+  parseFinalExam,
+  formatFinalExam,
+} from '../../../../utilities/finalExam';
 import WorksheetHideButton from '../../CourseActions/WorksheetHideButton';
 import WorksheetToggleButton from '../../CourseActions/WorksheetToggleButton/WorksheetToggleButton';
 import styles from './WorksheetCalendarListItem.module.css';
@@ -68,6 +71,7 @@ export default function WorksheetCalendarListItem({
       setOpenColorPickerEvent: state.setOpenColorPickerEvent,
     })),
   );
+  const finalExam = parseFinalExam(listing.course.final_exam);
   const locationSummary = toLocationsSummary(listing.course, user?.hasEvals);
   const locationDisplay =
     locationSummary === 'TBA' ? 'Location: TBA' : locationSummary;
@@ -172,7 +176,15 @@ export default function WorksheetCalendarListItem({
         )}
         {showFinalExam && (
           <span className={styles.courseDetail}>
-            {formatFinalExam(listing.course.final_exam)}
+            {formatFinalExam(finalExam)}
+            {finalExam === 'unannounced' && (
+              <span className={styles.tbaIconWrapper}>
+                <BsExclamationTriangleFill
+                  className={styles.tbaIcon}
+                  size={13}
+                />
+              </span>
+            )}
           </span>
         )}
       </Link>

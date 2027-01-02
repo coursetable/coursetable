@@ -30,17 +30,21 @@ const months = [
   'December',
 ];
 
+/** The start of the exam, or why there isn't one. */
+type FinalExam = Date | 'none' | 'unannounced';
+
 /**
  * @param text `final_exam` of a course.
- * @returns The start of the exam, with Eastern time as if it were local time
- * (like all calendar events). `undefined` if there's no exam or no time yet.
+ * @returns Dates have Eastern time as if it were local time (like all calendar
+ * events).
  */
-export function parseFinalExam(text: string | null): Date | undefined {
+export function parseFinalExam(text: string | null): FinalExam {
+  if (text === NO_EXAM) return 'none';
   const groups = text ? EXAM_PATTERN.exec(text)?.groups : undefined;
-  if (!groups) return undefined;
+  if (!groups) return 'unannounced';
 
   const month = months.indexOf(groups.month!);
-  if (month === -1) return undefined;
+  if (month === -1) return 'unannounced';
 
   const hour = (Number(groups.hour) % 12) + (groups.meridiem === 'pm' ? 12 : 0);
 
@@ -53,19 +57,16 @@ export function parseFinalExam(text: string | null): Date | undefined {
   );
 }
 
-/**
- * @param text `final_exam` of a course.
- * @returns Ex. "Tue, Dec 15 at 2pm"
- */
-export function formatFinalExam(text: string | null): string {
-  const start = parseFinalExam(text);
-  if (!start) return text === NO_EXAM ? 'No final exam' : 'Exam not announced';
-  const date = start.toLocaleDateString('en-US', {
+/** @returns Ex. "Tue, Dec 15 at 2pm" */
+export function formatFinalExam(exam: FinalExam): string {
+  if (exam === 'none') return 'No final exam';
+  if (exam === 'unannounced') return 'Exam not announced';
+  const date = exam.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   });
-  return `${date} at ${formatTime(start)}`;
+  return `${date} at ${formatTime(exam)}`;
 }
 
 /** @returns Events for the visible courses that have an exam time. */
@@ -77,7 +78,7 @@ export function getFinalExams(courses: WorksheetCourse[]): CourseRBCEvent[] {
     const { listing, color } = course;
     const start = parseFinalExam(listing.course.final_exam);
 
-    if (start) {
+    if (start instanceof Date) {
       const end = new Date(start);
       end.setHours(end.getHours() + EXAM_HOURS);
       events.push({

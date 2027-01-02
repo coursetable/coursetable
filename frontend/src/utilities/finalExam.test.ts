@@ -34,23 +34,23 @@ describe('parseFinalExam', () => {
     expect(parseFinalExam(text)).toEqual(expected);
   });
 
-  it.each([null, '', 'HTBA', 'No regular final examination', 'Smarch 3'])(
-    'is undefined for %s',
-    (text) => {
-      expect(parseFinalExam(text)).toBeUndefined();
-    },
-  );
+  it.each([null, '', 'HTBA', 'Smarch 3'])('is unannounced for %s', (text) => {
+    expect(parseFinalExam(text)).toBe('unannounced');
+  });
+
+  it('knows when there is no exam', () => {
+    expect(parseFinalExam('No regular final examination')).toBe('none');
+  });
 });
 
 describe('formatFinalExam', () => {
   it.each([
-    ['Tuesday, December 15, 2026 at 2pm', 'Tue, Dec 15 at 2pm'],
-    ['Wednesday, May 5, 2027 at 2:30pm', 'Wed, May 5 at 2:30pm'],
-    ['No regular final examination', 'No final exam'],
-    ['HTBA', 'Exam not announced'],
-    [null, 'Exam not announced'],
-  ])('formats %s', (text, expected) => {
-    expect(formatFinalExam(text)).toBe(expected);
+    [new Date(2026, 11, 15, 14), 'Tue, Dec 15 at 2pm'],
+    [new Date(2027, 4, 5, 14, 30), 'Wed, May 5 at 2:30pm'],
+    ['none' as const, 'No final exam'],
+    ['unannounced' as const, 'Exam not announced'],
+  ])('formats %s', (exam, expected) => {
+    expect(formatFinalExam(exam)).toBe(expected);
   });
 });
 

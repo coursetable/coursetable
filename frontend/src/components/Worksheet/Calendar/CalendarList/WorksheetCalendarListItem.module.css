@@ -142,6 +142,8 @@
 .tbaIconWrapper {
   display: inline-flex;
   align-items: center;
+  height: 1lh;
+  vertical-align: top;
 }
 
 @keyframes highlight-flash {
