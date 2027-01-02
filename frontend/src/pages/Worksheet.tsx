@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as Sentry from '@sentry/react';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import {
+  FaCalendarWeek,
   FaLock,
   FaUnlock,
   FaCog,
@@ -22,6 +23,7 @@ import FriendsDropdown from '../components/Worksheet/Dropdowns/FriendsDropdown/F
 import SeasonDropdown from '../components/Worksheet/Dropdowns/SeasonDropdown/SeasonDropdown';
 import WorksheetNumDropdown from '../components/Worksheet/Dropdowns/WorksheetNumberDropdown/WorksheetNumberDropdown';
 import FinalsSchedule from '../components/Worksheet/Finals/FinalsSchedule';
+import { useFinalsWeekends } from '../components/Worksheet/Finals/useFinalsWeekends';
 import WorksheetList from '../components/Worksheet/List/WorksheetList';
 import WorksheetMap from '../components/Worksheet/Map/WorksheetMap';
 import WorksheetStats from '../components/Worksheet/Stats/WorksheetStats';
@@ -74,6 +76,7 @@ function Worksheet() {
       user: state.user,
     })),
   );
+  const { showWeekends, toggleWeekends } = useFinalsWeekends();
   const [expanded, setExpanded] = useState(false);
   const worksheetKey = [
     user?.netId,
@@ -124,6 +127,7 @@ function Worksheet() {
   const isFinalsView = worksheetView === 'finals';
   const LockIcon = isCalendarViewLocked ? FaLock : FaUnlock;
   const lockLabel = isCalendarViewLocked ? 'Unlock view' : 'Lock view';
+  const weekendsLabel = showWeekends ? 'Hide weekends' : 'Show weekends';
 
   const FullScreenIcon = expanded ? FaCompressAlt : FaExpandAlt;
   const fullScreenLabel = expanded ? 'Compress calendar' : 'Expand calendar';
@@ -177,8 +181,7 @@ function Worksheet() {
               placement="top"
               overlay={
                 <Tooltip id="worksheet-fullscreen-tooltip">
-                  {fullScreenLabel}
-                  {!isFinalsView && ' + new buttons! (beta)'}
+                  {fullScreenLabel} + new buttons! (beta)
                 </Tooltip>
               }
             >
@@ -189,13 +192,23 @@ function Worksheet() {
                 aria-label={fullScreenLabel}
               >
                 <FullScreenIcon className={styles.triggerIcon} size={11} />
-                {!isFinalsView && (
-                  <span className={styles.betaIndicator} aria-hidden="true" />
-                )}
+                <span className={styles.betaIndicator} aria-hidden="true" />
               </button>
             </OverlayTrigger>
 
-            {!isFinalsView && (
+            {isFinalsView ? (
+              <div className={styles.controlsMenu}>
+                <button
+                  type="button"
+                  className={styles.controlBtn}
+                  onClick={toggleWeekends}
+                  aria-label={weekendsLabel}
+                  title={weekendsLabel}
+                >
+                  <FaCalendarWeek size={11} />
+                </button>
+              </div>
+            ) : (
               <div className={styles.controlsMenu}>
                 <button
                   type="button"

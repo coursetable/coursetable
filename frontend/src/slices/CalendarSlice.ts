@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import type { Crn } from '../queries/graphql-types';
+import type { Crn, Season } from '../queries/graphql-types';
 import type { Store } from '../store';
 import type { CourseRBCEvent } from '../utilities/calendar';
 import type { CourseColor } from '../utilities/colorTheme';
@@ -24,6 +24,8 @@ interface CalendarSliceState {
   calendarLockStart: number;
   calendarLockEnd: number;
   isCalendarLockSettingsOpen: boolean;
+  // Only has the seasons where the user changed the default
+  finalsWeekends: { readonly [season: Season]: boolean };
 }
 
 interface CalendarSliceActions {
@@ -33,6 +35,7 @@ interface CalendarSliceActions {
   setCalendarViewLocked: (locked: boolean) => void;
   setCalendarLockRange: (start: number, end: number) => void;
   setCalendarLockSettingsOpen: (open: boolean) => void;
+  setFinalsWeekends: (season: Season, show: boolean) => void;
 }
 
 export interface CalendarSlice
@@ -63,10 +66,16 @@ export const createCalendarSlice: StateCreator<Store, [], [], CalendarSlice> = (
   calendarLockStart: 8,
   calendarLockEnd: 18,
   isCalendarLockSettingsOpen: false,
+  finalsWeekends: {},
   setCalendarLockRange(start, end) {
     set({ calendarLockStart: start, calendarLockEnd: end });
   },
   setCalendarLockSettingsOpen(open) {
     set({ isCalendarLockSettingsOpen: open });
+  },
+  setFinalsWeekends(season, show) {
+    set((state) => ({
+      finalsWeekends: { ...state.finalsWeekends, [season]: show },
+    }));
   },
 });

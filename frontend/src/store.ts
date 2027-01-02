@@ -70,6 +70,7 @@ const basePersistKeys: (keyof Store)[] = [
   'isCalendarViewLocked',
   'calendarLockStart',
   'calendarLockEnd',
+  'finalsWeekends',
 ];
 const PersistKeys = basePersistKeys.concat(
   Object.keys(defaultPreferences) as (keyof Store)[],

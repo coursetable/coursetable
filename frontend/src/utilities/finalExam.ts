@@ -1,11 +1,15 @@
 import type { SeasonCalendar } from './academicCalendar';
 import { formatTime, type CourseRBCEvent } from './calendar';
+import type { Season } from '../queries/graphql-types';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
 
 const NO_EXAM = 'No regular final examination';
 
 // Only the start is published, so every exam is assumed to be this long
 const EXAM_HOURS = 3;
+
+// Fall 2025. Before it, exams were also on weekends (except in fall 2020)
+const FIRST_SEASON_WITHOUT_WEEKENDS = '202503';
 
 // Ex. "Tuesday, December 15, 2026 at 2pm"
 const EXAM_PATTERN =
@@ -128,6 +132,10 @@ export function getFinalsDays(
     day.setDate(day.getDate() + 1);
   }
   return days;
+}
+
+export function hasWeekendFinals(season: Season) {
+  return season < FIRST_SEASON_WITHOUT_WEEKENDS;
 }
 
 export function isInFinals(

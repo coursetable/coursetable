@@ -3,9 +3,11 @@ import {
   formatFinalExam,
   getFinalExams,
   getFinalsDays,
+  hasWeekendFinals,
   isInFinals,
   parseFinalExam,
 } from './finalExam';
+import type { Season } from '../queries/graphql-types';
 import type { WorksheetCourse } from '../slices/WorksheetSlice';
 
 const finals = { start: '2026-12-15', end: '2026-12-22' };
@@ -91,6 +93,17 @@ describe('getFinalsDays', () => {
 
   it('is empty when nothing is known', () => {
     expect(getFinalsDays(undefined, [])).toEqual([]);
+  });
+});
+
+describe('hasWeekendFinals', () => {
+  it.each([
+    ['202403', true],
+    ['202501', true],
+    ['202503', false],
+    ['202701', false],
+  ])('%s: %s', (season, expected) => {
+    expect(hasWeekendFinals(season as Season)).toBe(expected);
   });
 });
 

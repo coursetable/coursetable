@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Calendar } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { useShallow } from 'zustand/react/shallow';
+import { useFinalsWeekends } from './useFinalsWeekends';
 import { useAcademicCalendar } from '../../../hooks/useAcademicCalendar';
 import { useWorksheetCourses } from '../../../hooks/useWorksheetCourses';
 import type { WorksheetCourse } from '../../../slices/WorksheetSlice';
@@ -60,8 +61,8 @@ function CourseCodes({
 }
 
 function FinalsSchedule() {
+  const { season, showWeekends } = useFinalsWeekends();
   const {
-    season,
     isMobile,
     hoverCourse,
     setCalendarHoverCourse,
@@ -69,8 +70,6 @@ function FinalsSchedule() {
     setOpenWorksheetMoveEvent,
   } = useStore(
     useShallow((state) => ({
-      // Opening an exported worksheet doesn't change the viewed season
-      season: state.exoticWorksheet?.data.season ?? state.viewedSeason,
       isMobile: state.isMobile,
       hoverCourse: state.hoverCourse,
       setCalendarHoverCourse: state.setCalendarHoverCourse,
@@ -121,11 +120,7 @@ function FinalsSchedule() {
     finals,
     events.map((event) => event.start),
   ).filter((day) => day.getDay() === 0);
-  // There haven't been weekend exams since fall 2025, but older seasons have
-  // them
-  const view = events.some((event) => [0, 6].includes(event.start.getDay()))
-    ? 'week'
-    : 'work_week';
+  const view = showWeekends ? 'week' : 'work_week';
 
   return (
     <div className={styles.container}>
